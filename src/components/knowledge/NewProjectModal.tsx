@@ -61,10 +61,11 @@ export function NewProjectModal({
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="label-sm mb-1 block text-[#292A2E]">
+          <label htmlFor="new-project-name" className="label-sm mb-1 block text-[#292A2E]">
             Nama Project
           </label>
           <Input
+            id="new-project-name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Contoh: Settlement & Recon"
@@ -73,10 +74,11 @@ export function NewProjectModal({
         </div>
 
         <div>
-          <label className="label-sm mb-1 block text-[#292A2E]">
+          <label htmlFor="new-project-description" className="label-sm mb-1 block text-[#292A2E]">
             Deskripsi Singkat
           </label>
           <Input
+            id="new-project-description"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Cakupan dokumentasi layanan atau squad"
@@ -84,20 +86,21 @@ export function NewProjectModal({
         </div>
 
         <div>
-          <label className="label-sm mb-1 block text-[#292A2E]">
+          <label htmlFor="new-project-color" className="label-sm mb-1 block text-[#292A2E]">
             Penanda Project
           </label>
           <Select
+            id="new-project-color"
             value={color}
             onChange={(e) => setColor(e.target.value as ProjectColor)}
           >
             <option value="primary">Biru Utama (#1868DB)</option>
             <option value="neutral">Abu Arang (#292A2E)</option>
-            <option value="muted">Abu Halus (#9CA3AF)</option>
+            <option value="muted">Abu Halus (#666870)</option>
           </Select>
         </div>
 
-        {error && <p className="body-sm text-[#D04437]">{error}</p>}
+        {error && <p className="body-sm text-[#B42318]">{error}</p>}
 
         <div className="flex justify-end gap-2 pt-2">
           <Button variant="tertiary" onClick={onClose} disabled={isSaving}>
@@ -110,7 +113,7 @@ export function NewProjectModal({
           >
             {isSaving ? (
               <>
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                 <span>Menyimpan...</span>
               </>
             ) : (

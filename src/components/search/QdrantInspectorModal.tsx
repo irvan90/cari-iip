@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { Chip } from "@/components/ui/Chip";
 import { Modal } from "@/components/ui/Modal";
 import type { QdrantQuerySpec, SearchResultItem } from "@/lib/types";
 
@@ -31,33 +30,47 @@ export function QdrantInspectorModal({
       maxWidthClass="max-w-3xl"
     >
       <div className="space-y-4">
-        {/* Metrics Summary */}
-        <div className="flex flex-wrap items-center gap-2">
-          <Chip variant="primary">Latensi Qdrant: {latencyMs} ms</Chip>
-          <Chip variant="neutral">
-            Fusion: {querySpec?.fusion ?? "rrf"} (Reciprocal Rank Fusion)
-          </Chip>
-          <Chip variant="outline">
-            Dense: {querySpec?.denseModel ?? "intfloat/multilingual-e5-small"}
-          </Chip>
-          <Chip variant="outline">
-            Sparse: {querySpec?.sparseModel ?? "qdrant/bm25"}
-          </Chip>
-        </div>
+        {/* Metrics Summary Grid */}
+        <dl className="grid grid-cols-2 gap-3 rounded-[8px] border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 sm:grid-cols-4">
+          <div>
+            <dt className="caption text-[#575962]">Latensi Qdrant</dt>
+            <dd className="label-md mt-0.5 font-mono tabular-nums text-[#1559BC]">
+              {latencyMs} ms
+            </dd>
+          </div>
+          <div>
+            <dt className="caption text-[#575962]">Fusion</dt>
+            <dd className="label-md mt-0.5 font-mono text-[#292A2E]">
+              {(querySpec?.fusion ?? "rrf").toUpperCase()}
+            </dd>
+          </div>
+          <div>
+            <dt className="caption text-[#575962]">Dense Model</dt>
+            <dd className="caption mt-0.5 truncate font-mono text-[#292A2E]" title={querySpec?.denseModel ?? "intfloat/multilingual-e5-small"}>
+              {querySpec?.denseModel ?? "intfloat/multilingual-e5-small"}
+            </dd>
+          </div>
+          <div>
+            <dt className="caption text-[#575962]">Sparse Model</dt>
+            <dd className="caption mt-0.5 truncate font-mono text-[#292A2E]" title={querySpec?.sparseModel ?? "qdrant/bm25"}>
+              {querySpec?.sparseModel ?? "qdrant/bm25"}
+            </dd>
+          </div>
+        </dl>
 
         {/* Query & Context Header */}
-        <div className="rounded-[8px] border border-[#E5E7EB] bg-[#F7F8FA] p-3">
-          <p className="label-sm text-[#292A2E]">Query Pengguna:</p>
-          <p className="body-sm mt-1 text-[#292A2E] font-mono">
+        <div className="rounded-[8px] border border-[#E5E7EB] bg-[#FFFFFF] p-3.5">
+          <p className="label-sm text-[#575962]">Query Pengguna</p>
+          <p className="body-sm mt-1 font-mono text-[#292A2E]">
             &ldquo;{queryText}&rdquo;
           </p>
           {focusedItem && (
             <div className="mt-3 border-t border-[#E5E7EB] pt-2.5">
-              <p className="label-sm text-[#292A2E]">
+              <p className="label-sm text-[#575962]">
                 Contextual Header Chunk Terpilih (#{focusedItem.rank} · Skor RRF{" "}
-                {focusedItem.score.toFixed(4)}):
+                <span className="font-mono tabular-nums">{focusedItem.score.toFixed(4)}</span>)
               </p>
-              <p className="caption mt-1 text-[#1868DB] font-mono break-all">
+              <p className="caption mt-1 break-all font-mono text-[#1559BC]">
                 {focusedItem.contextHeader}
               </p>
             </div>
@@ -69,7 +82,7 @@ export function QdrantInspectorModal({
           <p className="label-md text-[#292A2E]">
             Payload Filter Aktif (Dynamic Scope + Isolasi Draft)
           </p>
-          <pre className="mt-1.5 overflow-x-auto rounded-[4px] border border-[#E5E7EB] bg-[#292A2E] p-3 text-[12px] leading-5 text-[#FFFFFF]">
+          <pre className="mt-1.5 overflow-x-auto rounded-[6px] border border-[#E5E7EB] bg-[#292A2E] p-3 text-[12px] leading-5 text-[#FFFFFF]">
             {JSON.stringify(querySpec?.appliedFilter ?? {}, null, 2)}
           </pre>
         </div>
@@ -79,7 +92,7 @@ export function QdrantInspectorModal({
           <p className="label-md text-[#292A2E]">
             Strategi Hybrid Prefetch + Fusion (Query API)
           </p>
-          <pre className="mt-1.5 overflow-x-auto rounded-[4px] border border-[#E5E7EB] bg-[#F7F8FA] p-3 text-[12px] leading-5 text-[#292A2E]">
+          <pre className="mt-1.5 overflow-x-auto rounded-[6px] border border-[#E5E7EB] bg-[#F7F8FA] p-3 text-[12px] leading-5 text-[#292A2E]">
             {JSON.stringify(
               querySpec
                 ? {

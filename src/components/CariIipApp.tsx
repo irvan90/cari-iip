@@ -8,6 +8,7 @@ import { SmartSearchView } from "@/components/search/SmartSearchView";
 import { QdrantInspectorModal } from "@/components/search/QdrantInspectorModal";
 import { KnowledgeBaseView } from "@/components/knowledge/KnowledgeBaseView";
 import { DocumentEditorModal } from "@/components/knowledge/DocumentEditorModal";
+import { NewFolderModal } from "@/components/knowledge/NewFolderModal";
 import { NewProjectModal } from "@/components/knowledge/NewProjectModal";
 import { DocumentViewerDrawer } from "@/components/knowledge/DocumentViewerDrawer";
 import { ReviewerGuideDrawer } from "@/components/sandbox/ReviewerGuideDrawer";
@@ -17,6 +18,7 @@ import { Modal } from "@/components/ui/Modal";
 import type {
   BootstrapResponse,
   DocumentRecord,
+  FolderRecord,
   ProjectRecord,
   QdrantQuerySpec,
   SearchResultItem,
@@ -39,6 +41,7 @@ export function CariIipApp() {
   const [qdrantError, setQdrantError] = useState<string | undefined>(undefined);
 
   const [projects, setProjects] = useState<ProjectRecord[]>([]);
+  const [folders, setFolders] = useState<FolderRecord[]>([]);
   const [documents, setDocuments] = useState<DocumentRecord[]>([]);
   const [selectedDocIds, setSelectedDocIds] = useState<string[]>([]);
 
@@ -72,6 +75,11 @@ export function CariIipApp() {
     "postman" | "secret_demo" | null
   >(null);
   const [newProjectOpen, setNewProjectOpen] = useState(false);
+  const [newFolderModal, setNewFolderModal] = useState<{
+    open: boolean;
+    projectId: string;
+    parentId: string | null;
+  }>({ open: false, projectId: "", parentId: null });
   const [guideOpen, setGuideOpen] = useState(false);
   const [resetModalOpen, setResetModalOpen] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
@@ -106,6 +114,7 @@ export function CariIipApp() {
       setQdrantStatus(payload.qdrantStatus);
       setQdrantError(payload.qdrantError);
       setProjects(payload.projects);
+      setFolders(payload.folders ?? []);
       setDocuments(payload.documents);
       setSelectedDocIds(
         payload.documents
@@ -287,6 +296,78 @@ export function CariIipApp() {
     }
   };
 
+  const handleFolderCreated = (createdFolder: FolderRecord) => {
+    setFolders((prev) =>
+      [...prev, createdFolder].sort((a, b) => a.name.localeCompare(b.name, "id-ID"))
+    );
+    showToast("info", `Subfolder "${createdFolder.name}" berhasil dibuat.`);
+  };
+
+  const handleDeleteFolder = async (folder: FolderRecord) => {
+    try {
+      const res = await fetch(`/api/folders/${folder.id}`, { method: "DELETE" });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Gagal menghapus subfolder.");
+      }
+
+      const movedToParentId: string | null = data.movedToParentId ?? null;
+      setFolders((prev) =>
+        prev
+          .filter((f) => f.id !== folder.id)
+          .map((f) =>
+            f.parentId === folder.id ? { ...f, parentId: movedToParentId } : f
+          )
+      );
+      setDocuments((prev) =>
+        prev.map((d) =>
+          d.folderId === folder.id ? { ...d, folderId: movedToParentId } : d
+        )
+      );
+      showToast(
+        "info",
+        `Subfolder "${folder.name}" dihapus. Dokumen di dalamnya dipindahkan ke tingkat induk.`
+      );
+    } catch (error) {
+      showToast(
+        "error",
+        error instanceof Error ? error.message : "Gagal menghapus subfolder."
+      );
+    }
+  };
+
+  const handleMoveDocument = async (docId: string, folderId: string | null) => {
+    try {
+      const res = await fetch(`/api/documents/${docId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ folderId }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Gagal memindahkan dokumen.");
+      }
+      const updatedDoc = data.document as DocumentRecord;
+      setDocuments((prev) =>
+        prev.map((d) => (d.id === updatedDoc.id ? updatedDoc : d))
+      );
+      const targetFolder = folderId
+        ? folders.find((f) => f.id === folderId)?.name
+        : null;
+      showToast(
+        "info",
+        targetFolder
+          ? `Dokumen "${updatedDoc.title}" dipindahkan ke subfolder "${targetFolder}".`
+          : `Dokumen "${updatedDoc.title}" dipindahkan ke root project.`
+      );
+    } catch (error) {
+      showToast(
+        "error",
+        error instanceof Error ? error.message : "Gagal memindahkan dokumen."
+      );
+    }
+  };
+
   const handleResetSandbox = async () => {
     setIsResetting(true);
     try {
@@ -297,6 +378,7 @@ export function CariIipApp() {
       }
 
       setProjects(data.projects);
+      setFolders(data.folders ?? []);
       setDocuments(data.documents);
       setSelectedDocIds(
         (data.documents as DocumentRecord[])
@@ -340,8 +422,22 @@ export function CariIipApp() {
     return publishedDocs.filter((d) => selectedSet.has(d.id)).length;
   }, [publishedDocs, selectedDocIds]);
 
+  const totalPublishedChunks = useMemo(
+    () => publishedDocs.reduce((sum, d) => sum + d.chunkCount, 0),
+    [publishedDocs]
+  );
+
+  const draftCount = useMemo(
+    () => documents.filter((d) => d.status === "draft").length,
+    [documents]
+  );
+
   return (
     <div className="flex min-h-screen flex-col bg-[#FFFFFF] text-[#292A2E]">
+      <a href="#main-content" className="skip-link">
+        Langsung ke konten utama
+      </a>
+
       <Navbar
         activeTab={activeTab}
         onChangeTab={(tab) => {
@@ -365,11 +461,11 @@ export function CariIipApp() {
       />
 
       {/* Main Content */}
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         {loading ? (
           <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3">
-            <Loader2 className="h-7 w-7 animate-spin text-[#1868DB]" />
-            <p className="body-sm text-[#292A2E]/70">
+            <Loader2 className="h-7 w-7 animate-spin text-[#1868DB]" aria-hidden="true" />
+            <p className="body-sm text-[#575962]">
               Menghubungkan ke Neon PostgreSQL &amp; Qdrant Cloud...
             </p>
           </div>
@@ -391,12 +487,18 @@ export function CariIipApp() {
           <div className="mx-auto flex max-w-[1440px]">
             <DynamicScopeSidebar
               projects={projects}
+              folders={folders}
               documents={documents}
               selectedDocIds={selectedDocIds}
               onToggleDoc={handleToggleDoc}
               onToggleProject={handleToggleProject}
               onSelectAll={handleSelectAllScope}
               onClearAll={handleClearScope}
+              onCreateFolder={(projectId, parentId) =>
+                setNewFolderModal({ open: true, projectId, parentId })
+              }
+              onDeleteFolder={handleDeleteFolder}
+              onMoveDocument={handleMoveDocument}
               role={role}
               mobileOpen={mobileScopeOpen}
               onCloseMobile={() => setMobileScopeOpen(false)}
@@ -405,8 +507,8 @@ export function CariIipApp() {
             <div className="min-w-0 flex-1">
               {qdrantStatus === "error" && qdrantError && (
                 <div className="mx-auto max-w-4xl px-4 pt-6 md:px-8">
-                  <div className="rounded-[8px] border border-[#D04437]/40 bg-[#D04437]/5 p-3 text-[13px] text-[#292A2E]">
-                    <span className="font-medium text-[#D04437]">
+                  <div className="rounded-[8px] border border-[#D04437]/40 bg-[#FEF2F1] p-3 text-[13px] text-[#292A2E]">
+                    <span className="font-medium text-[#B42318]">
                       Peringatan Qdrant:{" "}
                     </span>
                     {qdrantError}
@@ -427,7 +529,16 @@ export function CariIipApp() {
                 emptyScope={emptyScope}
                 activeScopeCount={activeScopeCount}
                 totalPublishedCount={publishedDocs.length}
+                totalPublishedChunks={totalPublishedChunks}
+                projectCount={projects.length}
+                draftCount={draftCount}
+                role={role}
                 onOpenMobileScope={() => setMobileScopeOpen(true)}
+                onSelectAllScope={handleSelectAllScope}
+                onGoToKnowledgeBase={() => {
+                  setActiveTab("knowledge");
+                  setHighlightedKbDocId(null);
+                }}
                 onOpenDocument={(docId, sectionTitle) => {
                   setViewerDocId(docId);
                   setViewerHighlightSection(sectionTitle);
@@ -442,6 +553,7 @@ export function CariIipApp() {
         ) : (
           <KnowledgeBaseView
             projects={projects}
+            folders={folders}
             documents={documents}
             role={role}
             highlightedDocId={highlightedKbDocId}
@@ -467,13 +579,13 @@ export function CariIipApp() {
       </main>
 
       {/* Public Sandbox Footer Disclaimer */}
-      <footer className="border-t border-[#E5E7EB] bg-[#F7F8FA] px-4 py-3">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 text-[12px] text-[#292A2E]/70">
+      <footer className="border-t border-[#E5E7EB] bg-[#F7F8FA] px-4 py-3.5 md:px-6">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 text-[12px] text-[#575962]">
           <span>
-            <strong>CARI·IIP</strong> — Context-Aware Retrieval Intelligence (Fase 1 Interactive Demo · 0% Halusinasi · Tanpa LLM)
+            <strong className="font-semibold text-[#292A2E]">CARI·IIP</strong> · Context-Aware Retrieval Intelligence (Fase 1 Demo, Tanpa LLM)
           </span>
           <span>
-            Public Sandbox — 100% Data Dummy. Dilarang mengunggah kredensial atau data asli perusahaan.
+            Public Sandbox · 100% Data Dummy (dilarang mengunggah data asli perusahaan)
           </span>
         </div>
       </footer>
@@ -502,9 +614,20 @@ export function CariIipApp() {
         open={editorOpen}
         onClose={() => setEditorOpen(false)}
         projects={projects}
+        folders={folders}
         editingDoc={editingDoc}
         presetMode={editorPreset}
         onSaved={handleDocumentSaved}
+      />
+
+      <NewFolderModal
+        open={newFolderModal.open}
+        onClose={() => setNewFolderModal((prev) => ({ ...prev, open: false }))}
+        projects={projects}
+        folders={folders}
+        defaultProjectId={newFolderModal.projectId}
+        defaultParentId={newFolderModal.parentId}
+        onCreated={handleFolderCreated}
       />
 
       <NewProjectModal
@@ -527,17 +650,17 @@ export function CariIipApp() {
         }}
         onRunScenario2Isolate={() => {
           const filteredScope = publishedDocs
-            .filter((d) => d.projectId !== "proj-infra")
+            .filter((d) => d.projectId !== "proj-dadu")
             .map((d) => d.id);
           setSelectedDocIds(filteredScope);
           setActiveTab("search");
-          const q = "IP server staging";
+          const q = "IP server database DADU";
           setQuery(q);
           setGuideOpen(false);
           runSearch(q, filteredScope);
           showToast(
             "info",
-            "Filter Core Infrastructure dimatikan — menjalankan pencarian pada scope terisolasi."
+            "Filter DADU dimatikan, menjalankan pencarian pada scope terisolasi."
           );
         }}
         onRestoreAllScope={() => {
@@ -547,7 +670,7 @@ export function CariIipApp() {
         }}
         onRunScenario3Search={() => {
           setActiveTab("search");
-          const q = "migrasi kafka v3";
+          const q = "mode offline PWA AHLI v2";
           setQuery(q);
           setGuideOpen(false);
           runSearch(q);
@@ -555,11 +678,11 @@ export function CariIipApp() {
         onRunScenario3GoToDraft={() => {
           setRole("admin");
           setActiveTab("knowledge");
-          setHighlightedKbDocId("doc-payment-v3-draft");
+          setHighlightedKbDocId("doc-ahli-v2-draft");
           setGuideOpen(false);
           showToast(
             "info",
-            "Klik tombol Publish pada kartu DRAFT: Rencana Migrasi Payment Engine v3 lalu cari ulang."
+            "Klik tombol Publish pada dokumen DRAFT: Rencana Mode Offline PWA & AI Summarizer AHLI v2 lalu cari ulang."
           );
         }}
         onRunScenario4Postman={() => {
@@ -589,10 +712,10 @@ export function CariIipApp() {
       >
         <div className="space-y-4">
           <div className="flex items-start gap-3 rounded-[8px] border border-[#E5E7EB] bg-[#F7F8FA] p-3">
-            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#1868DB]" />
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#1868DB]" aria-hidden="true" />
             <p className="body-sm text-[#292A2E]">
               Aksi ini akan mengembalikan isi Neon PostgreSQL dan Qdrant collection{" "}
-              <code>cari_iip_chunks</code> ke 3 project dan 6 dokumen dummy awal.
+              <code>cari_iip_chunks</code> ke 4 project aplikasi (AHLI, DADU, PortalKu, ForumKu) dan 14 dokumen dummy awal.
               Dibatasi maksimal 1 kali setiap 2 menit.
             </p>
           </div>
@@ -611,7 +734,7 @@ export function CariIipApp() {
             >
               {isResetting ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                   <span>Mereset...</span>
                 </>
               ) : (
@@ -624,21 +747,27 @@ export function CariIipApp() {
 
       {/* Toast Notification */}
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 max-w-md rounded-[8px] border border-[#E5E7EB] bg-[#FFFFFF] px-4 py-3 shadow-lg">
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-5 right-5 z-50 w-[calc(100vw-2.5rem)] max-w-[420px] rounded-[8px] border border-[#D1D5DB] bg-[#FFFFFF] px-4 py-3 shadow-[0_12px_32px_rgba(41,42,46,0.14)]"
+        >
           <div className="flex items-start gap-2.5">
             {toast.type === "error" ? (
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#D04437]" />
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#B42318]" aria-hidden="true" />
             ) : (
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#1868DB]" />
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#1868DB]" aria-hidden="true" />
             )}
-            <p className="body-sm flex-1 text-[#292A2E]">{toast.message}</p>
+            <p className="body-sm flex-1 min-w-0 break-words text-[#292A2E]">
+              {toast.message}
+            </p>
             <button
               type="button"
               onClick={() => setToast(null)}
               aria-label="Tutup notifikasi"
-              className="text-[#292A2E]/60 hover:text-[#292A2E] cursor-pointer"
+              className="flex h-9 w-9 shrink-0 -mr-1.5 -mt-1 items-center justify-center rounded-full text-[#575962] hover:bg-[#F7F8FA] hover:text-[#292A2E] cursor-pointer"
             >
-              <X className="h-4 w-4" />
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </div>

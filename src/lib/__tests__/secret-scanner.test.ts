@@ -51,7 +51,7 @@ DATABASE_URL=postgresql://<DB_USER>:<DB_PASSWORD>@localhost:5432/payment_stg
     expect(result.findings).toHaveLength(0);
   });
 
-  it("memastikan seluruh 6 dokumen seed lolos Zero-Secret Policy", () => {
+  it("memastikan seluruh dokumen seed lolos Zero-Secret Policy", () => {
     for (const doc of SEED_DOCUMENTS) {
       const result = scanForSecrets(doc.content);
       expect(result.hasSecrets, `Seed doc ${doc.id} harus bersih`).toBe(false);

@@ -1,10 +1,10 @@
 import { asc, desc } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
-import { documents, projects } from "@/db/schema";
+import { documents, folders, projects } from "@/db/schema";
 import { getEnvStatus } from "@/lib/env";
 import { checkQdrantHealth } from "@/lib/qdrant";
-import { serializeDocument, serializeProject } from "@/lib/serializers";
+import { serializeDocument, serializeFolder, serializeProject } from "@/lib/serializers";
 import type { BootstrapResponse } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +17,7 @@ export async function GET() {
       configured: false,
       missingEnv: envStatus.missingEnv,
       projects: [],
+      folders: [],
       documents: [],
       qdrantStatus: "unconfigured",
     };
@@ -25,8 +26,9 @@ export async function GET() {
 
   try {
     const db = getDb();
-    const [projectRows, documentRows] = await Promise.all([
+    const [projectRows, folderRows, documentRows] = await Promise.all([
       db.select().from(projects).orderBy(asc(projects.createdAt)),
+      db.select().from(folders).orderBy(asc(folders.name)),
       db.select().from(documents).orderBy(desc(documents.updatedAt)),
     ]);
 
@@ -50,6 +52,7 @@ export async function GET() {
       configured: true,
       missingEnv: [],
       projects: projectRows.map(serializeProject),
+      folders: folderRows.map(serializeFolder),
       documents: documentRows.map(serializeDocument),
       qdrantStatus,
       qdrantError,

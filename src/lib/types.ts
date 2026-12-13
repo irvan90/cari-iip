@@ -11,9 +11,18 @@ export interface ProjectRecord {
   createdAt: string;
 }
 
+export interface FolderRecord {
+  id: string;
+  projectId: string;
+  parentId: string | null;
+  name: string;
+  createdAt: string;
+}
+
 export interface DocumentRecord {
   id: string;
   projectId: string;
+  folderId: string | null;
   title: string;
   format: DocumentFormat;
   status: DocumentStatus;
@@ -88,6 +97,7 @@ export interface BootstrapResponse {
   configured: boolean;
   missingEnv: string[];
   projects: ProjectRecord[];
+  folders: FolderRecord[];
   documents: DocumentRecord[];
   qdrantStatus: "ready" | "unconfigured" | "error";
   qdrantError?: string;

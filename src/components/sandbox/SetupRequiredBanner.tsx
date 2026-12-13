@@ -26,11 +26,13 @@ export function SetupRequiredBanner({
           <AlertCircle className="mt-0.5 h-6 w-6 shrink-0 text-[#1868DB]" />
           <div className="min-w-0 flex-1 space-y-4">
             <div>
-              <Chip variant="primary">Konfigurasi Lingkungan Diperlukan</Chip>
-              <h1 className="headline-sm mt-2 text-[#292A2E]">
+              <p className="caption font-mono text-[#1559BC]">
+                Konfigurasi Lingkungan Diperlukan
+              </p>
+              <h1 className="headline-sm mt-1 text-[#292A2E]">
                 Lengkapi Kredensial Neon PostgreSQL &amp; Qdrant Cloud
               </h1>
-              <p className="body-sm mt-1 text-[#292A2E]/75">
+              <p className="body-sm mt-1 text-[#575962]">
                 Aplikasi <strong>CARI·IIP (Opsi B)</strong> terhubung langsung ke
                 database relasional dan vector engine sungguhan. Isi file{" "}
                 <code className="rounded bg-[#F7F8FA] px-1.5 py-0.5 text-[12px]">
@@ -43,7 +45,7 @@ export function SetupRequiredBanner({
             {missingEnv.length > 0 && (
               <div className="rounded-[8px] border border-[#E5E7EB] bg-[#F7F8FA] p-3">
                 <p className="label-sm text-[#292A2E]">
-                  Variabel yang masih kosong / placeholder di <code>.env.local</code>:
+                  Variabel yang masih kosong atau placeholder di <code>.env.local</code>:
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {missingEnv.map((envKey) => (
@@ -56,8 +58,8 @@ export function SetupRequiredBanner({
             )}
 
             {qdrantStatus === "error" && qdrantError && (
-              <div className="rounded-[8px] border border-[#D04437]/40 bg-[#D04437]/5 p-3">
-                <p className="label-sm text-[#D04437]">Status Qdrant Cloud</p>
+              <div className="rounded-[8px] border border-[#D04437]/40 bg-[#FEF2F1] p-3">
+                <p className="label-sm text-[#B42318]">Status Qdrant Cloud</p>
                 <p className="body-sm mt-1 text-[#292A2E]">{qdrantError}</p>
               </div>
             )}

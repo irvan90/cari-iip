@@ -12,6 +12,7 @@ import {
 import { Button } from "@/components/ui/Button";
 import { Input, Select } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
+import { buildFolderOptionsForProject } from "@/lib/folder-tree";
 import {
   parsePostmanCollection,
   SAMPLE_POSTMAN_COLLECTION,
@@ -21,6 +22,7 @@ import type {
   DocumentFormat,
   DocumentRecord,
   DocumentStatus,
+  FolderRecord,
   ProjectRecord,
   SecretFinding,
 } from "@/lib/types";
@@ -29,6 +31,7 @@ interface DocumentEditorModalProps {
   open: boolean;
   onClose: () => void;
   projects: ProjectRecord[];
+  folders: FolderRecord[];
   editingDoc: DocumentRecord | null;
   presetMode?: "postman" | "secret_demo" | null;
   onSaved: (doc: DocumentRecord, syncLatencyMs?: number) => void;
@@ -38,12 +41,14 @@ export function DocumentEditorModal({
   open,
   onClose,
   projects,
+  folders,
   editingDoc,
   presetMode,
   onSaved,
 }: DocumentEditorModalProps) {
   const [title, setTitle] = useState("");
   const [projectId, setProjectId] = useState("");
+  const [folderId, setFolderId] = useState("");
   const [format, setFormat] = useState<DocumentFormat>("markdown");
   const [author, setAuthor] = useState("Simulasi Admin IIP");
   const [content, setContent] = useState("");
@@ -65,6 +70,7 @@ export function DocumentEditorModal({
     if (editingDoc) {
       setTitle(editingDoc.title);
       setProjectId(editingDoc.projectId);
+      setFolderId(editingDoc.folderId ?? "");
       setFormat(editingDoc.format);
       setAuthor(editingDoc.author);
       setContent(editingDoc.content);
@@ -73,6 +79,7 @@ export function DocumentEditorModal({
 
     const defaultProjectId = projects[0]?.id ?? "";
     setProjectId(defaultProjectId);
+    setFolderId("");
     setAuthor("Simulasi Admin IIP");
 
     if (presetMode === "postman") {
@@ -95,6 +102,11 @@ export function DocumentEditorModal({
       setContent("");
     }
   }, [open, editingDoc, presetMode, projects]);
+
+  const folderOptions = useMemo(
+    () => buildFolderOptionsForProject(folders, projectId),
+    [folders, projectId]
+  );
 
   const liveScan = useMemo(() => scanForSecrets(content), [content]);
   const allFindings =
@@ -175,6 +187,7 @@ export function DocumentEditorModal({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           projectId,
+          folderId: folderId || null,
           title,
           format,
           status: targetStatus,
@@ -214,10 +227,11 @@ export function DocumentEditorModal({
         {/* Metadata Fields */}
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
-            <label className="label-sm mb-1 block text-[#292A2E]">
+            <label htmlFor="doc-editor-title" className="label-sm mb-1 block text-[#292A2E]">
               Judul / Nama File
             </label>
             <Input
+              id="doc-editor-title"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Contoh: Payment_API_v2.postman_collection.json"
@@ -225,12 +239,16 @@ export function DocumentEditorModal({
           </div>
 
           <div>
-            <label className="label-sm mb-1 block text-[#292A2E]">
+            <label htmlFor="doc-editor-project" className="label-sm mb-1 block text-[#292A2E]">
               Project
             </label>
             <Select
+              id="doc-editor-project"
               value={projectId}
-              onChange={(e) => setProjectId(e.target.value)}
+              onChange={(e) => {
+                setProjectId(e.target.value);
+                setFolderId("");
+              }}
             >
               {projects.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -240,11 +258,30 @@ export function DocumentEditorModal({
             </Select>
           </div>
 
+          <div className="sm:col-span-2">
+            <label htmlFor="doc-editor-folder" className="label-sm mb-1 block text-[#292A2E]">
+              Subfolder (Opsional)
+            </label>
+            <Select
+              id="doc-editor-folder"
+              value={folderId}
+              onChange={(e) => setFolderId(e.target.value)}
+            >
+              <option value="">Root Project (Tanpa subfolder)</option>
+              {folderOptions.map((opt) => (
+                <option key={opt.id} value={opt.id}>
+                  {opt.path}
+                </option>
+              ))}
+            </Select>
+          </div>
+
           <div>
-            <label className="label-sm mb-1 block text-[#292A2E]">
+            <label htmlFor="doc-editor-format" className="label-sm mb-1 block text-[#292A2E]">
               Format Sumber
             </label>
             <Select
+              id="doc-editor-format"
               value={format}
               onChange={(e) => setFormat(e.target.value as DocumentFormat)}
             >
@@ -255,10 +292,11 @@ export function DocumentEditorModal({
           </div>
 
           <div>
-            <label className="label-sm mb-1 block text-[#292A2E]">
+            <label htmlFor="doc-editor-author" className="label-sm mb-1 block text-[#292A2E]">
               Penulis (Dummy)
             </label>
             <Input
+              id="doc-editor-author"
               value={author}
               onChange={(e) => setAuthor(e.target.value)}
               placeholder="Simulasi Admin IIP"
@@ -268,25 +306,29 @@ export function DocumentEditorModal({
 
         {/* Mode Switch + Sample Postman Button */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] pb-3">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2" role="tablist" aria-label="Metode input konten">
             <button
               type="button"
+              role="tab"
+              aria-selected={inputTab === "editor"}
               onClick={() => setInputTab("editor")}
-              className={`label-sm rounded-full px-3 py-1.5 cursor-pointer ${
+              className={`label-sm min-h-[36px] rounded-[6px] px-3 py-1.5 cursor-pointer ${
                 inputTab === "editor"
-                  ? "bg-[#1868DB]/10 text-[#1868DB]"
-                  : "text-[#292A2E] hover:bg-[#F7F8FA]"
+                  ? "bg-[#EDF4FF] text-[#1559BC]"
+                  : "text-[#575962] hover:bg-[#F7F8FA] hover:text-[#292A2E]"
               }`}
             >
               Editor Markdown
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={inputTab === "upload"}
               onClick={() => setInputTab("upload")}
-              className={`label-sm rounded-full px-3 py-1.5 cursor-pointer ${
+              className={`label-sm min-h-[36px] rounded-[6px] px-3 py-1.5 cursor-pointer ${
                 inputTab === "upload"
-                  ? "bg-[#1868DB]/10 text-[#1868DB]"
-                  : "text-[#292A2E] hover:bg-[#F7F8FA]"
+                  ? "bg-[#EDF4FF] text-[#1559BC]"
+                  : "text-[#575962] hover:bg-[#F7F8FA] hover:text-[#292A2E]"
               }`}
             >
               Unggah File (.md / .json / .pdf)
@@ -298,32 +340,32 @@ export function DocumentEditorModal({
             size="compact"
             onClick={handleLoadSamplePostman}
           >
-            <FileCode className="h-3.5 w-3.5" />
+            <FileCode className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Muat Contoh Postman JSON</span>
           </Button>
         </div>
 
         {/* Parse Info Banner */}
         {parseMessage && (
-          <div className="rounded-[8px] border border-[#1868DB]/30 bg-[#1868DB]/5 px-3 py-2 text-[13px] text-[#292A2E]">
+          <div className="rounded-[8px] border border-[#1868DB]/30 bg-[#EDF4FF] px-3 py-2 text-[13px] text-[#292A2E]">
             {parseMessage}
           </div>
         )}
 
         {/* Input Body */}
         {inputTab === "upload" ? (
-          <div className="flex flex-col items-center justify-center rounded-[8px] border border-dashed border-[#E5E7EB] bg-[#F7F8FA] px-6 py-10 text-center">
-            <FileUp className="h-8 w-8 text-[#1868DB]" />
+          <div className="flex flex-col items-center justify-center rounded-[8px] border border-dashed border-[#D1D5DB] bg-[#F7F8FA] px-6 py-10 text-center">
+            <FileUp className="h-8 w-8 text-[#1868DB]" aria-hidden="true" />
             <p className="label-md mt-3 text-[#292A2E]">
               Pilih file Markdown, Postman Collection JSON, atau PDF
             </p>
-            <p className="caption mt-1 text-[#292A2E]/65">
+            <p className="caption mt-1 text-[#575962]">
               Maksimum ukuran file 2 MB. File akan diproses otomatis menjadi Markdown terstruktur.
             </p>
             <label className="mt-4 inline-flex h-10 cursor-pointer items-center justify-center rounded-full bg-[#1868DB] px-6 text-[14px] font-medium text-[#FFFFFF] hover:bg-[#1559BC]">
               {isParsingFile ? (
                 <span className="inline-flex items-center gap-2">
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                   <span>Memproses file...</span>
                 </span>
               ) : (
@@ -336,21 +378,22 @@ export function DocumentEditorModal({
                 onChange={(e) =>
                   handleFileUpload(e.target.files?.[0] ?? null)
                 }
-                className="hidden"
+                className="sr-only"
               />
             </label>
           </div>
         ) : (
           <div>
             <div className="mb-1 flex items-center justify-between">
-              <label className="label-sm text-[#292A2E]">
+              <label htmlFor="doc-editor-content" className="label-sm text-[#292A2E]">
                 Konten Dokumen (Markdown)
               </label>
-              <span className="caption text-[#292A2E]/60">
+              <span className="caption font-mono tabular-nums text-[#575962]">
                 {content.length.toLocaleString("id-ID")} / 50.000 karakter
               </span>
             </div>
             <textarea
+              id="doc-editor-content"
               value={content}
               onChange={(e) => {
                 setContent(e.target.value);
@@ -359,7 +402,7 @@ export function DocumentEditorModal({
               }}
               rows={12}
               placeholder="Tulis dokumentasi teknis dengan heading ## per bagian atau endpoint..."
-              className="w-full rounded-[8px] border border-[#E5E7EB] bg-[#FFFFFF] p-3 font-mono text-[13px] leading-5 text-[#292A2E] placeholder:text-[#292A2E]/45 focus:border-[#1868DB] focus:outline-none"
+              className="w-full rounded-[8px] border border-[#D1D5DB] bg-[#FFFFFF] p-3 font-mono text-[13px] leading-5 text-[#292A2E] placeholder:text-[#666870] hover:border-[#9CA3AF] focus-visible:border-[#1868DB] focus-visible:ring-2 focus-visible:ring-[#1868DB]/25 focus-visible:outline-none"
             />
           </div>
         )}
@@ -368,12 +411,12 @@ export function DocumentEditorModal({
         {hasSecrets && (
           <div
             role="alert"
-            className="rounded-[8px] border border-[#D04437] bg-[#D04437]/5 p-3"
+            className="rounded-[8px] border border-[#D04437] bg-[#FEF2F1] p-3"
           >
             <div className="flex items-start gap-2.5">
-              <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#D04437]" />
+              <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#B42318]" aria-hidden="true" />
               <div className="min-w-0 flex-1">
-                <p className="label-md text-[#D04437]">
+                <p className="label-md text-[#B42318]">
                   Zero-Secret Policy Guardrail: Publikasi Diblokir
                 </p>
                 <p className="body-sm mt-0.5 text-[#292A2E]">
@@ -393,13 +436,13 @@ export function DocumentEditorModal({
                   {allFindings.map((finding, idx) => (
                     <li
                       key={`${finding.line}-${finding.rule}-${idx}`}
-                      className="caption flex flex-wrap items-center gap-1.5 text-[#D04437]"
+                      className="caption flex flex-wrap items-center gap-1.5 text-[#B42318]"
                     >
                       <span className="font-medium">
                         Baris {finding.line}:
                       </span>
                       <span>{finding.label}</span>
-                      <code className="rounded bg-[#FFFFFF] px-1.5 py-0.5 text-[#292A2E]">
+                      <code className="rounded border border-[#E5E7EB] bg-[#FFFFFF] px-1.5 py-0.5 text-[#292A2E]">
                         {finding.maskedMatch}
                       </code>
                     </li>
@@ -412,8 +455,8 @@ export function DocumentEditorModal({
 
         {/* Generic Server Error */}
         {serverError && !hasSecrets && (
-          <div className="flex items-start gap-2 rounded-[8px] border border-[#D04437] bg-[#D04437]/5 p-3 text-[13px] text-[#D04437]">
-            <AlertOctagon className="mt-0.5 h-4 w-4 shrink-0" />
+          <div role="alert" className="flex items-start gap-2 rounded-[8px] border border-[#D04437] bg-[#FEF2F1] p-3 text-[13px] text-[#B42318]">
+            <AlertOctagon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{serverError}</span>
           </div>
         )}
@@ -439,7 +482,7 @@ export function DocumentEditorModal({
           >
             {submittingStatus === "draft" ? (
               <>
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                 <span>Menyimpan Draft...</span>
               </>
             ) : (
@@ -459,12 +502,12 @@ export function DocumentEditorModal({
           >
             {submittingStatus === "published" ? (
               <>
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                 <span>Memproses &amp; Indexing Qdrant...</span>
               </>
             ) : (
               <>
-                <Send className="h-4 w-4" />
+                <Send className="h-4 w-4" aria-hidden="true" />
                 <span>Simpan &amp; Publish</span>
               </>
             )}

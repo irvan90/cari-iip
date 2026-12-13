@@ -33,7 +33,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#292A2E]/35 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#292A2E]/40 p-4"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -42,25 +42,25 @@ export function Modal({
       }}
     >
       <div
-        className={`w-full ${maxWidthClass} max-h-[90vh] flex flex-col rounded-[8px] border border-[#E5E7EB] bg-[#FFFFFF] shadow-lg`}
+        className={`w-full ${maxWidthClass} max-h-[90vh] flex flex-col rounded-[8px] border border-[#E5E7EB] bg-[#FFFFFF] shadow-[0_12px_32px_rgba(41,42,46,0.14)]`}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-[#E5E7EB] px-6 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-[#E5E7EB] px-5 py-4 sm:px-6">
           <div className="min-w-0">
             <h2 className="label-lg text-[#292A2E]">{title}</h2>
             {subtitle && (
-              <p className="body-sm mt-0.5 text-[#292A2E]/70">{subtitle}</p>
+              <p className="body-sm mt-0.5 text-[#575962]">{subtitle}</p>
             )}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup dialog"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#292A2E]/70 hover:bg-[#F7F8FA] hover:text-[#292A2E] cursor-pointer"
+            className="flex h-10 w-10 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full text-[#575962] hover:bg-[#F7F8FA] hover:text-[#292A2E] active:bg-[#ECEEF2] cursor-pointer"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
-        <div className="overflow-y-auto px-6 py-4">{children}</div>
+        <div className="overflow-y-auto px-5 py-4 sm:px-6">{children}</div>
       </div>
     </div>
   );

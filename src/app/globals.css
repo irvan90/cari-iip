@@ -3,19 +3,24 @@
 @theme inline {
   --color-primary: #1868DB;
   --color-primary-hover: #1559BC;
+  --color-primary-tint: #EDF4FF;
   --color-secondary: #292A2E;
   --color-tertiary: #E5E7EB;
   --color-neutral: #FFFFFF;
   --color-surface: #FFFFFF;
   --color-on-surface: #292A2E;
+  --color-text-secondary: #575962;
+  --color-text-muted: #666870;
   --color-background: #FFFFFF;
   --color-border: #E5E7EB;
   --color-muted: #F7F8FA;
   --color-error: #D04437;
+  --color-error-text: #B42318;
+  --color-error-surface: #FEF2F1;
 
-  --font-display: "Charlie Display", var(--font-display), "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
-  --font-text: "Charlie Text", var(--font-text), "Inter", system-ui, sans-serif;
-  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-display: "Charlie Display", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-text: "Charlie Text", "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --radius-none: 0px;
   --radius-sm: 4px;
@@ -23,12 +28,14 @@
   --radius-lg: 12px;
   --radius-xl: 16px;
   --radius-full: 9999px;
+}
 
-  --spacing-xs: 8px;
-  --spacing-sm: 16px;
-  --spacing-md: 24px;
-  --spacing-lg: 40px;
-  --spacing-xl: 80px;
+:root {
+  --space-xs: 8px;
+  --space-sm: 16px;
+  --space-md: 24px;
+  --space-lg: 40px;
+  --space-xl: 80px;
 }
 
 @layer base {
@@ -36,52 +43,113 @@
   body {
     background-color: #FFFFFF;
     color: #292A2E;
-    font-family: "Charlie Text", var(--font-text), "Inter", system-ui, sans-serif;
+    font-family: var(--font-text);
   }
 
   code,
   pre,
   kbd,
   samp {
-    font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-family: var(--font-mono);
+  }
+
+  a[href],
+  button,
+  summary,
+  select,
+  label[for],
+  label:has(> input[type="checkbox"], > input[type="radio"]),
+  [role="button"],
+  [role="link"],
+  [role="tab"],
+  [role="menuitem"],
+  [role="option"],
+  [role="switch"],
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="file"],
+  input[type="submit"],
+  input[type="button"],
+  input[type="reset"] {
+    cursor: pointer;
+  }
+
+  :disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid #1868DB;
+    outline-offset: 2px;
+  }
+}
+
+.skip-link {
+  position: absolute;
+  top: -48px;
+  left: 16px;
+  background-color: #1868DB;
+  color: #FFFFFF;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  font-size: 14px;
+  font-weight: 500;
+  z-index: 100;
+  text-decoration: none;
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
 /* Atlassian Clear Work Typography Tokens */
 .headline-display {
-  font-family: "Charlie Display", var(--font-display), "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
-  font-size: 64px;
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 1.8rem + 2vw, 4rem);
   font-weight: 500;
-  line-height: 66.56px;
+  line-height: 1.04;
   letter-spacing: -1.28px;
 }
 
 .headline-lg {
-  font-family: "Charlie Display", var(--font-display), "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
-  font-size: 48px;
+  font-family: var(--font-display);
+  font-size: clamp(1.875rem, 1.5rem + 1.5vw, 3rem);
   font-weight: 500;
-  line-height: 48px;
+  line-height: 1.08;
   letter-spacing: -0.4px;
 }
 
 .headline-md {
-  font-family: "Charlie Display", var(--font-display), "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
-  font-size: 36px;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.25rem + 1vw, 2.25rem);
   font-weight: 500;
-  line-height: 48px;
+  line-height: 1.25;
   letter-spacing: -0.4px;
 }
 
 .headline-sm {
-  font-family: "Charlie Text", var(--font-text), "Inter", system-ui, sans-serif;
-  font-size: 27px;
-  font-weight: 500;
-  line-height: 32px;
-  letter-spacing: 0px;
+  font-family: var(--font-display);
+  font-size: clamp(1.375rem, 1.15rem + 0.9vw, 1.6875rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.25px;
 }
 
 .body-lg {
-  font-family: "Charlie Text", var(--font-text), "Inter", system-ui, sans-serif;
+  font-family: var(--font-text);
   font-size: 20px;
   font-weight: 400;
   line-height: 31.2px;
@@ -89,7 +157,7 @@
 }
 
 .body-md {
-  font-family: "Charlie Text", var(--font-text), "Inter", system-ui, sans-serif;
+  font-family: var(--font-text);
   font-size: 16px;
   font-weight: 400;
   line-height: 24px;
@@ -97,7 +165,7 @@
 }
 
 .body-sm {
-  font-family: "Charlie Text", var(--font-text), "Inter", system-ui, sans-serif;
+  font-family: var(--font-text);
   font-size: 14px;
   font-weight: 400;
   line-height: 20px;
@@ -105,7 +173,7 @@
 }
 
 .label-lg {
-  font-family: "Charlie Text", var(--font-text), "Inter", system-ui, sans-serif;
+  font-family: var(--font-text);
   font-size: 16px;
   font-weight: 500;
   line-height: 24px;
@@ -113,7 +181,7 @@
 }
 
 .label-md {
-  font-family: "Charlie Text", var(--font-text), "Inter", system-ui, sans-serif;
+  font-family: var(--font-text);
   font-size: 14px;
   font-weight: 500;
   line-height: 20px;
@@ -121,7 +189,7 @@
 }
 
 .label-sm {
-  font-family: "Charlie Text", var(--font-text), "Inter", system-ui, sans-serif;
+  font-family: var(--font-text);
   font-size: 12px;
   font-weight: 500;
   line-height: 16px;
@@ -129,7 +197,7 @@
 }
 
 .caption {
-  font-family: "Charlie Text", var(--font-text), "Inter", system-ui, sans-serif;
+  font-family: var(--font-text);
   font-size: 12px;
   font-weight: 400;
   line-height: 16px;
@@ -141,6 +209,7 @@
   color: #292A2E;
   font-size: 14px;
   line-height: 22px;
+  overflow-wrap: anywhere;
   word-break: break-word;
 }
 
@@ -153,16 +222,18 @@
 }
 
 .cari-markdown h1 {
-  font-size: 20px;
-  font-weight: 500;
-  line-height: 28px;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 26px;
   margin: 16px 0 8px;
   color: #292A2E;
 }
 
 .cari-markdown h2 {
+  font-family: var(--font-display);
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 24px;
   margin: 14px 0 6px;
   color: #292A2E;
@@ -170,7 +241,7 @@
 
 .cari-markdown h3 {
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 20px;
   margin: 12px 0 4px;
   color: #292A2E;
@@ -210,9 +281,10 @@
 .cari-markdown pre {
   background-color: #F7F8FA;
   border: 1px solid #E5E7EB;
-  border-radius: 4px;
+  border-radius: 6px;
   padding: 12px;
   overflow-x: auto;
+  max-width: 100%;
   margin: 10px 0;
 }
 
@@ -225,7 +297,10 @@
 }
 
 .cari-markdown table {
+  display: block;
   width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
   border-collapse: collapse;
   margin: 10px 0;
   font-size: 13px;
@@ -253,6 +328,6 @@
 }
 
 .cari-markdown a {
-  color: #1868DB;
+  color: #1559BC;
   text-decoration: underline;
 }

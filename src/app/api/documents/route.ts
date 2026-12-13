@@ -3,7 +3,7 @@ import { count, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getDb } from "@/db";
-import { documents, projects } from "@/db/schema";
+import { documents, folders, projects } from "@/db/schema";
 import { chunkDocument } from "@/lib/chunker";
 import { getEnvStatus } from "@/lib/env";
 import { upsertDocumentChunks } from "@/lib/qdrant";
@@ -17,6 +17,7 @@ const MAX_CONTENT_CHARS = 50_000;
 
 const createDocumentSchema = z.object({
   projectId: z.string().trim().min(1, "Project wajib dipilih."),
+  folderId: z.string().trim().min(1).nullable().optional(),
   title: z.string().trim().min(1, "Judul dokumen wajib diisi.").max(200),
   format: z.enum(["markdown", "postman", "pdf"]),
   status: z.enum(["draft", "published"]),
@@ -96,6 +97,26 @@ export async function POST(request: Request) {
     }
 
     const project = projectRows[0];
+    const folderId = data.folderId ?? null;
+
+    if (folderId !== null) {
+      const folderRows = await db
+        .select({ id: folders.id, projectId: folders.projectId })
+        .from(folders)
+        .where(eq(folders.id, folderId))
+        .limit(1);
+
+      if (folderRows.length === 0) {
+        return NextResponse.json({ error: "Subfolder tidak ditemukan." }, { status: 404 });
+      }
+      if (folderRows[0].projectId !== project.id) {
+        return NextResponse.json(
+          { error: "Subfolder tidak termasuk dalam project yang dipilih." },
+          { status: 400 }
+        );
+      }
+    }
+
     const docId = `doc-${crypto.randomUUID().slice(0, 8)}`;
     let chunkCount = 0;
 
@@ -123,6 +144,7 @@ export async function POST(request: Request) {
       .values({
         id: docId,
         projectId: project.id,
+        folderId,
         title: data.title,
         format: data.format,
         status: data.status,

@@ -9,13 +9,13 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-[#1868DB] text-[#FFFFFF] hover:bg-[#1559BC] border border-transparent px-[26px] py-[10px]",
+    "bg-[#1868DB] text-[#FFFFFF] border border-transparent hover:bg-[#1559BC] active:bg-[#124CA3] disabled:bg-[#E5E7EB] disabled:text-[#575962] disabled:border-[#E5E7EB]",
   secondary:
-    "bg-transparent text-[#1868DB] border border-[#1868DB] hover:bg-[#F7F8FA] px-[26px] py-[10px]",
+    "bg-transparent text-[#1868DB] border border-[#1868DB] hover:bg-[#EDF4FF] active:bg-[#DCE9FC] disabled:bg-[#F7F8FA] disabled:text-[#666870] disabled:border-[#D1D5DB]",
   tertiary:
-    "bg-transparent text-[#292A2E] border border-transparent hover:bg-[#F7F8FA] px-[16px] py-[8px]",
+    "bg-transparent text-[#292A2E] border border-transparent hover:bg-[#F7F8FA] active:bg-[#ECEEF2] disabled:bg-[#F7F8FA] disabled:text-[#666870]",
   danger:
-    "bg-[#D04437] text-[#FFFFFF] hover:bg-[#B8382C] border border-transparent px-[26px] py-[10px]",
+    "bg-[#D04437] text-[#FFFFFF] border border-transparent hover:bg-[#B8382C] active:bg-[#9E2E24] disabled:bg-[#E5E7EB] disabled:text-[#575962] disabled:border-[#E5E7EB]",
 };
 
 export function Button({
@@ -27,13 +27,16 @@ export function Button({
   children,
   ...props
 }: ButtonProps) {
-  const heightClass = size === "compact" ? "h-8 px-4 py-1.5 text-[13px]" : "h-10";
+  const sizeClass =
+    size === "compact"
+      ? "min-h-[40px] sm:min-h-[34px] px-3.5 py-1.5 text-[13px]"
+      : "h-11 sm:h-10 px-[22px] sm:px-[26px] py-[10px]";
 
   return (
     <button
       type={type}
       disabled={disabled}
-      className={`label-md inline-flex items-center justify-center gap-2 rounded-full transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap ${VARIANT_CLASSES[variant]} ${heightClass} ${className}`}
+      className={`label-md inline-flex items-center justify-center gap-2 rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed whitespace-nowrap ${VARIANT_CLASSES[variant]} ${sizeClass} ${className}`}
       {...props}
     >
       {children}

@@ -1,10 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { CheckCircle2, Circle, Play, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { Chip } from "@/components/ui/Chip";
 
 interface ReviewerGuideDrawerProps {
   open: boolean;
@@ -31,6 +30,15 @@ export function ReviewerGuideDrawer({
 }: ReviewerGuideDrawerProps) {
   const [completed, setCompleted] = useState<Record<number, boolean>>({});
 
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   const toggleCompleted = (id: number) => {
@@ -39,7 +47,7 @@ export function ReviewerGuideDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#292A2E]/35"
+      className="fixed inset-0 z-50 flex justify-end bg-[#292A2E]/40"
       role="dialog"
       aria-modal="true"
       aria-label="Panduan Uji Coba Reviewer"
@@ -47,15 +55,17 @@ export function ReviewerGuideDrawer({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex h-full w-full max-w-lg flex-col border-l border-[#E5E7EB] bg-[#FFFFFF] shadow-xl">
+      <div className="flex h-full w-full max-w-[520px] flex-col border-l border-[#E5E7EB] bg-[#FFFFFF] shadow-[0_12px_32px_rgba(41,42,46,0.16)]">
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-[#E5E7EB] px-6 py-4">
-          <div>
-            <Chip variant="primary">Panduan Reviewer (&lt; 5 Menit)</Chip>
-            <h2 className="headline-sm mt-2 text-[#292A2E]">
+        <div className="flex items-start justify-between gap-3 border-b border-[#E5E7EB] px-5 py-4 sm:px-6">
+          <div className="min-w-0">
+            <p className="caption font-mono text-[#1559BC]">
+              Panduan Reviewer · Estimasi &lt; 5 menit
+            </p>
+            <h2 className="headline-sm mt-1 text-[#292A2E]">
               4 Skenario Uji Coba CARI·IIP
             </h2>
-            <p className="body-sm mt-0.5 text-[#292A2E]/70">
+            <p className="body-sm mt-1 text-[#575962]">
               Uji langsung Real Hybrid Vector Search, Dynamic Scope, Draft Isolation, dan Zero-Secret Guardrail.
             </p>
           </div>
@@ -63,58 +73,58 @@ export function ReviewerGuideDrawer({
             type="button"
             onClick={onClose}
             aria-label="Tutup panduan"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#292A2E]/70 hover:bg-[#F7F8FA] cursor-pointer"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#575962] hover:bg-[#F7F8FA] hover:text-[#292A2E] active:bg-[#ECEEF2] cursor-pointer"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
         {/* Scenarios */}
-        <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
+        <div className="flex-1 space-y-4 overflow-y-auto px-5 py-5 sm:px-6">
           {/* Scenario 1 */}
           <Card>
             <div className="flex items-start justify-between gap-2">
               <button
                 type="button"
+                aria-pressed={Boolean(completed[1])}
                 onClick={() => toggleCompleted(1)}
                 className="flex items-center gap-2 text-left cursor-pointer"
               >
                 {completed[1] ? (
-                  <CheckCircle2 className="h-5 w-5 shrink-0 text-[#1868DB]" />
+                  <CheckCircle2 className="h-5 w-5 shrink-0 text-[#1868DB]" aria-hidden="true" />
                 ) : (
-                  <Circle className="h-5 w-5 shrink-0 text-[#E5E7EB]" />
+                  <Circle className="h-5 w-5 shrink-0 text-[#666870]" aria-hidden="true" />
                 )}
                 <span className="label-lg text-[#292A2E]">
                   Skenario 1: Hybrid Semantic &amp; Lexical Search
                 </span>
               </button>
             </div>
-            <p className="body-sm mt-2 text-[#292A2E]/75">
-              Uji sinonim lintas bahasa (&ldquo;cara bayar pakai QR&rdquo; ke JSON{" "}
-              <code>payment_method: QRIS</code>) serta string presisi IP server via BM25.
+            <p className="body-sm mt-2 text-[#575962]">
+              Uji pencarian semantik masalah operasional (&ldquo;layar tv blank hitam atau freeze&rdquo;) serta string presisi IP server Prod AHLI via BM25.
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Button
                 variant="primary"
                 size="compact"
                 onClick={() => {
-                  onRunScenario1("cara bayar pakai QR");
+                  onRunScenario1("layar tv blank hitam atau freeze");
                   setCompleted((p) => ({ ...p, 1: true }));
                 }}
               >
-                <Play className="h-3.5 w-3.5" />
-                <span>Uji &ldquo;cara bayar pakai QR&rdquo;</span>
+                <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Uji &ldquo;layar tv blank hitam atau freeze&rdquo;</span>
               </Button>
               <Button
                 variant="secondary"
                 size="compact"
                 onClick={() => {
-                  onRunScenario1("10.24.10.15");
+                  onRunScenario1("10.30.41.10");
                   setCompleted((p) => ({ ...p, 1: true }));
                 }}
               >
-                <Play className="h-3.5 w-3.5" />
-                <span>Uji IP &ldquo;10.24.10.15&rdquo;</span>
+                <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Uji IP &ldquo;10.30.41.10&rdquo;</span>
               </Button>
             </div>
           </Card>
@@ -123,21 +133,22 @@ export function ReviewerGuideDrawer({
           <Card>
             <button
               type="button"
+              aria-pressed={Boolean(completed[2])}
               onClick={() => toggleCompleted(2)}
               className="flex items-center gap-2 text-left cursor-pointer"
             >
               {completed[2] ? (
-                <CheckCircle2 className="h-5 w-5 shrink-0 text-[#1868DB]" />
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-[#1868DB]" aria-hidden="true" />
               ) : (
-                <Circle className="h-5 w-5 shrink-0 text-[#E5E7EB]" />
+                <Circle className="h-5 w-5 shrink-0 text-[#666870]" aria-hidden="true" />
               )}
               <span className="label-lg text-[#292A2E]">
                 Skenario 2: Dynamic Scope Filter (Qdrant)
               </span>
             </button>
-            <p className="body-sm mt-2 text-[#292A2E]/75">
-              Nonaktifkan project <strong>Core Infrastructure</strong> di sidebar kiri lalu cari &ldquo;IP server staging&rdquo; untuk membuktikan{" "}
-              <code>Server_Metadata_Inventory.md</code> tersaring di level Qdrant Payload Filter.
+            <p className="body-sm mt-2 text-[#575962]">
+              Nonaktifkan project <strong>DADU</strong> di sidebar kiri lalu cari &ldquo;IP server database DADU&rdquo; untuk membuktikan{" "}
+              <code>Inventaris_Server_DB_&amp;_SR_DADU.md</code> tersaring di level Qdrant Payload Filter.
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Button
@@ -148,14 +159,14 @@ export function ReviewerGuideDrawer({
                   setCompleted((p) => ({ ...p, 2: true }));
                 }}
               >
-                <Play className="h-3.5 w-3.5" />
-                <span>Matikan Core Infra &amp; Cari</span>
+                <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Matikan DADU &amp; Cari</span>
               </Button>
               <Button
                 variant="tertiary"
                 size="compact"
                 onClick={onRestoreAllScope}
-                className="border border-[#E5E7EB]"
+                className="border border-[#D1D5DB]"
               >
                 <span>Pilih Semua Scope Lagi</span>
               </Button>
@@ -166,20 +177,21 @@ export function ReviewerGuideDrawer({
           <Card>
             <button
               type="button"
+              aria-pressed={Boolean(completed[3])}
               onClick={() => toggleCompleted(3)}
               className="flex items-center gap-2 text-left cursor-pointer"
             >
               {completed[3] ? (
-                <CheckCircle2 className="h-5 w-5 shrink-0 text-[#1868DB]" />
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-[#1868DB]" aria-hidden="true" />
               ) : (
-                <Circle className="h-5 w-5 shrink-0 text-[#E5E7EB]" />
+                <Circle className="h-5 w-5 shrink-0 text-[#666870]" aria-hidden="true" />
               )}
               <span className="label-lg text-[#292A2E]">
                 Skenario 3: Isolasi Draft vs Published Sync
               </span>
             </button>
-            <p className="body-sm mt-2 text-[#292A2E]/75">
-              Dokumen <em>DRAFT: Rencana Migrasi Payment Engine v3</em> awalnya hanya ada di PostgreSQL. Cari dulu &ldquo;migrasi kafka v3&rdquo;, lalu buka Knowledge Base dan klik <strong>Publish</strong>.
+            <p className="body-sm mt-2 text-[#575962]">
+              Dokumen <em>DRAFT: Rencana Mode Offline PWA &amp; AI Summarizer AHLI v2</em> awalnya hanya ada di PostgreSQL. Cari dulu &ldquo;mode offline PWA AHLI v2&rdquo;, lalu buka Knowledge Base dan klik <strong>Publish</strong>.
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Button
@@ -187,8 +199,8 @@ export function ReviewerGuideDrawer({
                 size="compact"
                 onClick={() => onRunScenario3Search()}
               >
-                <Play className="h-3.5 w-3.5" />
-                <span>1. Cari &ldquo;migrasi kafka v3&rdquo;</span>
+                <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>1. Cari &ldquo;mode offline PWA AHLI v2&rdquo;</span>
               </Button>
               <Button
                 variant="primary"
@@ -207,19 +219,20 @@ export function ReviewerGuideDrawer({
           <Card>
             <button
               type="button"
+              aria-pressed={Boolean(completed[4])}
               onClick={() => toggleCompleted(4)}
               className="flex items-center gap-2 text-left cursor-pointer"
             >
               {completed[4] ? (
-                <CheckCircle2 className="h-5 w-5 shrink-0 text-[#1868DB]" />
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-[#1868DB]" aria-hidden="true" />
               ) : (
-                <Circle className="h-5 w-5 shrink-0 text-[#E5E7EB]" />
+                <Circle className="h-5 w-5 shrink-0 text-[#666870]" aria-hidden="true" />
               )}
               <span className="label-lg text-[#292A2E]">
                 Skenario 4: Postman JSON &amp; Zero-Secret Policy
               </span>
             </button>
-            <p className="body-sm mt-2 text-[#292A2E]/75">
+            <p className="body-sm mt-2 text-[#575962]">
               Uji konversi otomatis Postman Collection v2.1 menjadi chunk per endpoint, dan uji pemblokiran otomatis saat teks mengandung{" "}
               <code>password=rahasia123</code>.
             </p>
@@ -232,7 +245,7 @@ export function ReviewerGuideDrawer({
                   setCompleted((p) => ({ ...p, 4: true }));
                 }}
               >
-                <Play className="h-3.5 w-3.5" />
+                <Play className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Uji Postman Parser</span>
               </Button>
               <Button
@@ -243,7 +256,7 @@ export function ReviewerGuideDrawer({
                   setCompleted((p) => ({ ...p, 4: true }));
                 }}
               >
-                <Play className="h-3.5 w-3.5" />
+                <Play className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Uji Blokir Zero-Secret</span>
               </Button>
             </div>

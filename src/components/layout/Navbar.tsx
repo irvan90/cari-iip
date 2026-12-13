@@ -3,7 +3,6 @@
 import React from "react";
 import { BookOpen, Compass, RotateCcw, Search, Shield, User } from "lucide-react";
 import { CariIipLogo } from "@/components/ui/CariIipLogo";
-import { Chip } from "@/components/ui/Chip";
 import { Button } from "@/components/ui/Button";
 import type { UserRole } from "@/lib/types";
 
@@ -32,117 +31,228 @@ export function Navbar({
 }: NavbarProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-[#E5E7EB] bg-[#FFFFFF]">
-      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3 md:h-[84px] md:flex-nowrap md:px-6 md:py-0">
-        {/* Left: Logo */}
-        <div className="flex items-center gap-4">
+      <div className="mx-auto flex max-w-[1440px] flex-col lg:h-[68px] lg:flex-row lg:items-center lg:justify-between lg:gap-4 lg:px-6">
+        {/* Top Row on Mobile & Tablet / Left+Center on Desktop */}
+        <div className="flex h-14 items-center justify-between gap-2 px-3 sm:px-4 lg:h-full lg:flex-1 lg:justify-start lg:gap-5 lg:px-0">
           <button
             type="button"
             onClick={() => onChangeTab("search")}
-            className="cursor-pointer text-left"
+            className="shrink-0 cursor-pointer text-left"
+            aria-label="CARI·IIP Beranda Smart Search"
           >
-            <span className="hidden md:inline-flex">
+            <span className="hidden lg:inline-flex">
               <CariIipLogo />
             </span>
-            <span className="inline-flex md:hidden">
+            <span className="inline-flex lg:hidden">
               <CariIipLogo compact />
             </span>
           </button>
 
-          <div className="hidden xl:inline-flex">
-            <Chip variant="neutral">Mode Demo — 100% Data Dummy</Chip>
+          <span
+            aria-hidden="true"
+            className="hidden h-5 w-px shrink-0 bg-[#E5E7EB] lg:block"
+          />
+
+          {/* Desktop Navigation Underline Tabs */}
+          <nav
+            aria-label="Navigasi utama"
+            className="hidden h-full items-stretch gap-1 lg:flex"
+          >
+            <div role="tablist" aria-label="Tampilan utama" className="flex h-full items-stretch gap-1">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "search"}
+                onClick={() => onChangeTab("search")}
+                className={`label-md inline-flex h-full items-center gap-2 whitespace-nowrap border-b-2 px-3 transition-colors cursor-pointer ${
+                  activeTab === "search"
+                    ? "border-[#1868DB] text-[#1559BC]"
+                    : "border-transparent text-[#575962] hover:text-[#292A2E]"
+                }`}
+              >
+                <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Smart Search</span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "knowledge"}
+                onClick={() => onChangeTab("knowledge")}
+                className={`label-md inline-flex h-full items-center gap-2 whitespace-nowrap border-b-2 px-3 transition-colors cursor-pointer ${
+                  activeTab === "knowledge"
+                    ? "border-[#1868DB] text-[#1559BC]"
+                    : "border-transparent text-[#575962] hover:text-[#292A2E]"
+                }`}
+              >
+                <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Knowledge Base</span>
+              </button>
+            </div>
+          </nav>
+
+          {/* Mobile & Tablet Compact Controls (Right side of Row 1) */}
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2 lg:hidden">
+            <div
+              role="group"
+              aria-label="Simulasi Peran Pengguna"
+              className="inline-flex h-9 items-center rounded-full border border-[#D1D5DB] bg-[#F7F8FA] p-0.5"
+            >
+              <button
+                type="button"
+                aria-pressed={role === "admin"}
+                onClick={() => onChangeRole("admin")}
+                className={`label-sm inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full px-2 sm:px-2.5 transition-colors cursor-pointer ${
+                  role === "admin"
+                    ? "border border-[#D1D5DB] bg-[#FFFFFF] text-[#1559BC]"
+                    : "text-[#575962] hover:text-[#292A2E]"
+                }`}
+              >
+                <Shield className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Admin</span>
+              </button>
+              <button
+                type="button"
+                aria-pressed={role === "viewer"}
+                onClick={() => onChangeRole("viewer")}
+                className={`label-sm inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full px-2 sm:px-2.5 transition-colors cursor-pointer ${
+                  role === "viewer"
+                    ? "border border-[#D1D5DB] bg-[#FFFFFF] text-[#1559BC]"
+                    : "text-[#575962] hover:text-[#292A2E]"
+                }`}
+              >
+                <User className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Viewer</span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={onOpenGuide}
+              aria-label="Buka Panduan 4 Skenario Uji Coba"
+              title="Panduan Uji Coba"
+              className="inline-flex h-11 w-11 sm:w-auto sm:px-3.5 sm:gap-1.5 items-center justify-center rounded-full border border-[#1868DB] text-[#1868DB] hover:bg-[#EDF4FF] active:bg-[#DCE9FC] cursor-pointer"
+            >
+              <Compass className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="label-sm hidden sm:inline whitespace-nowrap">Panduan Uji</span>
+            </button>
+
+            {configured && (
+              <button
+                type="button"
+                onClick={onRequestReset}
+                disabled={isResetting}
+                aria-label="Reset data sandbox ke awal"
+                title="Reset Data"
+                className="inline-flex h-11 w-10 sm:w-auto sm:px-3 sm:gap-1.5 items-center justify-center rounded-full text-[#292A2E] hover:bg-[#F7F8FA] active:bg-[#ECEEF2] disabled:text-[#666870] cursor-pointer"
+              >
+                <RotateCcw
+                  className={`h-4 w-4 shrink-0 ${isResetting ? "animate-spin" : ""}`}
+                  aria-hidden="true"
+                />
+                <span className="label-sm hidden sm:inline whitespace-nowrap">Reset</span>
+              </button>
+            )}
           </div>
         </div>
 
-        {/* Center: Navigation Tabs */}
+        {/* Mobile & Tablet Row 2: Equal-Width Underline Tabs */}
         <nav
-          aria-label="Navigasi utama"
-          className="order-3 flex w-full items-center gap-2 border-t border-[#E5E7EB] pt-2 md:order-none md:w-auto md:border-t-0 md:pt-0"
+          aria-label="Navigasi utama mobile"
+          className="grid h-11 grid-cols-2 border-t border-[#E5E7EB] lg:hidden"
         >
           <button
             type="button"
+            aria-pressed={activeTab === "search"}
             onClick={() => onChangeTab("search")}
-            className={`label-md inline-flex h-10 items-center gap-2 rounded-full px-4 transition-colors cursor-pointer ${
+            className={`label-md inline-flex h-full items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-3 transition-colors cursor-pointer ${
               activeTab === "search"
-                ? "bg-[#1868DB]/10 text-[#1868DB]"
-                : "text-[#292A2E] hover:bg-[#F7F8FA]"
+                ? "border-[#1868DB] bg-[#EDF4FF]/50 text-[#1559BC]"
+                : "border-transparent text-[#575962] hover:text-[#292A2E]"
             }`}
           >
-            <Search className="h-4 w-4" />
+            <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Smart Search</span>
           </button>
 
           <button
             type="button"
+            aria-pressed={activeTab === "knowledge"}
             onClick={() => onChangeTab("knowledge")}
-            className={`label-md inline-flex h-10 items-center gap-2 rounded-full px-4 transition-colors cursor-pointer ${
+            className={`label-md inline-flex h-full items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-3 transition-colors cursor-pointer ${
               activeTab === "knowledge"
-                ? "bg-[#1868DB]/10 text-[#1868DB]"
-                : "text-[#292A2E] hover:bg-[#F7F8FA]"
+                ? "border-[#1868DB] bg-[#EDF4FF]/50 text-[#1559BC]"
+                : "border-transparent text-[#575962] hover:text-[#292A2E]"
             }`}
           >
-            <BookOpen className="h-4 w-4" />
+            <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Knowledge Base</span>
           </button>
         </nav>
 
-        {/* Right: Role Switcher & Sandbox Controls */}
-        <div className="flex items-center gap-2">
-          {/* Role Switcher */}
+        {/* Desktop Right: Role Switcher & Sandbox Controls */}
+        <div className="hidden shrink-0 items-center gap-2 lg:flex">
           <div
             role="group"
             aria-label="Simulasi Peran Pengguna"
-            className="inline-flex h-10 items-center rounded-full border border-[#E5E7EB] bg-[#F7F8FA] p-1"
+            className="inline-flex h-9 items-center rounded-full border border-[#D1D5DB] bg-[#F7F8FA] p-0.5"
           >
             <button
               type="button"
+              aria-pressed={role === "admin"}
+              title="Mode Admin / Contributor (Kelola dokumen & publish)"
               onClick={() => onChangeRole("admin")}
-              className={`label-sm inline-flex h-8 items-center gap-1.5 rounded-full px-3 transition-colors cursor-pointer ${
+              className={`label-sm inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-full px-3 transition-colors cursor-pointer ${
                 role === "admin"
-                  ? "bg-[#FFFFFF] text-[#1868DB] border border-[#E5E7EB]"
-                  : "text-[#292A2E]/75 hover:text-[#292A2E]"
+                  ? "border border-[#D1D5DB] bg-[#FFFFFF] text-[#1559BC]"
+                  : "text-[#575962] hover:text-[#292A2E]"
               }`}
             >
-              <Shield className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Admin / Contributor</span>
-              <span className="sm:hidden">Admin</span>
+              <Shield className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Admin</span>
             </button>
             <button
               type="button"
+              aria-pressed={role === "viewer"}
+              title="Mode Member / Viewer (Read-only, Draft tersembunyi)"
               onClick={() => onChangeRole("viewer")}
-              className={`label-sm inline-flex h-8 items-center gap-1.5 rounded-full px-3 transition-colors cursor-pointer ${
+              className={`label-sm inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-full px-3 transition-colors cursor-pointer ${
                 role === "viewer"
-                  ? "bg-[#FFFFFF] text-[#1868DB] border border-[#E5E7EB]"
-                  : "text-[#292A2E]/75 hover:text-[#292A2E]"
+                  ? "border border-[#D1D5DB] bg-[#FFFFFF] text-[#1559BC]"
+                  : "text-[#575962] hover:text-[#292A2E]"
               }`}
             >
-              <User className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Member / Viewer</span>
-              <span className="sm:hidden">Viewer</span>
+              <User className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Viewer</span>
             </button>
           </div>
 
           <Button
             variant="secondary"
+            size="compact"
             onClick={onOpenGuide}
-            className="px-4"
+            aria-label="Buka Panduan 4 Skenario Uji Coba"
             title="Buka Panduan 4 Skenario Uji Coba"
           >
-            <Compass className="h-4 w-4" />
-            <span className="hidden lg:inline">Panduan Uji Coba</span>
+            <Compass className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>Panduan Uji</span>
           </Button>
 
           {configured && (
             <Button
               variant="tertiary"
+              size="compact"
               onClick={onRequestReset}
               disabled={isResetting}
+              aria-label="Reset data sandbox ke awal"
               title="Reset Data ke Seed Awal"
-              className="px-3"
+              className="border border-[#E5E7EB] px-3"
             >
               <RotateCcw
-                className={`h-4 w-4 ${isResetting ? "animate-spin" : ""}`}
+                className={`h-3.5 w-3.5 shrink-0 ${isResetting ? "animate-spin" : ""}`}
+                aria-hidden="true"
               />
-              <span className="hidden xl:inline">Reset Data</span>
+              <span className="hidden xl:inline">Reset</span>
             </Button>
           )}
         </div>

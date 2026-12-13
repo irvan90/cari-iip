@@ -2,14 +2,18 @@ import React from "react";
 
 interface CariIipLogoProps {
   compact?: boolean;
+  showSubtitle?: boolean;
 }
 
-export function CariIipLogo({ compact = false }: CariIipLogoProps) {
+export function CariIipLogo({
+  compact = false,
+  showSubtitle = true,
+}: CariIipLogoProps) {
   return (
-    <div className="flex items-center gap-3 select-none">
+    <div className={`flex items-center select-none ${compact ? "gap-2" : "gap-2.5"}`}>
       <svg
-        width={compact ? 32 : 36}
-        height={compact ? 32 : 36}
+        width={compact ? 30 : 34}
+        height={compact ? 30 : 34}
         viewBox="0 0 48 48"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
@@ -69,18 +73,17 @@ export function CariIipLogo({ compact = false }: CariIipLogoProps) {
 
       <div className="flex flex-col leading-none">
         <span
-          className="font-semibold tracking-[-0.2px] text-[#292A2E]"
+          className="whitespace-nowrap font-semibold tracking-[-0.2px] text-[#292A2E]"
           style={{
-            fontFamily:
-              '"Charlie Display", var(--font-display), "Plus Jakarta Sans", "Inter", system-ui, sans-serif',
-            fontSize: compact ? "18px" : "20px",
-            lineHeight: "24px",
+            fontFamily: "var(--font-display)",
+            fontSize: compact ? "17px" : "19px",
+            lineHeight: "22px",
           }}
         >
           CARI<span className="text-[#1868DB]">·</span>IIP
         </span>
-        {!compact && (
-          <span className="caption hidden md:block text-[#292A2E]/70">
+        {!compact && showSubtitle && (
+          <span className="caption hidden whitespace-nowrap text-[#575962] xl:block">
             Internal Information Portal
           </span>
         )}

@@ -1,25 +1,27 @@
 import { getDb } from "@/db";
-import { documents, projects, rateLimits } from "@/db/schema";
+import { documents, folders, projects, rateLimits } from "@/db/schema";
 import { chunkDocument } from "@/lib/chunker";
 import { recreateCollection, upsertDocumentChunks } from "@/lib/qdrant";
 import { SEED_DOCUMENTS, SEED_PROJECTS } from "@/lib/seed-data";
-import type { DocumentRecord, ProjectRecord } from "@/lib/types";
+import type { DocumentRecord, FolderRecord, ProjectRecord } from "@/lib/types";
 
 export interface ResetSandboxResult {
   projects: ProjectRecord[];
+  folders: FolderRecord[];
   documents: DocumentRecord[];
   totalChunksIndexed: number;
 }
 
 /**
  * Mengembalikan database Neon PostgreSQL & collection Qdrant `cari_iip_chunks`
- * ke 3 project dan 6 dokumen dummy awal sesuai Bagian 9 PRD.
+ * ke 4 project aplikasi (AHLI, DADU, PortalKu, ForumKu) dan 14 dokumen dummy awal.
  */
 export async function resetSandboxData(): Promise<ResetSandboxResult> {
   const db = getDb();
 
   // 1. Bersihkan tabel di PostgreSQL
   await db.delete(documents);
+  await db.delete(folders);
   await db.delete(projects);
   await db.delete(rateLimits);
 
@@ -71,6 +73,7 @@ export async function resetSandboxData(): Promise<ResetSandboxResult> {
     await db.insert(documents).values({
       id: doc.id,
       projectId: doc.projectId,
+      folderId: null,
       title: doc.title,
       format: doc.format,
       status: doc.status,
@@ -83,6 +86,7 @@ export async function resetSandboxData(): Promise<ResetSandboxResult> {
     insertedDocs.push({
       id: doc.id,
       projectId: doc.projectId,
+      folderId: null,
       title: doc.title,
       format: doc.format,
       status: doc.status,
@@ -98,6 +102,7 @@ export async function resetSandboxData(): Promise<ResetSandboxResult> {
       ...p,
       createdAt: new Date(now.getTime() + idx * 1000).toISOString(),
     })),
+    folders: [],
     documents: insertedDocs,
     totalChunksIndexed,
   };

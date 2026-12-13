@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getDb } from "@/db";
-import { documents, projects } from "@/db/schema";
+import { documents, folders, projects } from "@/db/schema";
 import { chunkDocument } from "@/lib/chunker";
 import { getEnvStatus } from "@/lib/env";
 import { deleteDocumentPoints, upsertDocumentChunks } from "@/lib/qdrant";
@@ -16,6 +16,7 @@ const MAX_CONTENT_CHARS = 50_000;
 
 const updateDocumentSchema = z.object({
   projectId: z.string().trim().min(1).optional(),
+  folderId: z.string().trim().min(1).nullable().optional(),
   title: z.string().trim().min(1).max(200).optional(),
   format: z.enum(["markdown", "postman", "pdf"]).optional(),
   status: z.enum(["draft", "published"]).optional(),
@@ -74,6 +75,12 @@ export async function PATCH(
 
     const existing = existingRows[0];
     const nextProjectId = parsed.data.projectId ?? existing.projectId;
+    const nextFolderId =
+      parsed.data.folderId !== undefined
+        ? parsed.data.folderId
+        : nextProjectId !== existing.projectId
+        ? null
+        : existing.folderId ?? null;
     const nextTitle = parsed.data.title ?? existing.title;
     const nextFormat = (parsed.data.format ?? existing.format) as DocumentFormat;
     const nextStatus = (parsed.data.status ?? existing.status) as DocumentStatus;
@@ -106,37 +113,70 @@ export async function PATCH(
     }
 
     const project = projectRows[0];
-    const syncStart = performance.now();
 
-    // Selalu bersihkan point lama di Qdrant sebelum re-upsert atau tarik ke Draft
-    await deleteDocumentPoints(id);
+    if (nextFolderId !== null) {
+      const folderRows = await db
+        .select({ id: folders.id, projectId: folders.projectId })
+        .from(folders)
+        .where(eq(folders.id, nextFolderId))
+        .limit(1);
 
-    let chunkCount = 0;
-    if (nextStatus === "published") {
-      const chunks = chunkDocument({
-        projectName: project.name,
-        docTitle: nextTitle,
-        docFormat: nextFormat,
-        content: nextContent,
-      });
-
-      chunkCount = await upsertDocumentChunks({
-        docId: id,
-        projectId: project.id,
-        projectName: project.name,
-        docTitle: nextTitle,
-        docFormat: nextFormat,
-        chunks,
-      });
+      if (folderRows.length === 0) {
+        return NextResponse.json({ error: "Subfolder tujuan tidak ditemukan." }, { status: 404 });
+      }
+      if (folderRows[0].projectId !== project.id) {
+        return NextResponse.json(
+          { error: "Subfolder tujuan tidak termasuk dalam project dokumen." },
+          { status: 400 }
+        );
+      }
     }
 
-    const syncLatencyMs = Math.max(1, Math.round(performance.now() - syncStart));
+    const needsQdrantSync =
+      nextProjectId !== existing.projectId ||
+      nextTitle !== existing.title ||
+      nextFormat !== existing.format ||
+      nextStatus !== existing.status ||
+      nextContent !== existing.content;
+
+    let chunkCount = existing.chunkCount;
+    let syncLatencyMs = 0;
+
+    if (needsQdrantSync) {
+      const syncStart = performance.now();
+
+      // Selalu bersihkan point lama di Qdrant sebelum re-upsert atau tarik ke Draft
+      await deleteDocumentPoints(id);
+
+      chunkCount = 0;
+      if (nextStatus === "published") {
+        const chunks = chunkDocument({
+          projectName: project.name,
+          docTitle: nextTitle,
+          docFormat: nextFormat,
+          content: nextContent,
+        });
+
+        chunkCount = await upsertDocumentChunks({
+          docId: id,
+          projectId: project.id,
+          projectName: project.name,
+          docTitle: nextTitle,
+          docFormat: nextFormat,
+          chunks,
+        });
+      }
+
+      syncLatencyMs = Math.max(1, Math.round(performance.now() - syncStart));
+    }
+
     const now = new Date();
 
     const [updated] = await db
       .update(documents)
       .set({
         projectId: nextProjectId,
+        folderId: nextFolderId,
         title: nextTitle,
         format: nextFormat,
         status: nextStatus,

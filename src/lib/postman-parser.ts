@@ -193,7 +193,7 @@ export function parsePostmanCollection(input: unknown): ParsedPostmanResult {
           for (const q of queryParams) {
             const qDesc = extractDescription(q.description);
             lines.push(
-              `- \`${q.key}\` = \`${q.value ?? ""}\`${qDesc ? ` — ${qDesc}` : ""}`
+              `- \`${q.key}\` = \`${q.value ?? ""}\`${qDesc ? `: ${qDesc}` : ""}`
             );
           }
         }

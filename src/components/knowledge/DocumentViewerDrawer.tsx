@@ -91,7 +91,7 @@ export function DocumentViewerDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#292A2E]/35"
+      className="fixed inset-0 z-50 flex justify-end bg-[#292A2E]/40"
       role="dialog"
       aria-modal="true"
       aria-label={document.title}
@@ -99,34 +99,40 @@ export function DocumentViewerDrawer({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex h-full w-full max-w-3xl flex-col border-l border-[#E5E7EB] bg-[#FFFFFF] shadow-xl">
+      <div className="flex h-full w-full max-w-3xl flex-col border-l border-[#E5E7EB] bg-[#FFFFFF] shadow-[0_12px_32px_rgba(41,42,46,0.16)]">
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-[#E5E7EB] px-6 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-[#E5E7EB] px-5 py-4 sm:px-6">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              {project && <Chip variant="neutral">{project.name}</Chip>}
-              <Chip variant="outline">
+            <div className="flex flex-wrap items-center gap-2 text-[12px] text-[#575962]">
+              {project && (
+                <>
+                  <span className="label-sm text-[#292A2E]">{project.name}</span>
+                  <span aria-hidden="true">·</span>
+                </>
+              )}
+              <span>
                 {document.format === "postman"
                   ? "Postman JSON"
                   : document.format === "pdf"
                   ? "PDF"
                   : "Markdown"}
-              </Chip>
+              </span>
+              <span aria-hidden="true">·</span>
               {document.status === "draft" ? (
                 <Chip variant="outline">
-                  <Lock className="h-3 w-3" />
+                  <Lock className="h-3 w-3" aria-hidden="true" />
                   <span>Draft</span>
                 </Chip>
               ) : (
                 <Chip variant="primary">
-                  Published · {document.chunkCount} chunks
+                  <span className="tabular-nums">Published · {document.chunkCount} chunks</span>
                 </Chip>
               )}
             </div>
-            <h2 className="headline-sm mt-2 text-[#292A2E]">
+            <h2 className="headline-sm mt-2 break-words [overflow-wrap:anywhere] text-[#292A2E]">
               {document.title}
             </h2>
-            <p className="caption mt-0.5 text-[#292A2E]/65">
+            <p className="caption mt-1 text-[#575962]">
               Penulis: {document.author} · Terakhir diperbarui{" "}
               {new Date(document.updatedAt).toLocaleString("id-ID", {
                 dateStyle: "medium",
@@ -139,14 +145,14 @@ export function DocumentViewerDrawer({
             type="button"
             onClick={onClose}
             aria-label="Tutup dokumen"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#292A2E]/70 hover:bg-[#F7F8FA] hover:text-[#292A2E] cursor-pointer"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#575962] hover:bg-[#F7F8FA] hover:text-[#292A2E] active:bg-[#ECEEF2] cursor-pointer"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
         {/* Body */}
-        <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
+        <div className="flex-1 space-y-4 overflow-y-auto px-5 py-5 sm:px-6">
           {sections.map((section, idx) => {
             const isMatch =
               Boolean(normalizedTarget) &&

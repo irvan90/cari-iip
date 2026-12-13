@@ -38,6 +38,7 @@ export async function POST() {
     return NextResponse.json({
       ok: true,
       projects: result.projects,
+      folders: result.folders,
       documents: result.documents,
       totalChunksIndexed: result.totalChunksIndexed,
     });
