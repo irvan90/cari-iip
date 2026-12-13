@@ -1,12 +1,20 @@
 "use client";
 
 import React from "react";
-import { BookOpen, Compass, RotateCcw, Search, Shield, User } from "lucide-react";
+import {
+  BookOpen,
+  Compass,
+  MessageSquareText,
+  RotateCcw,
+  Search,
+  Shield,
+  User,
+} from "lucide-react";
 import { CariIipLogo } from "@/components/ui/CariIipLogo";
 import { Button } from "@/components/ui/Button";
 import type { UserRole } from "@/lib/types";
 
-export type ActiveTab = "search" | "knowledge";
+export type ActiveTab = "search" | "chat" | "knowledge";
 
 interface NavbarProps {
   activeTab: ActiveTab;
@@ -72,6 +80,21 @@ export function Navbar({
               >
                 <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Smart Search</span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "chat"}
+                onClick={() => onChangeTab("chat")}
+                className={`label-md inline-flex h-full items-center gap-2 whitespace-nowrap border-b-2 px-3 transition-colors cursor-pointer ${
+                  activeTab === "chat"
+                    ? "border-[#1868DB] text-[#1559BC]"
+                    : "border-transparent text-[#575962] hover:text-[#292A2E]"
+                }`}
+              >
+                <MessageSquareText className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Chat RAG</span>
               </button>
 
               <button
@@ -159,33 +182,47 @@ export function Navbar({
         {/* Mobile & Tablet Row 2: Equal-Width Underline Tabs */}
         <nav
           aria-label="Navigasi utama mobile"
-          className="grid h-11 grid-cols-2 border-t border-[#E5E7EB] lg:hidden"
+          className="grid h-11 grid-cols-3 border-t border-[#E5E7EB] lg:hidden"
         >
           <button
             type="button"
             aria-pressed={activeTab === "search"}
             onClick={() => onChangeTab("search")}
-            className={`label-md inline-flex h-full items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-3 transition-colors cursor-pointer ${
+            className={`inline-flex h-full items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-1.5 text-[12.5px] font-medium sm:text-[13px] transition-colors cursor-pointer ${
               activeTab === "search"
                 ? "border-[#1868DB] bg-[#EDF4FF]/50 text-[#1559BC]"
                 : "border-transparent text-[#575962] hover:text-[#292A2E]"
             }`}
           >
-            <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>Smart Search</span>
+          </button>
+
+          <button
+            type="button"
+            aria-pressed={activeTab === "chat"}
+            onClick={() => onChangeTab("chat")}
+            className={`inline-flex h-full items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-1.5 text-[12.5px] font-medium sm:text-[13px] transition-colors cursor-pointer ${
+              activeTab === "chat"
+                ? "border-[#1868DB] bg-[#EDF4FF]/50 text-[#1559BC]"
+                : "border-transparent text-[#575962] hover:text-[#292A2E]"
+            }`}
+          >
+            <MessageSquareText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>Chat RAG</span>
           </button>
 
           <button
             type="button"
             aria-pressed={activeTab === "knowledge"}
             onClick={() => onChangeTab("knowledge")}
-            className={`label-md inline-flex h-full items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-3 transition-colors cursor-pointer ${
+            className={`inline-flex h-full items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-1.5 text-[12.5px] font-medium sm:text-[13px] transition-colors cursor-pointer ${
               activeTab === "knowledge"
                 ? "border-[#1868DB] bg-[#EDF4FF]/50 text-[#1559BC]"
                 : "border-transparent text-[#575962] hover:text-[#292A2E]"
             }`}
           >
-            <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>Knowledge Base</span>
           </button>
         </nav>

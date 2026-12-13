@@ -101,4 +101,29 @@ export interface BootstrapResponse {
   documents: DocumentRecord[];
   qdrantStatus: "ready" | "unconfigured" | "error";
   qdrantError?: string;
+  llmConfigured: boolean;
+  llmModel: string | null;
+  llmMissingEnv: string[];
+}
+
+export type ChatRole = "user" | "assistant";
+
+export interface ChatHistoryMessage {
+  role: ChatRole;
+  content: string;
+}
+
+export interface ChatMessageItem {
+  id: string;
+  role: ChatRole;
+  content: string;
+  createdAt: string;
+  sources?: SearchResultItem[];
+  querySpec?: QdrantQuerySpec | null;
+  retrievalLatencyMs?: number;
+  totalLatencyMs?: number;
+  model?: string | null;
+  isStreaming?: boolean;
+  error?: string | null;
+  emptyScope?: boolean;
 }

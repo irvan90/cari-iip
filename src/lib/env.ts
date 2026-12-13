@@ -5,6 +5,8 @@ const PLACEHOLDER_FRAGMENTS = [
   "YOUR-CLUSTER-ID",
   "YOUR_QDRANT_API_KEY",
   "your-cluster",
+  "YOUR_LLM_API_KEY",
+  "your-llm-endpoint",
 ];
 
 function isConfiguredValue(value: string | undefined): boolean {
@@ -72,4 +74,57 @@ export function getDenseScoreThreshold(): number {
     return parsed;
   }
   return 0.72;
+}
+
+export interface LlmEnvConfig {
+  configured: boolean;
+  baseUrl: string | null;
+  model: string | null;
+  apiKey: string | null;
+  temperature: number;
+  maxTokens: number;
+  timeoutMs: number;
+  missingEnv: Array<"LLM_BASE_URL" | "LLM_MODEL">;
+}
+
+export function getLlmConfig(): LlmEnvConfig {
+  const rawBaseUrl = process.env.LLM_BASE_URL?.trim();
+  const rawModel = process.env.LLM_MODEL?.trim();
+  const rawApiKey = process.env.LLM_API_KEY?.trim();
+
+  const hasBaseUrl = isConfiguredValue(rawBaseUrl);
+  const hasModel = isConfiguredValue(rawModel);
+
+  const missingEnv: Array<"LLM_BASE_URL" | "LLM_MODEL"> = [];
+  if (!hasBaseUrl) missingEnv.push("LLM_BASE_URL");
+  if (!hasModel) missingEnv.push("LLM_MODEL");
+
+  const parsedTemp = Number(process.env.LLM_TEMPERATURE?.trim());
+  const temperature =
+    Number.isFinite(parsedTemp) && parsedTemp >= 0 && parsedTemp <= 1
+      ? parsedTemp
+      : 0.15;
+
+  const parsedMaxTokens = Number.parseInt(process.env.LLM_MAX_TOKENS?.trim() ?? "", 10);
+  const maxTokens =
+    Number.isFinite(parsedMaxTokens) && parsedMaxTokens >= 128 && parsedMaxTokens <= 8192
+      ? parsedMaxTokens
+      : 1024;
+
+  const parsedTimeout = Number.parseInt(process.env.LLM_TIMEOUT_MS?.trim() ?? "", 10);
+  const timeoutMs =
+    Number.isFinite(parsedTimeout) && parsedTimeout >= 5000 && parsedTimeout <= 120000
+      ? parsedTimeout
+      : 45000;
+
+  return {
+    configured: missingEnv.length === 0,
+    baseUrl: hasBaseUrl ? rawBaseUrl! : null,
+    model: hasModel ? rawModel! : null,
+    apiKey: isConfiguredValue(rawApiKey) ? rawApiKey! : null,
+    temperature,
+    maxTokens,
+    timeoutMs,
+    missingEnv,
+  };
 }

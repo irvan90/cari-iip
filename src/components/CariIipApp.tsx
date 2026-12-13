@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2, Loader2, X } from "lucide-react";
 import { Navbar, type ActiveTab } from "@/components/layout/Navbar";
 import { DynamicScopeSidebar } from "@/components/search/DynamicScopeSidebar";
 import { SmartSearchView } from "@/components/search/SmartSearchView";
 import { QdrantInspectorModal } from "@/components/search/QdrantInspectorModal";
+import { ChatRagView } from "@/components/chat/ChatRagView";
 import { KnowledgeBaseView } from "@/components/knowledge/KnowledgeBaseView";
 import { DocumentEditorModal } from "@/components/knowledge/DocumentEditorModal";
 import { NewFolderModal } from "@/components/knowledge/NewFolderModal";
@@ -17,6 +18,8 @@ import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import type {
   BootstrapResponse,
+  ChatHistoryMessage,
+  ChatMessageItem,
   DocumentRecord,
   FolderRecord,
   ProjectRecord,
@@ -39,6 +42,9 @@ export function CariIipApp() {
     "ready" | "unconfigured" | "error"
   >("ready");
   const [qdrantError, setQdrantError] = useState<string | undefined>(undefined);
+  const [llmConfigured, setLlmConfigured] = useState(false);
+  const [llmModel, setLlmModel] = useState<string | null>(null);
+  const [llmMissingEnv, setLlmMissingEnv] = useState<string[]>([]);
 
   const [projects, setProjects] = useState<ProjectRecord[]>([]);
   const [folders, setFolders] = useState<FolderRecord[]>([]);
@@ -60,11 +66,21 @@ export function CariIipApp() {
   const [emptyScope, setEmptyScope] = useState(false);
   const [lastSearchedQuery, setLastSearchedQuery] = useState("");
 
+  // Chat RAG state
+  const [chatMessages, setChatMessages] = useState<ChatMessageItem[]>([]);
+  const [isChatStreaming, setIsChatStreaming] = useState(false);
+  const chatAbortRef = useRef<AbortController | null>(null);
+
   // Modals & Drawers
   const [inspectorOpen, setInspectorOpen] = useState(false);
   const [inspectorItem, setInspectorItem] = useState<SearchResultItem | null>(
     null
   );
+  const [inspectorOverride, setInspectorOverride] = useState<{
+    queryText: string;
+    querySpec: QdrantQuerySpec | null;
+    latencyMs: number;
+  } | null>(null);
   const [viewerDocId, setViewerDocId] = useState<string | null>(null);
   const [viewerHighlightSection, setViewerHighlightSection] = useState<
     string | null
@@ -113,6 +129,9 @@ export function CariIipApp() {
       setMissingEnv(payload.missingEnv);
       setQdrantStatus(payload.qdrantStatus);
       setQdrantError(payload.qdrantError);
+      setLlmConfigured(Boolean(payload.llmConfigured));
+      setLlmModel(payload.llmModel ?? null);
+      setLlmMissingEnv(payload.llmMissingEnv ?? []);
       setProjects(payload.projects);
       setFolders(payload.folders ?? []);
       setDocuments(payload.documents);
@@ -183,6 +202,192 @@ export function CariIipApp() {
       }
     },
     [query, selectedDocIds]
+  );
+
+  const handleStopChatStreaming = useCallback(() => {
+    chatAbortRef.current?.abort();
+    chatAbortRef.current = null;
+    setIsChatStreaming(false);
+    setChatMessages((prev) =>
+      prev.map((m) => (m.isStreaming ? { ...m, isStreaming: false } : m))
+    );
+  }, []);
+
+  const handleClearChat = useCallback(() => {
+    if (isChatStreaming) return;
+    setChatMessages([]);
+  }, [isChatStreaming]);
+
+  const handleSendChatMessage = useCallback(
+    async (text: string) => {
+      const trimmed = text.trim();
+      if (!trimmed || isChatStreaming) return;
+
+      const historyPayload: ChatHistoryMessage[] = chatMessages
+        .filter((m) => !m.error && m.content.trim().length > 0)
+        .slice(-6)
+        .map((m) => ({ role: m.role, content: m.content }));
+
+      const nowIso = new Date().toISOString();
+      const userId = `chat-user-${Date.now()}`;
+      const assistantId = `chat-asst-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+
+      setChatMessages((prev) => [
+        ...prev,
+        { id: userId, role: "user", content: trimmed, createdAt: nowIso },
+        {
+          id: assistantId,
+          role: "assistant",
+          content: "",
+          createdAt: nowIso,
+          model: llmModel,
+          isStreaming: true,
+        },
+      ]);
+
+      const controller = new AbortController();
+      chatAbortRef.current = controller;
+      setIsChatStreaming(true);
+
+      const updateAssistant = (
+        updater: (prev: ChatMessageItem) => ChatMessageItem
+      ) => {
+        setChatMessages((prev) =>
+          prev.map((m) => (m.id === assistantId ? updater(m) : m))
+        );
+      };
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            query: trimmed,
+            selectedDocIds,
+            history: historyPayload,
+            limit: 5,
+          }),
+          signal: controller.signal,
+        });
+
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.error || "Gagal menjalankan Chat RAG.");
+        }
+
+        if (!res.body) {
+          throw new Error("Server tidak mengembalikan stream respons.");
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder("utf-8");
+        let sseBuffer = "";
+
+        const processBlock = (rawBlock: string) => {
+          const lines = rawBlock.split(/\r?\n/);
+          let eventName = "message";
+          const dataLines: string[] = [];
+
+          for (const line of lines) {
+            if (line.startsWith("event:")) {
+              eventName = line.slice(6).trim();
+            } else if (line.startsWith("data:")) {
+              dataLines.push(line.slice(5).trim());
+            }
+          }
+
+          if (dataLines.length === 0) return;
+          const payloadText = dataLines.join("\n");
+          let parsed: Record<string, unknown>;
+          try {
+            parsed = JSON.parse(payloadText) as Record<string, unknown>;
+          } catch {
+            return;
+          }
+
+          if (eventName === "meta") {
+            updateAssistant((m) => ({
+              ...m,
+              sources: (parsed.sources as SearchResultItem[]) ?? [],
+              querySpec: (parsed.querySpec as QdrantQuerySpec | null) ?? null,
+              retrievalLatencyMs:
+                typeof parsed.retrievalLatencyMs === "number"
+                  ? parsed.retrievalLatencyMs
+                  : undefined,
+              model:
+                typeof parsed.model === "string" || parsed.model === null
+                  ? (parsed.model as string | null)
+                  : m.model,
+              emptyScope: Boolean(parsed.emptyScope),
+            }));
+          } else if (eventName === "delta") {
+            const deltaText = typeof parsed.text === "string" ? parsed.text : "";
+            if (deltaText) {
+              updateAssistant((m) => ({
+                ...m,
+                content: m.content + deltaText,
+              }));
+            }
+          } else if (eventName === "error") {
+            const errMsg =
+              typeof parsed.message === "string"
+                ? parsed.message
+                : "Terjadi kesalahan saat streaming LLM.";
+            updateAssistant((m) => ({
+              ...m,
+              error: errMsg,
+              isStreaming: false,
+            }));
+          } else if (eventName === "done") {
+            updateAssistant((m) => ({
+              ...m,
+              isStreaming: false,
+              totalLatencyMs:
+                typeof parsed.totalLatencyMs === "number"
+                  ? parsed.totalLatencyMs
+                  : m.totalLatencyMs,
+            }));
+          }
+        };
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          sseBuffer += decoder.decode(value, { stream: true });
+          const blocks = sseBuffer.split(/\r?\n\r?\n/);
+          sseBuffer = blocks.pop() ?? "";
+          for (const block of blocks) {
+            if (block.trim()) processBlock(block);
+          }
+        }
+
+        const trailing = decoder.decode();
+        if (trailing) sseBuffer += trailing;
+        if (sseBuffer.trim()) {
+          processBlock(sseBuffer);
+        }
+
+        updateAssistant((m) => ({ ...m, isStreaming: false }));
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") {
+          updateAssistant((m) => ({ ...m, isStreaming: false }));
+        } else {
+          const message =
+            error instanceof Error
+              ? error.message
+              : "Gagal terhubung ke endpoint Chat RAG.";
+          updateAssistant((m) => ({
+            ...m,
+            error: message,
+            isStreaming: false,
+          }));
+        }
+      } finally {
+        chatAbortRef.current = null;
+        setIsChatStreaming(false);
+      }
+    },
+    [chatMessages, isChatStreaming, llmModel, selectedDocIds]
   );
 
   // Scope Handlers
@@ -388,6 +593,7 @@ export function CariIipApp() {
       setResults([]);
       setHasSearched(false);
       setQuery("");
+      setChatMessages([]);
       setResetModalOpen(false);
       showToast(
         "info",
@@ -483,7 +689,7 @@ export function CariIipApp() {
             qdrantError={bootstrapError}
             onRetry={loadBootstrap}
           />
-        ) : activeTab === "search" ? (
+        ) : activeTab === "search" || activeTab === "chat" ? (
           <div className="mx-auto flex max-w-[1440px]">
             <DynamicScopeSidebar
               projects={projects}
@@ -516,38 +722,73 @@ export function CariIipApp() {
                 </div>
               )}
 
-              <SmartSearchView
-                query={query}
-                onChangeQuery={setQuery}
-                onSubmitSearch={(override) => runSearch(override)}
-                isSearching={isSearching}
-                hasSearched={hasSearched}
-                searchError={searchError}
-                results={results}
-                latencyMs={latencyMs}
-                querySpec={querySpec}
-                emptyScope={emptyScope}
-                activeScopeCount={activeScopeCount}
-                totalPublishedCount={publishedDocs.length}
-                totalPublishedChunks={totalPublishedChunks}
-                projectCount={projects.length}
-                draftCount={draftCount}
-                role={role}
-                onOpenMobileScope={() => setMobileScopeOpen(true)}
-                onSelectAllScope={handleSelectAllScope}
-                onGoToKnowledgeBase={() => {
-                  setActiveTab("knowledge");
-                  setHighlightedKbDocId(null);
-                }}
-                onOpenDocument={(docId, sectionTitle) => {
-                  setViewerDocId(docId);
-                  setViewerHighlightSection(sectionTitle);
-                }}
-                onInspectQuery={(item) => {
-                  setInspectorItem(item);
-                  setInspectorOpen(true);
-                }}
-              />
+              {activeTab === "search" ? (
+                <SmartSearchView
+                  query={query}
+                  onChangeQuery={setQuery}
+                  onSubmitSearch={(override) => runSearch(override)}
+                  isSearching={isSearching}
+                  hasSearched={hasSearched}
+                  searchError={searchError}
+                  results={results}
+                  latencyMs={latencyMs}
+                  querySpec={querySpec}
+                  emptyScope={emptyScope}
+                  activeScopeCount={activeScopeCount}
+                  totalPublishedCount={publishedDocs.length}
+                  totalPublishedChunks={totalPublishedChunks}
+                  projectCount={projects.length}
+                  draftCount={draftCount}
+                  role={role}
+                  onOpenMobileScope={() => setMobileScopeOpen(true)}
+                  onSelectAllScope={handleSelectAllScope}
+                  onGoToKnowledgeBase={() => {
+                    setActiveTab("knowledge");
+                    setHighlightedKbDocId(null);
+                  }}
+                  onOpenDocument={(docId, sectionTitle) => {
+                    setViewerDocId(docId);
+                    setViewerHighlightSection(sectionTitle);
+                  }}
+                  onInspectQuery={(item) => {
+                    setInspectorOverride(null);
+                    setInspectorItem(item);
+                    setInspectorOpen(true);
+                  }}
+                />
+              ) : (
+                <ChatRagView
+                  messages={chatMessages}
+                  isStreaming={isChatStreaming}
+                  onSendMessage={handleSendChatMessage}
+                  onStopStreaming={handleStopChatStreaming}
+                  onClearChat={handleClearChat}
+                  llmConfigured={llmConfigured}
+                  llmModel={llmModel}
+                  llmMissingEnv={llmMissingEnv}
+                  activeScopeCount={activeScopeCount}
+                  totalPublishedCount={publishedDocs.length}
+                  projectCount={projects.length}
+                  draftCount={draftCount}
+                  role={role}
+                  onOpenMobileScope={() => setMobileScopeOpen(true)}
+                  onSelectAllScope={handleSelectAllScope}
+                  onGoToSearch={() => setActiveTab("search")}
+                  onOpenDocument={(docId, sectionTitle) => {
+                    setViewerDocId(docId);
+                    setViewerHighlightSection(sectionTitle);
+                  }}
+                  onInspectQuery={(qText, spec, rLatency) => {
+                    setInspectorItem(null);
+                    setInspectorOverride({
+                      queryText: qText,
+                      querySpec: spec,
+                      latencyMs: rLatency,
+                    });
+                    setInspectorOpen(true);
+                  }}
+                />
+              )}
             </div>
           </div>
         ) : (
@@ -582,7 +823,7 @@ export function CariIipApp() {
       <footer className="border-t border-[#E5E7EB] bg-[#F7F8FA] px-4 py-3.5 md:px-6">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 text-[12px] text-[#575962]">
           <span>
-            <strong className="font-semibold text-[#292A2E]">CARI·IIP</strong> · Context-Aware Retrieval Intelligence (Fase 1 Demo, Tanpa LLM)
+            <strong className="font-semibold text-[#292A2E]">CARI·IIP</strong> · Smart Search (0% Halusinasi) &amp; Chat RAG (OpenAI-Compatible)
           </span>
           <span>
             Public Sandbox · 100% Data Dummy (dilarang mengunggah data asli perusahaan)
@@ -593,10 +834,13 @@ export function CariIipApp() {
       {/* Modals & Drawers */}
       <QdrantInspectorModal
         open={inspectorOpen}
-        onClose={() => setInspectorOpen(false)}
-        queryText={lastSearchedQuery}
-        latencyMs={latencyMs}
-        querySpec={querySpec}
+        onClose={() => {
+          setInspectorOpen(false);
+          setInspectorOverride(null);
+        }}
+        queryText={inspectorOverride?.queryText ?? lastSearchedQuery}
+        latencyMs={inspectorOverride?.latencyMs ?? latencyMs}
+        querySpec={inspectorOverride ? inspectorOverride.querySpec : querySpec}
         focusedItem={inspectorItem}
       />
 

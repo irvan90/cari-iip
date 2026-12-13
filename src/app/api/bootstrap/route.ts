@@ -2,7 +2,7 @@ import { asc, desc } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { documents, folders, projects } from "@/db/schema";
-import { getEnvStatus } from "@/lib/env";
+import { getEnvStatus, getLlmConfig } from "@/lib/env";
 import { checkQdrantHealth } from "@/lib/qdrant";
 import { serializeDocument, serializeFolder, serializeProject } from "@/lib/serializers";
 import type { BootstrapResponse } from "@/lib/types";
@@ -11,6 +11,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   const envStatus = getEnvStatus();
+  const llmConfig = getLlmConfig();
 
   if (!envStatus.configured) {
     const payload: BootstrapResponse = {
@@ -20,6 +21,9 @@ export async function GET() {
       folders: [],
       documents: [],
       qdrantStatus: "unconfigured",
+      llmConfigured: llmConfig.configured,
+      llmModel: llmConfig.model,
+      llmMissingEnv: llmConfig.missingEnv,
     };
     return NextResponse.json(payload);
   }
@@ -56,6 +60,9 @@ export async function GET() {
       documents: documentRows.map(serializeDocument),
       qdrantStatus,
       qdrantError,
+      llmConfigured: llmConfig.configured,
+      llmModel: llmConfig.model,
+      llmMissingEnv: llmConfig.missingEnv,
     };
 
     return NextResponse.json(payload);
