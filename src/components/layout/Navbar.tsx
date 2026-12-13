@@ -182,49 +182,60 @@ export function Navbar({
         {/* Mobile & Tablet Row 2: Equal-Width Underline Tabs */}
         <nav
           aria-label="Navigasi utama mobile"
-          className="grid h-11 grid-cols-3 border-t border-[#E5E7EB] lg:hidden"
+          className="border-t border-[#E5E7EB] lg:hidden"
         >
-          <button
-            type="button"
-            aria-pressed={activeTab === "search"}
-            onClick={() => onChangeTab("search")}
-            className={`inline-flex h-full items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-1.5 text-[12.5px] font-medium sm:text-[13px] transition-colors cursor-pointer ${
-              activeTab === "search"
-                ? "border-[#1868DB] bg-[#EDF4FF]/50 text-[#1559BC]"
-                : "border-transparent text-[#575962] hover:text-[#292A2E]"
-            }`}
+          <div
+            role="tablist"
+            aria-label="Tampilan utama mobile"
+            className="grid h-11 grid-cols-3"
           >
-            <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>Smart Search</span>
-          </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "search"}
+              onClick={() => onChangeTab("search")}
+              className={`inline-flex h-full items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-2 text-[13px] font-medium transition-colors cursor-pointer ${
+                activeTab === "search"
+                  ? "border-[#1868DB] bg-[#EDF4FF]/50 text-[#1559BC]"
+                  : "border-transparent text-[#575962] hover:text-[#292A2E]"
+              }`}
+            >
+              <Search className="hidden h-3.5 w-3.5 shrink-0 sm:inline-block" aria-hidden="true" />
+              <span className="sm:hidden">Search</span>
+              <span className="hidden sm:inline">Smart Search</span>
+            </button>
 
-          <button
-            type="button"
-            aria-pressed={activeTab === "chat"}
-            onClick={() => onChangeTab("chat")}
-            className={`inline-flex h-full items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-1.5 text-[12.5px] font-medium sm:text-[13px] transition-colors cursor-pointer ${
-              activeTab === "chat"
-                ? "border-[#1868DB] bg-[#EDF4FF]/50 text-[#1559BC]"
-                : "border-transparent text-[#575962] hover:text-[#292A2E]"
-            }`}
-          >
-            <MessageSquareText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>Chat RAG</span>
-          </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "chat"}
+              onClick={() => onChangeTab("chat")}
+              className={`inline-flex h-full items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-2 text-[13px] font-medium transition-colors cursor-pointer ${
+                activeTab === "chat"
+                  ? "border-[#1868DB] bg-[#EDF4FF]/50 text-[#1559BC]"
+                  : "border-transparent text-[#575962] hover:text-[#292A2E]"
+              }`}
+            >
+              <MessageSquareText className="hidden h-3.5 w-3.5 shrink-0 sm:inline-block" aria-hidden="true" />
+              <span>Chat RAG</span>
+            </button>
 
-          <button
-            type="button"
-            aria-pressed={activeTab === "knowledge"}
-            onClick={() => onChangeTab("knowledge")}
-            className={`inline-flex h-full items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-1.5 text-[12.5px] font-medium sm:text-[13px] transition-colors cursor-pointer ${
-              activeTab === "knowledge"
-                ? "border-[#1868DB] bg-[#EDF4FF]/50 text-[#1559BC]"
-                : "border-transparent text-[#575962] hover:text-[#292A2E]"
-            }`}
-          >
-            <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>Knowledge Base</span>
-          </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "knowledge"}
+              onClick={() => onChangeTab("knowledge")}
+              className={`inline-flex h-full items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-2 text-[13px] font-medium transition-colors cursor-pointer ${
+                activeTab === "knowledge"
+                  ? "border-[#1868DB] bg-[#EDF4FF]/50 text-[#1559BC]"
+                  : "border-transparent text-[#575962] hover:text-[#292A2E]"
+              }`}
+            >
+              <BookOpen className="hidden h-3.5 w-3.5 shrink-0 sm:inline-block" aria-hidden="true" />
+              <span className="sm:hidden">Docs</span>
+              <span className="hidden sm:inline">Knowledge Base</span>
+            </button>
+          </div>
         </nav>
 
         {/* Desktop Right: Role Switcher & Sandbox Controls */}
