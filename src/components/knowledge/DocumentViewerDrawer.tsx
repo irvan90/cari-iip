@@ -1,0 +1,178 @@
+"use client";
+
+import React, { useEffect, useMemo, useRef } from "react";
+import { Lock, X } from "lucide-react";
+import { Chip } from "@/components/ui/Chip";
+import { MarkdownContent } from "@/components/ui/MarkdownContent";
+import type { DocumentRecord, ProjectRecord } from "@/lib/types";
+
+interface DocumentViewerDrawerProps {
+  document: DocumentRecord | null;
+  project: ProjectRecord | null;
+  highlightSection?: string | null;
+  onClose: () => void;
+}
+
+interface ParsedSection {
+  title: string;
+  body: string;
+}
+
+function splitSectionsForViewer(content: string): ParsedSection[] {
+  const lines = content.split(/\r?\n/);
+  const sections: ParsedSection[] = [];
+  let currentTitle = "Ringkasan";
+  let buffer: string[] = [];
+
+  const flush = () => {
+    const body = buffer.join("\n").trim();
+    if (body) {
+      sections.push({ title: currentTitle, body });
+    }
+    buffer = [];
+  };
+
+  for (const line of lines) {
+    const h2 = /^##\s+(.+)$/.exec(line);
+    if (h2) {
+      flush();
+      currentTitle = h2[1].trim();
+      buffer.push(line);
+      continue;
+    }
+    buffer.push(line);
+  }
+  flush();
+
+  return sections.length > 0 ? sections : [{ title: "Dokumen", body: content }];
+}
+
+export function DocumentViewerDrawer({
+  document,
+  project,
+  highlightSection,
+  onClose,
+}: DocumentViewerDrawerProps) {
+  const highlightRef = useRef<HTMLDivElement | null>(null);
+
+  const sections = useMemo(() => {
+    if (!document) return [];
+    return splitSectionsForViewer(document.content);
+  }, [document]);
+
+  const normalizedTarget = useMemo(() => {
+    if (!highlightSection) return null;
+    // Strip part suffix like " (1/2)"
+    return highlightSection.replace(/\s*\(\d+\/\d+\)$/, "").toLowerCase();
+  }, [highlightSection]);
+
+  useEffect(() => {
+    if (!document) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [document, onClose]);
+
+  useEffect(() => {
+    if (document && normalizedTarget && highlightRef.current) {
+      const timer = setTimeout(() => {
+        highlightRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      }, 120);
+      return () => clearTimeout(timer);
+    }
+  }, [document, normalizedTarget]);
+
+  if (!document) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex justify-end bg-[#292A2E]/35"
+      role="dialog"
+      aria-modal="true"
+      aria-label={document.title}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="flex h-full w-full max-w-3xl flex-col border-l border-[#E5E7EB] bg-[#FFFFFF] shadow-xl">
+        {/* Header */}
+        <div className="flex items-start justify-between gap-4 border-b border-[#E5E7EB] px-6 py-4">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              {project && <Chip variant="neutral">{project.name}</Chip>}
+              <Chip variant="outline">
+                {document.format === "postman"
+                  ? "Postman JSON"
+                  : document.format === "pdf"
+                  ? "PDF"
+                  : "Markdown"}
+              </Chip>
+              {document.status === "draft" ? (
+                <Chip variant="outline">
+                  <Lock className="h-3 w-3" />
+                  <span>Draft</span>
+                </Chip>
+              ) : (
+                <Chip variant="primary">
+                  Published · {document.chunkCount} chunks
+                </Chip>
+              )}
+            </div>
+            <h2 className="headline-sm mt-2 text-[#292A2E]">
+              {document.title}
+            </h2>
+            <p className="caption mt-0.5 text-[#292A2E]/65">
+              Penulis: {document.author} · Terakhir diperbarui{" "}
+              {new Date(document.updatedAt).toLocaleString("id-ID", {
+                dateStyle: "medium",
+                timeStyle: "short",
+              })}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Tutup dokumen"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#292A2E]/70 hover:bg-[#F7F8FA] hover:text-[#292A2E] cursor-pointer"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        {/* Body */}
+        <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
+          {sections.map((section, idx) => {
+            const isMatch =
+              Boolean(normalizedTarget) &&
+              section.title.toLowerCase() === normalizedTarget;
+
+            return (
+              <div
+                key={`${section.title}-${idx}`}
+                ref={isMatch ? highlightRef : undefined}
+                className={
+                  isMatch
+                    ? "rounded-[8px] border border-[#1868DB]/45 border-l-4 border-l-[#1868DB] bg-[#F7F8FA] p-4"
+                    : "rounded-[8px] p-1"
+                }
+              >
+                {isMatch && (
+                  <div className="mb-2">
+                    <Chip variant="primary">Bagian Terkait Hasil Pencarian</Chip>
+                  </div>
+                )}
+                <MarkdownContent content={section.body} />
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}

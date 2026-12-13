@@ -1,0 +1,15 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CARI·IIP Icon">
+  <!-- App Icon Container (Atlassian Clear Work: muted surface + subtle border) -->
+  <rect x="1" y="1" width="46" height="46" rx="11" fill="#F7F8FA" stroke="#E5E7EB" stroke-width="1.5"/>
+
+  <!-- Back Layered Document (Scope Layer) -->
+  <path d="M21 11.5H29.2L34.5 16.8V29.5C34.5 30.8807 33.3807 32 32 32H21C19.6193 32 18.5 30.8807 18.5 29.5V14C18.5 12.6193 19.6193 11.5 21 11.5Z" stroke="#292A2E" stroke-width="2.2" stroke-linejoin="round" fill="#FFFFFF"/>
+  <path d="M29 11.5V17H34.5" stroke="#292A2E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Front Document Outline -->
+  <rect x="21.5" y="16.5" width="10.5" height="17" rx="2.5" fill="#FFFFFF" stroke="#292A2E" stroke-width="2.2"/>
+
+  <!-- Magnifying Glass (Context-Aware Search Lens in Primary Blue #1868DB) -->
+  <circle cx="20" cy="23" r="8.5" stroke="#1868DB" stroke-width="3.2" fill="none"/>
+  <path d="M26.5 29.5L33.5 36.5" stroke="#1868DB" stroke-width="3.6" stroke-linecap="round"/>
+</svg>

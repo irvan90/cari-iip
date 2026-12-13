@@ -1,0 +1,258 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-primary: #1868DB;
+  --color-primary-hover: #1559BC;
+  --color-secondary: #292A2E;
+  --color-tertiary: #E5E7EB;
+  --color-neutral: #FFFFFF;
+  --color-surface: #FFFFFF;
+  --color-on-surface: #292A2E;
+  --color-background: #FFFFFF;
+  --color-border: #E5E7EB;
+  --color-muted: #F7F8FA;
+  --color-error: #D04437;
+
+  --font-display: "Charlie Display", var(--font-display), "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --font-text: "Charlie Text", var(--font-text), "Inter", system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --radius-none: 0px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  --spacing-xs: 8px;
+  --spacing-sm: 16px;
+  --spacing-md: 24px;
+  --spacing-lg: 40px;
+  --spacing-xl: 80px;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #FFFFFF;
+    color: #292A2E;
+    font-family: "Charlie Text", var(--font-text), "Inter", system-ui, sans-serif;
+  }
+
+  code,
+  pre,
+  kbd,
+  samp {
+    font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+}
+
+/* Atlassian Clear Work Typography Tokens */
+.headline-display {
+  font-family: "Charlie Display", var(--font-display), "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  font-size: 64px;
+  font-weight: 500;
+  line-height: 66.56px;
+  letter-spacing: -1.28px;
+}
+
+.headline-lg {
+  font-family: "Charlie Display", var(--font-display), "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  font-size: 48px;
+  font-weight: 500;
+  line-height: 48px;
+  letter-spacing: -0.4px;
+}
+
+.headline-md {
+  font-family: "Charlie Display", var(--font-display), "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  font-size: 36px;
+  font-weight: 500;
+  line-height: 48px;
+  letter-spacing: -0.4px;
+}
+
+.headline-sm {
+  font-family: "Charlie Text", var(--font-text), "Inter", system-ui, sans-serif;
+  font-size: 27px;
+  font-weight: 500;
+  line-height: 32px;
+  letter-spacing: 0px;
+}
+
+.body-lg {
+  font-family: "Charlie Text", var(--font-text), "Inter", system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 31.2px;
+  letter-spacing: -0.2px;
+}
+
+.body-md {
+  font-family: "Charlie Text", var(--font-text), "Inter", system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: -0.1px;
+}
+
+.body-sm {
+  font-family: "Charlie Text", var(--font-text), "Inter", system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: 0px;
+}
+
+.label-lg {
+  font-family: "Charlie Text", var(--font-text), "Inter", system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: 0px;
+}
+
+.label-md {
+  font-family: "Charlie Text", var(--font-text), "Inter", system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: 0px;
+}
+
+.label-sm {
+  font-family: "Charlie Text", var(--font-text), "Inter", system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0px;
+}
+
+.caption {
+  font-family: "Charlie Text", var(--font-text), "Inter", system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: 0px;
+}
+
+/* Clean Markdown Styles for Search Snippets & Document Viewer */
+.cari-markdown {
+  color: #292A2E;
+  font-size: 14px;
+  line-height: 22px;
+  word-break: break-word;
+}
+
+.cari-markdown > *:first-child {
+  margin-top: 0;
+}
+
+.cari-markdown > *:last-child {
+  margin-bottom: 0;
+}
+
+.cari-markdown h1 {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 28px;
+  margin: 16px 0 8px;
+  color: #292A2E;
+}
+
+.cari-markdown h2 {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  margin: 14px 0 6px;
+  color: #292A2E;
+}
+
+.cari-markdown h3 {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  margin: 12px 0 4px;
+  color: #292A2E;
+}
+
+.cari-markdown p {
+  margin: 8px 0;
+}
+
+.cari-markdown ul,
+.cari-markdown ol {
+  margin: 8px 0;
+  padding-left: 20px;
+}
+
+.cari-markdown ul {
+  list-style-type: disc;
+}
+
+.cari-markdown ol {
+  list-style-type: decimal;
+}
+
+.cari-markdown li {
+  margin: 3px 0;
+}
+
+.cari-markdown code {
+  background-color: #F7F8FA;
+  border: 1px solid #E5E7EB;
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 12.5px;
+  color: #292A2E;
+}
+
+.cari-markdown pre {
+  background-color: #F7F8FA;
+  border: 1px solid #E5E7EB;
+  border-radius: 4px;
+  padding: 12px;
+  overflow-x: auto;
+  margin: 10px 0;
+}
+
+.cari-markdown pre code {
+  background-color: transparent;
+  border: none;
+  padding: 0;
+  font-size: 12.5px;
+  line-height: 19px;
+}
+
+.cari-markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0;
+  font-size: 13px;
+}
+
+.cari-markdown th,
+.cari-markdown td {
+  border: 1px solid #E5E7EB;
+  padding: 6px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.cari-markdown th {
+  background-color: #F7F8FA;
+  font-weight: 500;
+}
+
+.cari-markdown blockquote {
+  border-left: 3px solid #1868DB;
+  background-color: #F7F8FA;
+  padding: 8px 12px;
+  margin: 10px 0;
+  border-radius: 0 4px 4px 0;
+}
+
+.cari-markdown a {
+  color: #1868DB;
+  text-decoration: underline;
+}
