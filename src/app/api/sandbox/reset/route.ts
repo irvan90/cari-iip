@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 import { getEnvStatus } from "@/lib/env";
+import { canReadDocument } from "@/lib/org-access";
+import { resolvePersonaFromRequest } from "@/lib/personas";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { resetSandboxData } from "@/lib/sandbox-service";
 
 export const dynamic = "force-dynamic";
 
-export async function POST() {
+export async function POST(request: Request) {
   const envStatus = getEnvStatus();
   if (!envStatus.configured) {
     return NextResponse.json(
@@ -34,12 +36,18 @@ export async function POST() {
       );
     }
 
+    const activePersona = resolvePersonaFromRequest(request);
     const result = await resetSandboxData();
+    const visibleDocs = result.documents.filter((doc) =>
+      canReadDocument(activePersona, doc, result.orgUnits)
+    );
+
     return NextResponse.json({
       ok: true,
+      orgUnits: result.orgUnits,
       projects: result.projects,
       folders: result.folders,
-      documents: result.documents,
+      documents: visibleDocs,
       totalChunksIndexed: result.totalChunksIndexed,
     });
   } catch (error) {

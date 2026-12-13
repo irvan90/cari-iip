@@ -18,7 +18,7 @@ async function main() {
   console.log(`Menyiapkan Qdrant collection '${COLLECTION_NAME}' + payload indexes...`);
   await ensureCollection();
   console.log(
-    `Selesai! Collection '${COLLECTION_NAME}' (dense: 384 Cosine + bm25: idf) dan index (docId, projectId, status) siap digunakan.`
+    `Selesai! Collection '${COLLECTION_NAME}' (dense: 384 Cosine + bm25: idf) dan index (docId, projectId, status, ownerUnitId, visibilityLevel, allowedUnitIds) siap digunakan.`
   );
 }
 

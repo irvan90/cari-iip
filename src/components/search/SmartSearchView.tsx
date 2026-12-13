@@ -5,7 +5,7 @@ import { AlertCircle, Code2, Filter, Loader2, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { SearchResultCard } from "@/components/search/SearchResultCard";
-import type { QdrantQuerySpec, SearchResultItem, UserRole } from "@/lib/types";
+import type { DemoPersona, QdrantQuerySpec, SearchResultItem } from "@/lib/types";
 
 interface SmartSearchViewProps {
   query: string;
@@ -23,7 +23,7 @@ interface SmartSearchViewProps {
   totalPublishedChunks: number;
   projectCount: number;
   draftCount: number;
-  role: UserRole;
+  activePersona: DemoPersona;
   onOpenMobileScope: () => void;
   onSelectAllScope: () => void;
   onGoToKnowledgeBase: () => void;
@@ -33,28 +33,28 @@ interface SmartSearchViewProps {
 
 const EXAMPLE_QUERIES = [
   {
+    query: "ketentuan cuti tahunan dan jam kerja",
+    note: "Tim HCM (Share Level: Company, berlaku untuk semua unit)",
+  },
+  {
+    query: "jadwal freeze changes akhir tahun 2026",
+    note: "Bureau SAQ (Share Level: Division DIV-APP)",
+  },
+  {
+    query: "hasil testing UAT AHLI v1.8",
+    note: "Bureau UAT (Targeted Share ke Tim IIP)",
+  },
+  {
+    query: "BRD integrasi SSO PortalKu",
+    note: "Bureau BA (Targeted Share ke Tim IIP & Bureau UAT)",
+  },
+  {
     query: "10.30.41.10",
     note: "Pencarian presisi IP server Prod AHLI via BM25",
   },
   {
-    query: "SR-2026-DADU-0112",
-    note: "Pencarian presisi ID Service Request DADU",
-  },
-  {
     query: "layar tv blank hitam atau freeze",
-    note: "Runbook troubleshooting common issues DADU",
-  },
-  {
-    query: "koneksi database penuh di PortalKu",
-    note: "Runbook mitigasi connection pool PostgreSQL PortalKu",
-  },
-  {
-    query: "cara ajukan tiket service request lewat API",
-    note: "Endpoint Postman PortalKu Internal API v2",
-  },
-  {
-    query: "mode offline PWA AHLI v2",
-    note: "Uji isolasi dokumen berstatus Draft",
+    note: "Runbook troubleshooting common issues DADU (Tim IIP)",
   },
 ];
 
@@ -74,7 +74,7 @@ export function SmartSearchView({
   totalPublishedChunks,
   projectCount,
   draftCount,
-  role,
+  activePersona,
   onOpenMobileScope,
   onSelectAllScope,
   onGoToKnowledgeBase,
@@ -159,7 +159,7 @@ export function SmartSearchView({
 
         {/* Quiet Telemetry Line */}
         <p className="caption mt-2.5 font-mono text-[#575962] tabular-nums">
-          Qdrant Hybrid · intfloat/multilingual-e5-small + qdrant/bm25 (RRF) · Scope aktif: {activeScopeCount}/{totalPublishedCount} dokumen
+          Persona: <span className="text-[#292A2E]">{activePersona.name}</span> ({activePersona.unitCode}) · Qdrant Hybrid (RRF) · Scope aktif: {activeScopeCount}/{totalPublishedCount} dokumen
         </p>
       </div>
 
@@ -320,10 +320,10 @@ export function SmartSearchView({
 
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-[#E5E7EB] bg-[#F7F8FA] px-4 py-3">
             <p className="caption text-[#575962]">
-              Indeks aktif: <strong className="font-medium text-[#292A2E] tabular-nums">{totalPublishedCount} dokumen published</strong> ({totalPublishedChunks} chunks di Qdrant, {projectCount} project){role === "admin" && draftCount > 0 ? ` · ${draftCount} draft terisolasi` : ""}.
+              Indeks terotorisasi: <strong className="font-medium text-[#292A2E] tabular-nums">{totalPublishedCount} dokumen published</strong> ({totalPublishedChunks} chunks di Qdrant, {projectCount} space){activePersona.role !== "member" && draftCount > 0 ? ` · ${draftCount} draft terisolasi` : ""}.
             </p>
             <p className="caption text-[#575962]">
-              Fase 1 mengembalikan sumber asli tanpa LLM (0% halusinasi).
+              Hasil difilter otomatis sesuai izin unit kerja di Qdrant.
             </p>
           </div>
         </div>

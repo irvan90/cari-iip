@@ -20,8 +20,12 @@ export function buildContextHeader(params: {
   docTitle: string;
   docFormat: DocumentFormat;
   sectionTitle: string;
+  ownerUnitName?: string;
+  visibilityLabel?: string;
 }): string {
-  return `[Project: ${params.projectName} | Dokumen: ${params.docTitle} | Tipe: ${formatTypeLabel(params.docFormat)} | Bagian: ${params.sectionTitle}]`;
+  const unitPart = params.ownerUnitName ? `Unit: ${params.ownerUnitName} | ` : "";
+  const scopePart = params.visibilityLabel ? `Scope: ${params.visibilityLabel} | ` : "";
+  return `[${unitPart}${scopePart}Project: ${params.projectName} | Dokumen: ${params.docTitle} | Tipe: ${formatTypeLabel(params.docFormat)} | Bagian: ${params.sectionTitle}]`;
 }
 
 function splitLongSection(text: string): string[] {
@@ -136,6 +140,8 @@ export function chunkDocument(params: {
   docTitle: string;
   docFormat: DocumentFormat;
   content: string;
+  ownerUnitName?: string;
+  visibilityLabel?: string;
 }): DocumentChunk[] {
   const sections = splitMarkdownIntoSections(params.content, params.docTitle);
   const chunks: DocumentChunk[] = [];
@@ -154,6 +160,8 @@ export function chunkDocument(params: {
         docTitle: params.docTitle,
         docFormat: params.docFormat,
         sectionTitle: partLabel,
+        ownerUnitName: params.ownerUnitName,
+        visibilityLabel: params.visibilityLabel,
       });
 
       const rawContent = parts[i].trim();

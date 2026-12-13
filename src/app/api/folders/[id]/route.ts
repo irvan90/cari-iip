@@ -1,10 +1,12 @@
-import { eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getDb } from "@/db";
-import { documents, folders } from "@/db/schema";
+import { documents, folders, orgUnits, projects } from "@/db/schema";
 import { getEnvStatus } from "@/lib/env";
-import { serializeFolder } from "@/lib/serializers";
+import { canManageUnit } from "@/lib/org-access";
+import { resolvePersonaFromRequest } from "@/lib/personas";
+import { serializeFolder, serializeOrgUnit } from "@/lib/serializers";
 
 export const dynamic = "force-dynamic";
 
@@ -32,6 +34,13 @@ export async function PATCH(
   }
 
   const { id } = await context.params;
+  const activePersona = resolvePersonaFromRequest(request);
+  if (activePersona.role === "member") {
+    return NextResponse.json(
+      { error: "Akses ditolak: mode Member tidak dapat mengubah subfolder." },
+      { status: 403 }
+    );
+  }
 
   let body: unknown;
   try {
@@ -50,17 +59,34 @@ export async function PATCH(
 
   try {
     const db = getDb();
-    const existingRows = await db
-      .select()
-      .from(folders)
-      .where(eq(folders.id, id))
-      .limit(1);
+    const [orgUnitRows, existingRows] = await Promise.all([
+      db.select().from(orgUnits).orderBy(asc(orgUnits.sortOrder)),
+      db.select().from(folders).where(eq(folders.id, id)).limit(1),
+    ]);
 
     if (existingRows.length === 0) {
       return NextResponse.json({ error: "Subfolder tidak ditemukan." }, { status: 404 });
     }
 
     const existing = existingRows[0];
+    const projectRows = await db
+      .select({ orgUnitId: projects.orgUnitId })
+      .from(projects)
+      .where(eq(projects.id, existing.projectId))
+      .limit(1);
+    const serializedOrgUnits = orgUnitRows.map(serializeOrgUnit);
+    if (
+      projectRows.length > 0 &&
+      !canManageUnit(activePersona, projectRows[0].orgUnitId, serializedOrgUnits)
+    ) {
+      return NextResponse.json(
+        {
+          error: `Akses ditolak: ${activePersona.name} tidak memiliki izin mengubah subfolder pada project ini.`,
+        },
+        { status: 403 }
+      );
+    }
+
     const siblingFolders = await db
       .select()
       .from(folders)
@@ -95,7 +121,7 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
   const envStatus = getEnvStatus();
@@ -110,20 +136,44 @@ export async function DELETE(
   }
 
   const { id } = await context.params;
+  const activePersona = resolvePersonaFromRequest(request);
+  if (activePersona.role === "member") {
+    return NextResponse.json(
+      { error: "Akses ditolak: mode Member tidak dapat menghapus subfolder." },
+      { status: 403 }
+    );
+  }
 
   try {
     const db = getDb();
-    const existingRows = await db
-      .select()
-      .from(folders)
-      .where(eq(folders.id, id))
-      .limit(1);
+    const [orgUnitRows, existingRows] = await Promise.all([
+      db.select().from(orgUnits).orderBy(asc(orgUnits.sortOrder)),
+      db.select().from(folders).where(eq(folders.id, id)).limit(1),
+    ]);
 
     if (existingRows.length === 0) {
       return NextResponse.json({ error: "Subfolder tidak ditemukan." }, { status: 404 });
     }
 
     const existing = existingRows[0];
+    const projectRows = await db
+      .select({ orgUnitId: projects.orgUnitId })
+      .from(projects)
+      .where(eq(projects.id, existing.projectId))
+      .limit(1);
+    const serializedOrgUnits = orgUnitRows.map(serializeOrgUnit);
+    if (
+      projectRows.length > 0 &&
+      !canManageUnit(activePersona, projectRows[0].orgUnitId, serializedOrgUnits)
+    ) {
+      return NextResponse.json(
+        {
+          error: `Akses ditolak: ${activePersona.name} tidak memiliki izin menghapus subfolder pada project ini.`,
+        },
+        { status: 403 }
+      );
+    }
+
     const movedToParentId = existing.parentId ?? null;
 
     // Pindahkan seluruh dokumen & sub-subfolder anak ke induk agar tidak ada data hilang

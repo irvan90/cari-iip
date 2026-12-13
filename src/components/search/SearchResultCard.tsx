@@ -1,11 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
-import { ChevronDown, ChevronUp, Code2, ExternalLink, FileCode, FileText } from "lucide-react";
+import { ChevronDown, ChevronUp, Code2, ExternalLink, FileCode, FileText, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { MarkdownContent } from "@/components/ui/MarkdownContent";
+import { VISIBILITY_LEVEL_LABEL } from "@/lib/org-access";
 import type { SearchResultItem } from "@/lib/types";
 
 interface SearchResultCardProps {
@@ -54,7 +55,19 @@ export function SearchResultCard({
               #{String(item.rank).padStart(2, "0")}
             </span>
             <span className="text-[#666870]" aria-hidden="true">·</span>
+            {item.ownerUnitName && (
+              <>
+                <span className="rounded-[4px] border border-[#D1D5DB] bg-[#F7F8FA] px-1.5 py-0 font-mono text-[10.5px] text-[#575962]">
+                  {item.ownerUnitName}
+                </span>
+                <span className="text-[#666870]" aria-hidden="true">·</span>
+              </>
+            )}
             <span className="label-sm text-[#292A2E]">{item.projectName}</span>
+            <Chip variant="outline" shape="tag" className="py-0.5 text-[11px]">
+              <Share2 className="h-3 w-3 text-[#575962]" aria-hidden="true" />
+              <span>{VISIBILITY_LEVEL_LABEL[item.visibilityLevel] ?? item.visibilityLevel}</span>
+            </Chip>
             <Chip variant="outline" shape="tag" className="py-0.5 text-[11.5px]">
               {item.docFormat === "postman" ? (
                 <FileCode className="h-3 w-3 text-[#1868DB]" aria-hidden="true" />

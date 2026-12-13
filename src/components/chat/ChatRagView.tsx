@@ -20,8 +20,8 @@ import { Card } from "@/components/ui/Card";
 import { MarkdownContent } from "@/components/ui/MarkdownContent";
 import type {
   ChatMessageItem,
+  DemoPersona,
   QdrantQuerySpec,
-  UserRole,
 } from "@/lib/types";
 
 interface ChatRagViewProps {
@@ -37,7 +37,7 @@ interface ChatRagViewProps {
   totalPublishedCount: number;
   projectCount: number;
   draftCount: number;
-  role: UserRole;
+  activePersona: DemoPersona;
   onOpenMobileScope: () => void;
   onSelectAllScope: () => void;
   onGoToSearch: () => void;
@@ -51,20 +51,20 @@ interface ChatRagViewProps {
 
 const STARTER_PROMPTS = [
   {
+    prompt: "Kapan jadwal freeze changes akhir tahun 2026 dan bagaimana prosedur emergency change?",
+    note: "Sintesis kebijakan Bureau SAQ (Share Level: Division)",
+  },
+  {
+    prompt: "Berapa kuota cuti tahunan dan bagaimana aturan hybrid work WFO/WFA?",
+    note: "Ringkasan aturan kerja Tim HCM (Share Level: Company)",
+  },
+  {
+    prompt: "Apa status sign-off UAT AHLI v1.8 dan daftar defect yang masih terbuka?",
+    note: "Laporan hasil testing Bureau UAT (Targeted ke Tim IIP)",
+  },
+  {
     prompt: "Bandingkan IP server Prod dan database Prod antara AHLI dan PortalKu",
-    note: "Sintesis lintas dokumen inventaris server & DB",
-  },
-  {
-    prompt: "Apa penyebab layar TV DADU blank hitam dan bagaimana langkah mitigasinya?",
-    note: "Ringkasan runbook common issues DADU",
-  },
-  {
-    prompt: "Sebutkan semua ID Service Request (SR) yang statusnya masih In Progress",
-    note: "Agregasi SR lintas aplikasi aktif di scope",
-  },
-  {
-    prompt: "Jelaskan arsitektur, tech stack, dan endpoint healthcheck ForumKu",
-    note: "Ringkasan arsitektur & monitoring ForumKu",
+    note: "Sintesis lintas dokumen inventaris server & DB Tim IIP",
   },
 ];
 
@@ -81,7 +81,7 @@ export function ChatRagView({
   totalPublishedCount,
   projectCount,
   draftCount,
-  role,
+  activePersona,
   onOpenMobileScope,
   onSelectAllScope,
   onGoToSearch,
@@ -187,12 +187,12 @@ export function ChatRagView({
         </div>
 
         <p className="caption mt-2.5 break-words font-mono text-[#575962] tabular-nums">
-          Qdrant Hybrid (RRF) · Model:{" "}
+          Persona: <span className="text-[#292A2E]">{activePersona.name}</span> ({activePersona.unitCode}) · Model:{" "}
           <span className="text-[#292A2E]">
             {llmConfigured ? llmModel : "Belum dikonfigurasi"}
           </span>{" "}
-          · Scope aktif: {activeScopeCount}/{totalPublishedCount} dokumen ({projectCount} project
-          {role === "admin" && draftCount > 0 ? ` · ${draftCount} draft terisolasi` : ""})
+          · Scope aktif: {activeScopeCount}/{totalPublishedCount} dokumen
+          {activePersona.role !== "member" && draftCount > 0 ? ` · ${draftCount} draft terisolasi` : ""}
         </p>
       </div>
 

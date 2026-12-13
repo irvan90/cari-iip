@@ -18,7 +18,7 @@ async function main() {
   console.log("Menjalankan seed data CARI·IIP ke Neon PostgreSQL & Qdrant Cloud...");
   const result = await resetSandboxData();
   console.log(
-    `Selesai! ${result.projects.length} project, ${result.documents.length} dokumen (${result.totalChunksIndexed} chunks terindeks di Qdrant, dokumen Draft tetap terisolasi di PostgreSQL).`
+    `Selesai! ${result.orgUnits.length} org unit, ${result.projects.length} project/space, ${result.documents.length} dokumen (${result.totalChunksIndexed} chunks terindeks di Qdrant, dokumen Draft tetap terisolasi di PostgreSQL).`
   );
 }
 

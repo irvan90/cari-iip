@@ -1,11 +1,13 @@
 import crypto from "node:crypto";
-import { eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getDb } from "@/db";
-import { folders, projects } from "@/db/schema";
+import { folders, orgUnits, projects } from "@/db/schema";
 import { getEnvStatus } from "@/lib/env";
-import { serializeFolder } from "@/lib/serializers";
+import { canManageUnit } from "@/lib/org-access";
+import { resolvePersonaFromRequest } from "@/lib/personas";
+import { serializeFolder, serializeOrgUnit } from "@/lib/serializers";
 
 export const dynamic = "force-dynamic";
 
@@ -49,17 +51,43 @@ export async function POST(request: Request) {
   const { projectId, name } = parsed.data;
   const parentId = parsed.data.parentId ?? null;
 
+  const activePersona = resolvePersonaFromRequest(request);
+  if (activePersona.role === "member") {
+    return NextResponse.json(
+      {
+        error:
+          "Akses ditolak: mode Member tidak dapat membuat subfolder.",
+      },
+      { status: 403 }
+    );
+  }
+
   try {
     const db = getDb();
 
-    const projectRows = await db
-      .select({ id: projects.id })
-      .from(projects)
-      .where(eq(projects.id, projectId))
-      .limit(1);
+    const [orgUnitRows, projectRows] = await Promise.all([
+      db.select().from(orgUnits).orderBy(asc(orgUnits.sortOrder)),
+      db
+        .select({ id: projects.id, orgUnitId: projects.orgUnitId })
+        .from(projects)
+        .where(eq(projects.id, projectId))
+        .limit(1),
+    ]);
 
     if (projectRows.length === 0) {
       return NextResponse.json({ error: "Project tidak ditemukan." }, { status: 404 });
+    }
+
+    const serializedOrgUnits = orgUnitRows.map(serializeOrgUnit);
+    if (
+      !canManageUnit(activePersona, projectRows[0].orgUnitId, serializedOrgUnits)
+    ) {
+      return NextResponse.json(
+        {
+          error: `Akses ditolak: ${activePersona.name} tidak memiliki izin mengelola subfolder pada project ini.`,
+        },
+        { status: 403 }
+      );
     }
 
     const projectFolders = await db

@@ -1,7 +1,24 @@
-import type { DocumentFormat, DocumentStatus, ProjectColor } from "@/lib/types";
+import type {
+  DocumentFormat,
+  DocumentStatus,
+  OrgUnitLevel,
+  ProjectColor,
+  VisibilityLevel,
+} from "@/lib/types";
+
+export interface SeedOrgUnit {
+  id: string;
+  parentId: string | null;
+  code: string;
+  name: string;
+  level: OrgUnitLevel;
+  path: string;
+  sortOrder: number;
+}
 
 export interface SeedProject {
   id: string;
+  orgUnitId: string;
   name: string;
   description: string;
   color: ProjectColor;
@@ -10,6 +27,9 @@ export interface SeedProject {
 export interface SeedDocument {
   id: string;
   projectId: string;
+  ownerUnitId: string;
+  visibilityLevel: VisibilityLevel;
+  targetUnitIds?: string[];
   title: string;
   format: DocumentFormat;
   status: DocumentStatus;
@@ -17,9 +37,150 @@ export interface SeedDocument {
   content: string;
 }
 
+export const SEED_ORG_UNITS: SeedOrgUnit[] = [
+  {
+    id: "org-company",
+    parentId: null,
+    code: "COMP",
+    name: "PT Contoh Enterprise Digital",
+    level: "company",
+    path: "/org-company",
+    sortOrder: 1,
+  },
+  // Cabang Teknologi & Operasional
+  {
+    id: "org-grp-tech",
+    parentId: "org-company",
+    code: "GRP-TECH",
+    name: "Group Teknologi & Operasional",
+    level: "group",
+    path: "/org-company/org-grp-tech",
+    sortOrder: 2,
+  },
+  {
+    id: "org-div-app",
+    parentId: "org-grp-tech",
+    code: "DIV-APP",
+    name: "Divisi Sistem Aplikasi Enterprise",
+    level: "division",
+    path: "/org-company/org-grp-tech/org-div-app",
+    sortOrder: 3,
+  },
+  {
+    id: "org-sub-plat",
+    parentId: "org-div-app",
+    code: "SUB-PLAT",
+    name: "Sub-Divisi Platform Internal & Kualitas",
+    level: "sub_division",
+    path: "/org-company/org-grp-tech/org-div-app/org-sub-plat",
+    sortOrder: 4,
+  },
+  {
+    id: "org-bur-iad",
+    parentId: "org-sub-plat",
+    code: "BUR-IAD",
+    name: "Bureau Internal App Delivery",
+    level: "bureau",
+    path: "/org-company/org-grp-tech/org-div-app/org-sub-plat/org-bur-iad",
+    sortOrder: 5,
+  },
+  {
+    id: "org-team-iip",
+    parentId: "org-bur-iad",
+    code: "TEAM-IIP",
+    name: "Tim IIP",
+    level: "team",
+    path: "/org-company/org-grp-tech/org-div-app/org-sub-plat/org-bur-iad/org-team-iip",
+    sortOrder: 6,
+  },
+  {
+    id: "org-team-coreops",
+    parentId: "org-bur-iad",
+    code: "TEAM-CORE",
+    name: "Tim Core Ops",
+    level: "team",
+    path: "/org-company/org-grp-tech/org-div-app/org-sub-plat/org-bur-iad/org-team-coreops",
+    sortOrder: 7,
+  },
+  {
+    id: "org-bur-saq",
+    parentId: "org-sub-plat",
+    code: "BUR-SAQ",
+    name: "Bureau SAQ",
+    level: "bureau",
+    path: "/org-company/org-grp-tech/org-div-app/org-sub-plat/org-bur-saq",
+    sortOrder: 8,
+  },
+  {
+    id: "org-bur-uat",
+    parentId: "org-sub-plat",
+    code: "BUR-UAT",
+    name: "Bureau UAT",
+    level: "bureau",
+    path: "/org-company/org-grp-tech/org-div-app/org-sub-plat/org-bur-uat",
+    sortOrder: 9,
+  },
+  {
+    id: "org-bur-ba",
+    parentId: "org-sub-plat",
+    code: "BUR-BA",
+    name: "Bureau BA",
+    level: "bureau",
+    path: "/org-company/org-grp-tech/org-div-app/org-sub-plat/org-bur-ba",
+    sortOrder: 10,
+  },
+  // Cabang Human Capital & Korporat
+  {
+    id: "org-grp-hc",
+    parentId: "org-company",
+    code: "GRP-HC",
+    name: "Group Human Capital & Korporat",
+    level: "group",
+    path: "/org-company/org-grp-hc",
+    sortOrder: 11,
+  },
+  {
+    id: "org-div-hcm",
+    parentId: "org-grp-hc",
+    code: "DIV-HCM",
+    name: "Divisi Manajemen SDM",
+    level: "division",
+    path: "/org-company/org-grp-hc/org-div-hcm",
+    sortOrder: 12,
+  },
+  {
+    id: "org-sub-policy",
+    parentId: "org-div-hcm",
+    code: "SUB-POL",
+    name: "Sub-Divisi Kebijakan & Hubungan Kerja",
+    level: "sub_division",
+    path: "/org-company/org-grp-hc/org-div-hcm/org-sub-policy",
+    sortOrder: 13,
+  },
+  {
+    id: "org-bur-hrpol",
+    parentId: "org-sub-policy",
+    code: "BUR-HRPOL",
+    name: "Bureau Kebijakan Karyawan",
+    level: "bureau",
+    path: "/org-company/org-grp-hc/org-div-hcm/org-sub-policy/org-bur-hrpol",
+    sortOrder: 14,
+  },
+  {
+    id: "org-team-hcm",
+    parentId: "org-bur-hrpol",
+    code: "TEAM-HCM",
+    name: "Tim HCM",
+    level: "team",
+    path: "/org-company/org-grp-hc/org-div-hcm/org-sub-policy/org-bur-hrpol/org-team-hcm",
+    sortOrder: 15,
+  },
+];
+
 export const SEED_PROJECTS: SeedProject[] = [
   {
     id: "proj-ahli",
+    orgUnitId: "org-team-iip",
     name: "AHLI",
     description:
       "Aplikasi web panduan kerja digital internal yang menyediakan dokumentasi SOP, instruksi kerja terstandar, checklist operasional, serta panduan proses bisnis lintas unit kerja secara terpusat, terversi, dan mudah ditelusuri oleh karyawan.",
@@ -27,6 +188,7 @@ export const SEED_PROJECTS: SeedProject[] = [
   },
   {
     id: "proj-dadu",
+    orgUnitId: "org-team-iip",
     name: "DADU",
     description:
       "Aplikasi web TV informasi (digital signage) untuk menayangkan pengumuman korporat, dashboard KPI operasional, jadwal agenda, serta informasi layanan secara real-time pada layar monitor dan TV display di area kantor maupun cabang.",
@@ -34,6 +196,7 @@ export const SEED_PROJECTS: SeedProject[] = [
   },
   {
     id: "proj-portalku",
+    orgUnitId: "org-team-iip",
     name: "PortalKu",
     description:
       "Aplikasi web portal internal terpadu (intranet & employee self-service) yang menjadi gerbang utama akses layanan karyawan, berita perusahaan, direktori internal, tautan aplikasi SSO, serta pengajuan layanan administratif harian.",
@@ -41,9 +204,50 @@ export const SEED_PROJECTS: SeedProject[] = [
   },
   {
     id: "proj-forumku",
+    orgUnitId: "org-team-iip",
     name: "ForumKu",
     description:
       "Aplikasi web forum diskusi dan kolaborasi internal tempat karyawan dapat mengajukan pertanyaan, berbagi pengetahuan, mendiskusikan solusi kendala operasional maupun teknis, serta mendokumentasikan praktik terbaik antar tim.",
+    color: "muted",
+  },
+  {
+    id: "proj-hcm-policy",
+    orgUnitId: "org-team-hcm",
+    name: "Aturan Kerja & Kebijakan HR",
+    description:
+      "Repositori resmi kebijakan jam kerja, hak cuti, ketentuan hybrid work, serta panduan lembur dari Tim HCM yang berlaku untuk seluruh karyawan perusahaan.",
+    color: "primary",
+  },
+  {
+    id: "proj-saq-freeze",
+    orgUnitId: "org-bur-saq",
+    name: "Change Control & Freeze Schedule",
+    description:
+      "Kalender resmi freeze changes, release window produksi, serta prosedur emergency change dari Bureau SAQ untuk Divisi Sistem Aplikasi Enterprise.",
+    color: "neutral",
+  },
+  {
+    id: "proj-uat-reports",
+    orgUnitId: "org-bur-uat",
+    name: "Hasil Testing UAT",
+    description:
+      "Laporan eksekusi User Acceptance Testing (UAT), daftar defect, serta berita acara sign-off rilis aplikasi dari Bureau UAT.",
+    color: "primary",
+  },
+  {
+    id: "proj-ba-reqs",
+    orgUnitId: "org-bur-ba",
+    name: "Requirement & BRD",
+    description:
+      "Dokumen Business Requirement Document (BRD), spesifikasi fungsional, dan standar change request yang dikelola oleh Bureau BA.",
+    color: "neutral",
+  },
+  {
+    id: "proj-coreops-internal",
+    orgUnitId: "org-team-coreops",
+    name: "Core Ops Services",
+    description:
+      "Dokumentasi operasional internal dan runbook batch processing milik Tim Core Ops (terisolasi dari tim lain).",
     color: "muted",
   },
 ];
@@ -55,6 +259,8 @@ export const SEED_DOCUMENTS: SeedDocument[] = [
   {
     id: "doc-ahli-architecture",
     projectId: "proj-ahli",
+    ownerUnitId: "org-team-iip",
+    visibilityLevel: "bureau",
     title: "Arsitektur_&_TechStack_AHLI.md",
     format: "markdown",
     status: "published",
@@ -118,6 +324,8 @@ Endpoint inti AHLI:
   {
     id: "doc-ahli-infra-sr",
     projectId: "proj-ahli",
+    ownerUnitId: "org-team-iip",
+    visibilityLevel: "team",
     title: "Inventaris_Server_DB_&_SR_AHLI.md",
     format: "markdown",
     status: "published",
@@ -178,6 +386,8 @@ Dokumen ini mencatat topologi server aplikasi, server database, daftar ID Servic
   {
     id: "doc-ahli-issues",
     projectId: "proj-ahli",
+    ownerUnitId: "org-team-iip",
+    visibilityLevel: "team",
     title: "Common_Issues_&_Runbook_AHLI.md",
     format: "markdown",
     status: "published",
@@ -216,6 +426,8 @@ Daftar kendala operasional yang paling sering terjadi pada aplikasi **AHLI** bes
   {
     id: "doc-ahli-v2-draft",
     projectId: "proj-ahli",
+    ownerUnitId: "org-team-iip",
+    visibilityLevel: "team",
     title: "DRAFT: Rencana Mode Offline PWA & AI Summarizer AHLI v2",
     format: "markdown",
     status: "draft",
@@ -245,6 +457,8 @@ Agar petugas operasional di gudang dan cabang dengan koneksi internet tidak stab
   {
     id: "doc-dadu-architecture",
     projectId: "proj-dadu",
+    ownerUnitId: "org-team-iip",
+    visibilityLevel: "bureau",
     title: "Arsitektur_&_TechStack_DADU.md",
     format: "markdown",
     status: "published",
@@ -303,6 +517,8 @@ Endpoint inti DADU:
   {
     id: "doc-dadu-infra-sr",
     projectId: "proj-dadu",
+    ownerUnitId: "org-team-iip",
+    visibilityLevel: "team",
     title: "Inventaris_Server_DB_&_SR_DADU.md",
     format: "markdown",
     status: "published",
@@ -360,6 +576,8 @@ Dokumentasi topologi server aplikasi, server database MariaDB, ID Service Reques
   {
     id: "doc-dadu-issues",
     projectId: "proj-dadu",
+    ownerUnitId: "org-team-iip",
+    visibilityLevel: "team",
     title: "Common_Issues_&_Runbook_DADU.md",
     format: "markdown",
     status: "published",
@@ -402,6 +620,8 @@ Panduan troubleshooting kendala umum yang terjadi pada CMS maupun layar TV displ
   {
     id: "doc-portalku-architecture",
     projectId: "proj-portalku",
+    ownerUnitId: "org-team-iip",
+    visibilityLevel: "bureau",
     title: "Arsitektur_&_TechStack_PortalKu.md",
     format: "markdown",
     status: "published",
@@ -458,6 +678,8 @@ Browser -> HAProxy + WAF -> Next.js 15 Portal UI
   {
     id: "doc-portalku-infra-sr",
     projectId: "proj-portalku",
+    ownerUnitId: "org-team-iip",
+    visibilityLevel: "team",
     title: "Inventaris_Server_DB_&_SR_PortalKu.md",
     format: "markdown",
     status: "published",
@@ -517,6 +739,8 @@ Inventaris resmi server aplikasi, server database PostgreSQL, daftar ID Service 
   {
     id: "doc-portalku-issues",
     projectId: "proj-portalku",
+    ownerUnitId: "org-team-iip",
+    visibilityLevel: "team",
     title: "Common_Issues_&_Runbook_PortalKu.pdf",
     format: "pdf",
     status: "published",
@@ -572,6 +796,8 @@ Inventaris resmi server aplikasi, server database PostgreSQL, daftar ID Service 
   {
     id: "doc-portalku-api",
     projectId: "proj-portalku",
+    ownerUnitId: "org-team-iip",
+    visibilityLevel: "team",
     title: "PortalKu_Internal_API_v2.postman_collection.json",
     format: "postman",
     status: "published",
@@ -641,6 +867,8 @@ Memicu proses sinkronisasi manual data karyawan dari HRIS & Active Directory ke 
   {
     id: "doc-forumku-architecture",
     projectId: "proj-forumku",
+    ownerUnitId: "org-team-iip",
+    visibilityLevel: "bureau",
     title: "Arsitektur_&_TechStack_ForumKu.md",
     format: "markdown",
     status: "published",
@@ -700,6 +928,8 @@ Endpoint inti ForumKu:
   {
     id: "doc-forumku-infra-sr",
     projectId: "proj-forumku",
+    ownerUnitId: "org-team-iip",
+    visibilityLevel: "team",
     title: "Inventaris_Server_DB_&_SR_ForumKu.md",
     format: "markdown",
     status: "published",
@@ -758,6 +988,8 @@ Dokumentasi lengkap inventaris server aplikasi, server database PostgreSQL, daft
   {
     id: "doc-forumku-issues",
     projectId: "proj-forumku",
+    ownerUnitId: "org-team-iip",
+    visibilityLevel: "team",
     title: "Common_Issues_&_Runbook_ForumKu.md",
     format: "markdown",
     status: "published",
@@ -792,5 +1024,297 @@ Daftar kendala yang paling sering ditemukan di aplikasi **ForumKu** beserta lang
   1. Cek kesehatan OpenSearch via \`GET /api/v1/health\` dan periksa kapasitas disk penyimpanan indeks.
   2. Jika indeks terkunci \`read_only_allow_delete\`, bersihkan indeks log lama lalu reset blokir indeks OpenSearch sebelum menjalankan reindex incremental.
   3. Jalankan \`POST /api/v1/admin/search/sync-threads\` untuk menyinkronkan ulang thread yang dibuat dalam 24 jam terakhir.`,
+  },
+
+  // =========================================================================
+  // 5. Tim HCM (Share Level: Company) - Aturan Kerja & Kebijakan HR
+  // =========================================================================
+  {
+    id: "doc-hcm-aturan-kerja",
+    projectId: "proj-hcm-policy",
+    ownerUnitId: "org-team-hcm",
+    visibilityLevel: "company",
+    title: "Aturan_Kerja_Jam_Kerja_&_Cuti_Karyawan.md",
+    format: "markdown",
+    status: "published",
+    author: "Ratna Kusuma (Policy Lead Tim HCM)",
+    content: `# Aturan Kerja, Jam Kerja & Ketentuan Cuti Karyawan
+
+Dokumen resmi dari **Tim HCM** (PT Contoh Enterprise Digital) yang berlaku untuk seluruh karyawan tetap maupun kontrak di semua Group, Divisi, Bureau, dan Team (Cakupan Sharing: **Company**).
+
+## Ketentuan Jam Kerja & Presensi Harian
+
+- **Hari Kerja Reguler:** Senin sampai Jumat.
+- **Jam Kerja Standar:** Pukul **08:00 WIB s.d. 17:00 WIB** (total 8 jam kerja + 1 jam istirahat pada pukul 12:00-13:00 WIB).
+- **Fleksibilitas Masuk (Flexi-Time):** Karyawan non-shift dapat melakukan *clock-in* antara pukul **07:30-09:00 WIB** dan pulang minimal 9 jam setelah waktu masuk (termasuk jam istirahat).
+- **Presensi Wajib:** Dilakukan melalui aplikasi **PortalKu** menu *Absensi Harian* (maksimal pukul 09:00 WIB atau sesuai jadwal shift masing-masing unit).
+- **Toleransi Keterlambatan:** Keterlambatan melewati pukul 09:00 WIB tanpa izin atasan maksimal 3 kali dalam 1 bulan kalender; keterlambatan berulang dicatat dalam evaluasi kedisiplinan triwulanan.
+
+## Hak Cuti Tahunan & Cuti Khusus
+
+| Jenis Cuti | Kuota / Durasi | Ketentuan Pengajuan |
+| :--- | :--- | :--- |
+| **Cuti Tahunan** | 12 hari kerja per tahun | Berlaku setelah masa kerja 12 bulan; ajukan di PortalKu minimal **H-3** kerja sebelum tanggal cuti (maksimal carryover 4 hari hingga 31 Maret tahun berikutnya). |
+| **Cuti Sakit (Dengan Surat Dokter)** | Sesuai surat keterangan dokter | Wajib mengunggah surat dokter di PortalKu maksimal **H+1** setelah masuk kembali. |
+| **Izin Sakit Tanpa Surat Dokter** | Maksimal 1 hari per kejadian | Maksimal 2 kali per triwulan dengan persetujuan atasan langsung. |
+| **Cuti Menikah** | 3 hari kerja | Dilampirkan undangan/dokumen pencatatan pernikahan. |
+| **Cuti Melahirkan / Keguguran** | 90 hari kalender | Mengacu pada ketentuan ketenagakerjaan perusahaan dan pelaporan ke Tim HCM minimal H-14 sebelum HPL. |
+| **Cuti Kematian Keluarga Inti** | 2 hari kerja | Berlaku untuk pasangan, anak, orang tua, atau mertua. |
+
+## Etika Kerja, Kehadiran & Kanal Konsultasi HCM
+
+- Karyawan wajib menjaga kerahasiaan data internal perusahaan serta mematuhi **Zero-Secret Policy** saat mendokumentasikan pekerjaan pada sistem pengetahuan internal.
+- Untuk pertanyaan terkait tunjangan, cuti khusus, atau klarifikasi kebijakan kepegawaian, hubungi **Tim HCM** melalui tiket layanan PortalKu kategori **HR & Kebijakan Kerja** atau kanal \`#ask-hcm\`.`,
+  },
+  {
+    id: "doc-hcm-hybrid-lembur",
+    projectId: "proj-hcm-policy",
+    ownerUnitId: "org-team-hcm",
+    visibilityLevel: "company",
+    title: "Kebijakan_Hybrid_Work_&_Lembur_2026.md",
+    format: "markdown",
+    status: "published",
+    author: "Ratna Kusuma (Policy Lead Tim HCM)",
+    content: `# Kebijakan Hybrid Work (WFO/WFA) & Lembur Tahun 2026
+
+Pedoman pelaksanaan kerja hybrid dan pengajuan kerja lembur bagi seluruh unit di **PT Contoh Enterprise Digital** (Cakupan Sharing: **Company**).
+
+## Skema Hybrid Work (3 Hari WFO, 2 Hari WFA)
+
+1. **Jadwal WFO Wajib:** Minimal **3 hari kerja di kantor** per minggu (hari inti kolaborasi unit: Selasa, Rabu, dan Kamis, kecuali unit operasional dengan jadwal rotasi khusus).
+2. **Hari WFA (Work From Anywhere):** Maksimal 2 hari per minggu dengan syarat koneksi internet stabil, hadir tepat waktu pada rapat daring dengan kamera aktif, dan merespons kanal komunikasi tim maksimal dalam 15 menit pada jam kerja.
+3. **Keamanan Perangkat Saat WFA:** Wajib menggunakan VPN korporat saat mengakses aplikasi internal (termasuk AHLI, DADU, PortalKu, dan database non-publik) serta mengunci layar perangkat setiap kali ditinggalkan.
+
+## Prosedur Pengajuan & Kompensasi Lembur
+
+- **Persetujuan Awal:** Pekerjaan lembur hanya diakui apabila diajukan oleh karyawan dan disetujui atasan langsung di **PortalKu** (*Menu Lembur & On-Call*) **sebelum** jam lembur dimulai, kecuali penanganan insiden produksi Sev-1 yang dapat disusulkan maksimal H+1 kerja.
+- **Batas Maksimal Lembur:** Maksimal 4 jam per hari kerja dan 18 jam per minggu sesuai regulasi ketenagakerjaan.
+- **Kompensasi:**
+  - Lembur pada hari kerja di atas pukul 18:00 WIB selama minimal 2 jam berhak atas tunjangan makan lembur serta perhitungan upah lembur sesuai golongan.
+  - Pekerjaan rilis terjadwal di malam hari (*release window*) atau akhir pekan yang disetujui unit dapat ditukar dengan *Time-Off in Lieu (TOIL)* atau klaim lembur resmi berdasarkan persetujuan Kepala Bureau.`,
+  },
+
+  // =========================================================================
+  // 6. Bureau SAQ (Share Level: Division) - Jadwal Freeze Changes
+  // =========================================================================
+  {
+    id: "doc-saq-freeze-2026",
+    projectId: "proj-saq-freeze",
+    ownerUnitId: "org-bur-saq",
+    visibilityLevel: "division",
+    title: "Jadwal_Freeze_Changes_&_Release_Window_2026.md",
+    format: "markdown",
+    status: "published",
+    author: "Hendra Wijaya (Change Manager Bureau SAQ)",
+    content: `# Jadwal Freeze Changes & Release Window 2026
+
+Dokumen resmi dari **Bureau SAQ (Service Assurance & Quality)** yang mengatur periode pembekuan perubahan sistem produksi (*Change Freeze*) dan jendela rilis standar bagi seluruh unit di **Divisi Sistem Aplikasi Enterprise** (Cakupan Sharing: **Division DIV-APP**).
+
+## Kalender Change Freeze Resmi 2026
+
+Selama periode *Change Freeze*, seluruh perubahan konfigurasi produksi, rilis fitur baru, migrasi skema database, dan perubahan routing jaringan **ditangguhkan** kecuali perubahan darurat (*Emergency Change*).
+
+| Periode Freeze | Tanggal Mulai | Tanggal Selesai | Alasan / Event Bisnis |
+| :--- | :--- | :--- | :--- |
+| **Monthly Closing & Payroll Freeze** | Setiap **H-2** akhir bulan (17:00 WIB) | Setiap **H+1** awal bulan (09:00 WIB) | Penutupan buku bulanan & proses payroll perusahaan |
+| **Mid-Year System Freeze** | **25 Juni 2026** (18:00 WIB) | **2 Juli 2026** (08:00 WIB) | Audit tengah tahun & konsolidasi pelaporan semester I |
+| **Year-End Peak & Audit Freeze** | **18 Desember 2026** (17:00 WIB) | **4 Januari 2027** (08:00 WIB) | Penutupan buku akhir tahun & kesiapan operasional libur tahun baru |
+
+## Jadwal Release Window Standar (Di Luar Masa Freeze)
+
+- **Hari Rilis Reguler:** Selasa dan Kamis, pukul **20:00 WIB s.d. 23:00 WIB**.
+- **Batas Pengajuan Change Request (CR):** Tiket CR normal wajib masuk ke Bureau SAQ maksimal **H-2 pukul 15:00 WIB** sebelum hari rilis, lengkap dengan dokumen hasil UAT dari **Bureau UAT** serta rencana rollback yang teruji.
+- **Jalur Verifikasi SAQ:** Rilis ke lingkungan **Pilot** dan **Prod** hanya diizinkan setelah status tiket CR berubah menjadi \`Approved for Release\` oleh Change Manager Bureau SAQ.
+
+## PIC & Kanal Koordinasi Bureau SAQ
+
+- **Change Manager:** Hendra Wijaya (\`@hendra.wijaya\`)
+- **SAQ Release Coordinator:** Raka Pratama (\`@raka.pratama\`)
+- **Kanal Resmi:** \`#saq-change-advisory\` (Senin-Jumat 08:00-17:00 WIB, eskalasi Emergency CAB 24/7).`,
+  },
+  {
+    id: "doc-saq-emergency-change",
+    projectId: "proj-saq-freeze",
+    ownerUnitId: "org-bur-saq",
+    visibilityLevel: "division",
+    title: "Prosedur_Emergency_Change_Saat_Freeze.md",
+    format: "markdown",
+    status: "published",
+    author: "Hendra Wijaya (Change Manager Bureau SAQ)",
+    content: `# Prosedur Pengajuan Emergency Change Saat Periode Freeze
+
+Panduan pengecualian perubahan sistem produksi saat periode *Change Freeze* aktif untuk seluruh unit di **Divisi Sistem Aplikasi Enterprise** (Cakupan Sharing: **Division DIV-APP**).
+
+## Kriteria yang Diperbolehkan Menembus Change Freeze
+
+1. **Insiden Produksi Sev-1:** Layanan utama (seperti **PortalKu**, **AHLI**, **DADU**, atau sistem transaksi inti) mengalami *down* total atau degradasi berat yang berdampak luas.
+2. **Patch Kerentanan Keamanan Kritis:** Penambalan celah keamanan dengan skor CVSS >= 9.0 atas instruksi tim keamanan informasi.
+3. **Kegagalan Batch / Payroll Kritis:** Perbaikan yang jika ditunda akan menggagalkan proses operasional wajib pada masa closing.
+
+## Alur Persetujuan Emergency CAB (ECAB)
+
+1. Tim pengembang membuat tiket kategori **Emergency Change** dengan awalan ID \`CHG-EMG-*\` di sistem ITSM PortalKu.
+2. Lampirkan akar masalah singkat, dampak jika tidak dieksekusi, daftar server/IP terdampak, dan **Rollback Plan** yang dapat dijalankan di bawah 10 menit.
+3. Lakukan verifikasi cepat dengan **Bureau SAQ** dan perwakilan **Bureau UAT** untuk *smoke test* pasca-deploy.
+4. Setelah disetujui oleh minimal Kepala Bureau terkait dan Change Manager SAQ (\`@hendra.wijaya\`), rilis darurat boleh dijalankan dan laporan *Post-Implementation Review (PIR)* wajib dikirim maksimal **24 jam** setelah perubahan selesai.`,
+  },
+
+  // =========================================================================
+  // 7. Bureau UAT (Share Mode: Targeted -> Tim IIP) - Hasil Testing UAT
+  // =========================================================================
+  {
+    id: "doc-uat-ahli-portalku",
+    projectId: "proj-uat-reports",
+    ownerUnitId: "org-bur-uat",
+    visibilityLevel: "targeted",
+    targetUnitIds: ["org-team-iip"],
+    title: "Hasil_Testing_UAT_AHLI_v1.8_&_PortalKu_v2.md",
+    format: "markdown",
+    status: "published",
+    author: "Sinta Maharani (UAT Lead Bureau UAT)",
+    content: `# Laporan Hasil Testing UAT: AHLI v1.8 & PortalKu v2
+
+Berita acara hasil pengujian *User Acceptance Testing (UAT)* oleh **Bureau UAT** yang dibagikan secara **Targeted** kepada **Tim IIP** sebagai dasar pengajuan rilis ke Pilot dan Produksi.
+
+## Ringkasan Eksekusi Pengujian UAT
+
+- **Nomor Dokumen UAT:** \`UAT-RPT-2026-IIP-042\`
+- **Lingkungan Uji:** \`https://ahli-uat.internal.co.id\` (\`10.30.21.10\`) & \`https://portalku-uat.internal.co.id\` (\`10.30.23.10\`)
+- **Periode Pengujian:** 2 Desember 2026 s.d. 9 Desember 2026
+- **Total Skenario Uji:** 48 Test Case (**46 Pass**, **2 Minor Open**, **0 Critical/Blocker**)
+- **Keputusan Akhir Bureau UAT:** **Conditional Sign-Off (Layak Rilis dengan catatan perbaikan 2 defect Minor sebelum 17 Desember 2026)**
+
+## Hasil Uji Fitur Utama
+
+| Modul Aplikasi | Jumlah Case | Pass | Fail | Catatan Pengujian |
+| :--- | :--- | :--- | :--- | :--- |
+| **AHLI: Pembacaan & Revisi SOP** | 18 | 18 | 0 | Workflow Draft -> Review -> Published serta audit trail berjalan sesuai BRD. |
+| **AHLI: Unduh Lampiran PDF (MinIO)** | 8 | 7 | 1 | Tombol muat ulang presigned URL berfungsi; 1 kendala minor pada nama file berkarakter khusus. |
+| **PortalKu: SSO Launcher ke AHLI & DADU** | 12 | 12 | 0 | Single-click OIDC Keycloak redirect lancar tanpa loop di Chrome & Edge. |
+| **PortalKu: Pengajuan Service Request API** | 10 | 9 | 1 | Payload \`POST /api/v2/service-requests\` berhasil membuat \`SR-*\`; validasi panjang karakter perlu disamakan dengan UI. |
+
+## Daftar Defect Terbuka (Action Item Tim IIP)
+
+| ID Defect | Severity | Deskripsi Temuan | Target Perbaikan (Tim IIP) |
+| :--- | :--- | :--- | :--- |
+| \`UAT-DEF-2026-014\` | Minor | Nama file PDF SOP dengan tanda kurung ganda terpotong di header dialog unduh AHLI. | Sanitasi nama file pada header \`Content-Disposition\` (PIC: Nadia Permata). |
+| \`UAT-DEF-2026-019\` | Minor | Pesan error saat field \`justification\` < 10 karakter pada form Service Request PortalKu kurang spesifik. | Selaraskan pesan validasi Zod/Spring Boot dengan form UI (PIC: Dimas Prakoso). |`,
+  },
+  {
+    id: "doc-uat-dadu",
+    projectId: "proj-uat-reports",
+    ownerUnitId: "org-bur-uat",
+    visibilityLevel: "targeted",
+    targetUnitIds: ["org-team-iip"],
+    title: "Hasil_Testing_UAT_DADU_Digital_Signage.md",
+    format: "markdown",
+    status: "published",
+    author: "Sinta Maharani (UAT Lead Bureau UAT)",
+    content: `# Laporan Hasil Testing UAT: DADU Digital Signage v3.2
+
+Hasil verifikasi pengujian UAT oleh **Bureau UAT** untuk pembaruan aplikasi **DADU** (dibagikan secara **Targeted** kepada **Tim IIP**).
+
+## Ringkasan & Status Sign-Off
+
+- **Nomor Dokumen UAT:** \`UAT-RPT-2026-DADU-037\`
+- **Lingkungan Uji:** \`https://dadu-uat.internal.co.id\` (\`10.30.22.10\`)
+- **Total Skenario Uji:** 25 Test Case (**25 Pass**, **0 Fail**)
+- **Keputusan Akhir:** **Passed Go-Live (Disetujui rilis ke Pilot & Prod oleh Bureau UAT)**
+
+## Poin Pengujian Kritis yang Lolos
+
+1. **WebSocket Real-Time Broadcast Push:** Pembaruan *breaking ticker* dari CMS DADU sampai ke 15 layar uji dalam rata-rata waktu **850 ms** (< target 2 detik).
+2. **Transcoding FFmpeg Worker:** Upload video pengumuman MP4 280 MB terkonversi otomatis menjadi H.264 1080p dalam 42 detik tanpa memutus pemutaran slide di layar cabang.
+3. **Sinkronisasi Zona Waktu:** Jadwal tayang playlist otomatis menyesuaikan zona waktu perangkat (\`WIB\`, \`WITA\`, \`WIT\`) sesuai profil cabang.`,
+  },
+
+  // =========================================================================
+  // 8. Bureau BA (Targeted & Sub-Division) - Requirement & BRD
+  // =========================================================================
+  {
+    id: "doc-ba-brd-sso",
+    projectId: "proj-ba-reqs",
+    ownerUnitId: "org-bur-ba",
+    visibilityLevel: "targeted",
+    targetUnitIds: ["org-team-iip", "org-bur-uat"],
+    title: "BRD_Integrasi_SSO_PortalKu_&_AHLI_v2.md",
+    format: "markdown",
+    status: "published",
+    author: "Andi Kurniawan (Lead Business Analyst Bureau BA)",
+    content: `# Business Requirement Document: Integrasi SSO PortalKu & AHLI v2
+
+Dokumen kebutuhan bisnis resmi dari **Bureau BA** yang dibagikan secara **Targeted** kepada **Tim IIP** (pelaksana pengembangan) dan **Bureau UAT** (penyusun skenario pengujian).
+
+## Identitas & Latar Belakang Dokumen
+
+- **Kode BRD:** \`BRD-2026-IIP-009\`
+- **Sponsor Bisnis:** Divisi Operasional & Sub-Divisi Platform Internal
+- **Tujuan Utama:** Menghilangkan login berulang saat karyawan membuka SOP wajib dari widget beranda **PortalKu** menuju aplikasi **AHLI**, sekaligus menyinkronkan status kepatuhan baca (*acknowledge*) secara langsung.
+
+## Kebutuhan Fungsional (Functional Requirements)
+
+| ID Requirement | Deskripsi Kebutuhan | Prioritas | Acceptance Criteria |
+| :--- | :--- | :--- | :--- |
+| \`FR-SSO-01\` | *Seamless OIDC Token Exchange* antara PortalKu dan AHLI melalui Keycloak internal. | Must Have | Karyawan yang sudah login di PortalKu langsung masuk ke halaman SOP AHLI tanpa prompt login kedua. |
+| \`FR-SSO-02\` | Widget **SOP Wajib Baca** di beranda PortalKu menampilkan maksimal 5 SOP prioritas sesuai kode unit kerja karyawan. | Must Have | Daftar SOP di widget berubah otomatis mengikuti \`departmentCode\` pegawai dari HRIS/LDAP. |
+| \`FR-SSO-03\` | Status konfirmasi baca (\`POST /api/v1/guides/:id/acknowledge\`) langsung memperbarui badge di PortalKu dalam < 5 detik. | Should Have | Setelah klik tombol "Saya Telah Membaca" di AHLI, badge belum-baca di PortalKu berkurang otomatis. |
+| \`FR-SSO-04\` | Audit trail kepatuhan baca mencatat NIP, nama, unit kerja, versi SOP, dan stempel waktu WIB. | Must Have | Admin unit dan auditor dapat mengekspor laporan kepatuhan baca dalam format CSV. |
+
+## Matriks Peran Pengguna (Keycloak Mapping)
+
+- \`reader\`: Seluruh karyawan aktif; hanya dapat membaca SOP berstatus Published sesuai cakupan unit kerjanya.
+- \`sop_author\`: Kontributor unit kerja; dapat menyusun Draft dan mengajukan revisi SOP.
+- \`admin_ahli\`: Admin pengetahuan unit; dapat mempublikasikan SOP dan meninjau laporan kepatuhan baca.`,
+  },
+  {
+    id: "doc-ba-standar-req",
+    projectId: "proj-ba-reqs",
+    ownerUnitId: "org-bur-ba",
+    visibilityLevel: "sub_division",
+    title: "Standar_Dokumen_Requirement_&_Change_Request.md",
+    format: "markdown",
+    status: "published",
+    author: "Andi Kurniawan (Lead Business Analyst Bureau BA)",
+    content: `# Standar Penyusunan Dokumen Requirement & Change Request
+
+Panduan standar bagi seluruh tim di bawah **Sub-Divisi Platform Internal & Kualitas** (Bureau IAD termasuk Tim IIP & Tim Core Ops, Bureau SAQ, Bureau UAT, dan Bureau BA) mengenai tata kelola dokumen requirement.
+
+## Struktur Wajib Dokumen BRD / FSD
+
+1. **Konteks & Tujuan Bisnis:** Menjelaskan permasalahan operasional, unit pemilik proses, serta metrik keberhasilan yang terukur.
+2. **Daftar Requirement Bernomor:** Setiap kebutuhan fungsional dan non-fungsional wajib memiliki ID unik (mis. \`FR-*\`, \`NFR-*\`) agar dapat ditelusuri ke *test case* **Bureau UAT**.
+3. **Aturan Hak Akses & Keamanan Data:** Menyebutkan klasifikasi data, level visibilitas (*Team*, *Bureau*, *Division*, *Company*, atau *Targeted*), dan kepatuhan terhadap Zero-Secret Policy.
+
+## Kriteria Definition of Ready (DoR) & SLA Bureau BA
+
+- Suatu requirement dinyatakan **Ready for Development** apabila telah ditandatangani oleh Product Owner unit terkait, diverifikasi oleh **Bureau BA** (SLA review maksimal **3 hari kerja**), dan memiliki acceptance criteria yang dapat diuji langsung oleh **Bureau UAT**.`,
+  },
+
+  // =========================================================================
+  // 9. Tim Core Ops (Share Level: Team) - Kontrol Uji Isolasi Antar Tim
+  // =========================================================================
+  {
+    id: "doc-coreops-batch",
+    projectId: "proj-coreops-internal",
+    ownerUnitId: "org-team-coreops",
+    visibilityLevel: "team",
+    title: "Runbook_Internal_Batch_Core_Ops.md",
+    format: "markdown",
+    status: "published",
+    author: "Bagas Prasetyo (Lead Engineer Core Ops)",
+    content: `# Runbook Internal Batch Rekonsiliasi (Tim Core Ops)
+
+Dokumen operasional internal khusus **Tim Core Ops** (Cakupan Sharing: **Team TEAM-CORE**). Dokumen ini terisolasi dan tidak dibagikan ke **Tim IIP** maupun unit lain.
+
+## Jadwal Eksekusi Job Batch Core Ops
+
+- **Server Eksekusi:** \`coreops-batch-01\` (\`10.30.55.10\`)
+- **Database Target:** \`coreops_ledger_prod\` (\`10.30.55.20:5432\`)
+- **Jadwal Harian:** Setiap hari pukul **01:30 WIB** menjalankan job \`coreops-ledger-sync\` untuk rekonsiliasi transaksi harian internal.
+
+## Mitigasi Jika Job Batch Gagal
+
+1. Periksa log worker pada \`10.30.55.10\` dengan perintah \`journalctl -u coreops-ledger-sync -n 200\`.
+2. Pastikan tidak ada lock tabel di \`10.30.55.20\` lalu jalankan ulang job dengan flag \`--resume-from-checkpoint\`.`,
   },
 ];

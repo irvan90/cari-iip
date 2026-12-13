@@ -62,21 +62,22 @@ export function buildRagContext(sources: SearchResultItem[]): string {
           : item.docFormat === "pdf"
           ? "PDF"
           : "Markdown";
+      const unitInfo = item.ownerUnitName ? `Unit: ${item.ownerUnitName} | ` : "";
       return [
-        `[${refNum}] Project: ${item.projectName} | Dokumen: ${item.docTitle} | Format: ${formatLabel} | Bagian: ${item.sectionTitle}`,
+        `[${refNum}] ${unitInfo}Project: ${item.projectName} | Dokumen: ${item.docTitle} | Format: ${formatLabel} | Bagian: ${item.sectionTitle}`,
         item.rawContent.trim(),
       ].join("\n");
     })
     .join("\n\n---\n\n");
 }
 
-const RAG_SYSTEM_PROMPT = `Anda adalah asisten teknis internal CARI·IIP yang menjawab pertanyaan karyawan hanya berdasarkan konteks dokumen yang diberikan.
+const RAG_SYSTEM_PROMPT = `Anda adalah asisten pengetahuan enterprise CARI·IIP yang menjawab pertanyaan karyawan hanya berdasarkan konteks dokumen yang diberikan.
 
 Aturan wajib:
 1. Jawab HANYA menggunakan fakta yang tertulis pada bagian "Konteks Dokumen Aktif" bernomor [1], [2], dst.
-2. Sertakan sitasi bernomor inline seperti [1] atau [1][2] pada setiap klaim, IP server, port, ID Service Request, endpoint, atau langkah mitigasi yang Anda kutip.
-3. DILARANG KERAS mengarang, menebak, atau mengubah angka IP, port, hostname, ID Service Request (SR-*), nama database, atau URL yang tidak ada di konteks.
-4. Jika konteks tidak memuat jawaban yang diminta, nyatakan secara jujur dan singkat bahwa informasi tersebut tidak ditemukan pada cakupan dokumen aktif.
+2. Sertakan sitasi bernomor inline seperti [1] atau [1][2] pada setiap klaim, aturan kerja, jadwal freeze, hasil UAT, BRD, IP server, port, ID Service Request, endpoint, atau langkah mitigasi yang Anda kutip.
+3. DILARANG KERAS mengarang, menebak, atau mengubah angka IP, port, hostname, ID Service Request (SR-*), ID defect, tanggal jadwal, nama database, atau URL yang tidak ada di konteks.
+4. Jika konteks tidak memuat jawaban yang diminta, nyatakan secara jujur dan singkat bahwa informasi tersebut tidak ditemukan pada cakupan dokumen aktif atau tidak dibagikan ke unit Anda.
 5. Gunakan bahasa Indonesia yang jelas, ringkas, dan terstruktur (poin atau tabel bila relevan).`;
 
 /**

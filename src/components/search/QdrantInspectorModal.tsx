@@ -2,11 +2,12 @@
 
 import React from "react";
 import { Modal } from "@/components/ui/Modal";
-import type { QdrantQuerySpec, SearchResultItem } from "@/lib/types";
+import type { DemoPersona, QdrantQuerySpec, SearchResultItem } from "@/lib/types";
 
 interface QdrantInspectorModalProps {
   open: boolean;
   onClose: () => void;
+  activePersona: DemoPersona;
   queryText: string;
   latencyMs: number;
   querySpec: QdrantQuerySpec | null;
@@ -16,6 +17,7 @@ interface QdrantInspectorModalProps {
 export function QdrantInspectorModal({
   open,
   onClose,
+  activePersona,
   queryText,
   latencyMs,
   querySpec,
@@ -60,7 +62,12 @@ export function QdrantInspectorModal({
 
         {/* Query & Context Header */}
         <div className="rounded-[8px] border border-[#E5E7EB] bg-[#FFFFFF] p-3.5">
-          <p className="label-sm text-[#575962]">Query Pengguna</p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="label-sm text-[#575962]">Query Pengguna</p>
+            <span className="rounded-[4px] border border-[#D1D5DB] bg-[#F7F8FA] px-2 py-0.5 font-mono text-[11px] text-[#292A2E]">
+              Persona: {activePersona.name} ({activePersona.unitCode})
+            </span>
+          </div>
           <p className="body-sm mt-1 font-mono text-[#292A2E]">
             &ldquo;{queryText}&rdquo;
           </p>
@@ -80,7 +87,10 @@ export function QdrantInspectorModal({
         {/* Applied Payload Filter */}
         <div>
           <p className="label-md text-[#292A2E]">
-            Payload Filter Aktif (Dynamic Scope + Isolasi Draft)
+            Payload Filter Aktif (Dynamic Scope + Enterprise Unit ACL + Isolasi Draft)
+          </p>
+          <p className="caption mt-0.5 text-[#575962]">
+            Filter <code>allowedUnitIds</code> diterapkan langsung di Qdrant untuk mencegah kebocoran dokumen lintas unit.
           </p>
           <pre className="mt-1.5 overflow-x-auto rounded-[6px] border border-[#E5E7EB] bg-[#292A2E] p-3 text-[12px] leading-5 text-[#FFFFFF]">
             {JSON.stringify(querySpec?.appliedFilter ?? {}, null, 2)}

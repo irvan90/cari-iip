@@ -1,14 +1,16 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef } from "react";
-import { Lock, X } from "lucide-react";
+import { Lock, Share2, X } from "lucide-react";
 import { Chip } from "@/components/ui/Chip";
 import { MarkdownContent } from "@/components/ui/MarkdownContent";
-import type { DocumentRecord, ProjectRecord } from "@/lib/types";
+import { formatVisibilitySummary } from "@/lib/org-access";
+import type { DocumentRecord, OrgUnitRecord, ProjectRecord } from "@/lib/types";
 
 interface DocumentViewerDrawerProps {
   document: DocumentRecord | null;
   project: ProjectRecord | null;
+  orgUnits: OrgUnitRecord[];
   highlightSection?: string | null;
   onClose: () => void;
 }
@@ -50,6 +52,7 @@ function splitSectionsForViewer(content: string): ParsedSection[] {
 export function DocumentViewerDrawer({
   document,
   project,
+  orgUnits,
   highlightSection,
   onClose,
 }: DocumentViewerDrawerProps) {
@@ -104,12 +107,30 @@ export function DocumentViewerDrawer({
         <div className="flex items-start justify-between gap-4 border-b border-[#E5E7EB] px-5 py-4 sm:px-6">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 text-[12px] text-[#575962]">
+              {(() => {
+                const ownerUnit = orgUnits.find(
+                  (u) => u.id === document.ownerUnitId
+                );
+                return ownerUnit ? (
+                  <>
+                    <span className="rounded-[4px] border border-[#D1D5DB] bg-[#F7F8FA] px-1.5 py-0.5 font-mono text-[10.5px] text-[#575962]">
+                      {ownerUnit.name}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                  </>
+                ) : null;
+              })()}
               {project && (
                 <>
                   <span className="label-sm text-[#292A2E]">{project.name}</span>
                   <span aria-hidden="true">·</span>
                 </>
               )}
+              <Chip variant="outline" shape="tag" className="py-0.5 text-[11px]">
+                <Share2 className="h-3 w-3 text-[#575962]" aria-hidden="true" />
+                <span>{formatVisibilitySummary(document, orgUnits)}</span>
+              </Chip>
+              <span aria-hidden="true">·</span>
               <span>
                 {document.format === "postman"
                   ? "Postman JSON"

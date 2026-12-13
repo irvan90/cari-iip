@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
+  Building2,
   Check,
   ChevronDown,
   ChevronRight,
@@ -22,27 +23,35 @@ import {
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { buildFolderOptionsForProject } from "@/lib/folder-tree";
+import {
+  ORG_LEVEL_SHORT,
+  canManageUnit,
+  getDescendantUnitIds,
+} from "@/lib/org-access";
 import type {
+  DemoPersona,
   DocumentRecord,
   FolderRecord,
+  OrgUnitRecord,
   ProjectColor,
   ProjectRecord,
-  UserRole,
 } from "@/lib/types";
 
 interface DynamicScopeSidebarProps {
+  orgUnits: OrgUnitRecord[];
+  activePersona: DemoPersona;
   projects: ProjectRecord[];
   folders: FolderRecord[];
   documents: DocumentRecord[];
   selectedDocIds: string[];
   onToggleDoc: (docId: string) => void;
-  onToggleProject: (projectId: string, publishedDocIds: string[]) => void;
+  onToggleDocGroup: (publishedDocIds: string[]) => void;
+  onApplyPresetScope: (publishedDocIds: string[], label: string) => void;
   onSelectAll: () => void;
   onClearAll: () => void;
   onCreateFolder: (projectId: string, parentId: string | null) => void;
   onDeleteFolder: (folder: FolderRecord) => Promise<void>;
   onMoveDocument: (docId: string, folderId: string | null) => Promise<void>;
-  role: UserRole;
   mobileOpen: boolean;
   onCloseMobile: () => void;
 }
@@ -53,6 +62,24 @@ interface FolderNodeView {
   subtreePublishedIds: string[];
   directDocs: DocumentRecord[];
   children: FolderNodeView[];
+}
+
+interface ProjectTreeView {
+  project: ProjectRecord;
+  canManageProject: boolean;
+  projectPublishedIds: string[];
+  rootFolders: FolderNodeView[];
+  rootDocs: DocumentRecord[];
+  projectMatches: boolean;
+  hasAnyFolder: boolean;
+}
+
+interface OrgNodeView {
+  unit: OrgUnitRecord;
+  children: OrgNodeView[];
+  directProjects: ProjectTreeView[];
+  subtreePublishedIds: string[];
+  unitMatches: boolean;
 }
 
 function projectFolderColor(color: ProjectColor): string {
@@ -91,22 +118,25 @@ function FormatIcon({ format }: { format: DocumentRecord["format"] }) {
 }
 
 export function DynamicScopeSidebar({
+  orgUnits,
+  activePersona,
   projects,
   folders,
   documents,
   selectedDocIds,
   onToggleDoc,
-  onToggleProject,
+  onToggleDocGroup,
+  onApplyPresetScope,
   onSelectAll,
   onClearAll,
   onCreateFolder,
   onDeleteFolder,
   onMoveDocument,
-  role,
   mobileOpen,
   onCloseMobile,
 }: DynamicScopeSidebarProps) {
   const [scopeQuery, setScopeQuery] = useState("");
+  const [viewMode, setViewMode] = useState<"org_tree" | "by_scope">("org_tree");
   const [collapsedNodes, setCollapsedNodes] = useState<Record<string, boolean>>({});
   const [movingDocId, setMovingDocId] = useState<string | null>(null);
   const [savingMoveDocId, setSavingMoveDocId] = useState<string | null>(null);
@@ -144,19 +174,10 @@ export function DynamicScopeSidebar({
     }));
   };
 
-  const allCollapsed =
-    projects.length > 0 && projects.every((p) => Boolean(collapsedNodes[p.id]));
-
-  const handleToggleCollapseAll = () => {
-    if (allCollapsed) {
-      setCollapsedNodes({});
-      return;
-    }
-    const next: Record<string, boolean> = {};
-    for (const p of projects) next[p.id] = true;
-    for (const f of folders) next[f.id] = true;
-    setCollapsedNodes(next);
-  };
+  const orgUnitMap = useMemo(
+    () => new Map(orgUnits.map((u) => [u.id, u])),
+    [orgUnits]
+  );
 
   const folderOptionsByProject = useMemo(() => {
     const map = new Map<string, ReturnType<typeof buildFolderOptionsForProject>>();
@@ -166,143 +187,353 @@ export function DynamicScopeSidebar({
     return map;
   }, [projects, folders]);
 
-  const visibleProjectTrees = useMemo(() => {
-    const matchesDoc = (doc: DocumentRecord) =>
-      doc.title.toLowerCase().includes(trimmedQuery) ||
-      formatSearchLabel(doc.format).includes(trimmedQuery) ||
-      doc.status.toLowerCase().includes(trimmedQuery);
+  // Quick Scope Presets (real document subsets for active persona)
+  const presets = useMemo(() => {
+    const companyIds = publishedDocs
+      .filter((d) => d.visibilityLevel === "company")
+      .map((d) => d.id);
 
-    return projects
-      .map((project) => {
-        const projectFolders = folders
-          .filter((f) => f.projectId === project.id)
-          .sort((a, b) => a.name.localeCompare(b.name, "id-ID"));
+    const mySubtreeIds = new Set(
+      getDescendantUnitIds(orgUnits, activePersona.orgUnitId)
+    );
+    const myUnitDocIds = publishedDocs
+      .filter((d) => mySubtreeIds.has(d.ownerUnitId))
+      .map((d) => d.id);
 
-        const projectFolderIds = new Set(projectFolders.map((f) => f.id));
+    const crossBureauIds = publishedDocs
+      .filter((d) =>
+        ["org-bur-saq", "org-bur-uat", "org-bur-ba"].includes(d.ownerUnitId)
+      )
+      .map((d) => d.id);
 
-        const roleVisibleDocs = documents.filter((d) => {
-          if (d.projectId !== project.id) return false;
-          if (role === "viewer" && d.status === "draft") return false;
-          return true;
-        });
+    const items = [
+      {
+        id: "all",
+        label: "Semua",
+        docIds: publishedDocs.map((d) => d.id),
+      },
+      {
+        id: "company",
+        label: "Company",
+        docIds: companyIds,
+      },
+    ];
 
-        const projectPublishedIds = roleVisibleDocs
-          .filter((d) => d.status === "published")
-          .map((d) => d.id);
+    if (activePersona.role !== "super_admin") {
+      items.push({
+        id: "my-unit",
+        label: activePersona.unitName,
+        docIds: myUnitDocIds,
+      });
+    }
 
-        const foldersByParent = new Map<string | null, FolderRecord[]>();
-        for (const folder of projectFolders) {
-          const parentKey =
-            folder.parentId && projectFolderIds.has(folder.parentId)
-              ? folder.parentId
-              : null;
-          const list = foldersByParent.get(parentKey) ?? [];
-          list.push(folder);
-          foldersByParent.set(parentKey, list);
-        }
+    if (crossBureauIds.length > 0) {
+      items.push({
+        id: "cross-bureau",
+        label: "SAQ / UAT / BA",
+        docIds: crossBureauIds,
+      });
+    }
 
-        const docsByFolder = new Map<string | null, DocumentRecord[]>();
-        for (const doc of roleVisibleDocs) {
-          const folderKey =
-            doc.folderId && projectFolderIds.has(doc.folderId) ? doc.folderId : null;
-          const list = docsByFolder.get(folderKey) ?? [];
-          list.push(doc);
-          docsByFolder.set(folderKey, list);
-        }
+    return items.filter((item) => item.docIds.length > 0 || item.id === "all");
+  }, [publishedDocs, orgUnits, activePersona]);
 
-        const projectMatches =
-          isSearchingScope && project.name.toLowerCase().includes(trimmedQuery);
+  // Build visible project trees + 6-level enterprise org tree
+  const { visibleOrgTree, visibleScopeGroups, allCollapsibleIds } = useMemo(() => {
+    const matchesDoc = (doc: DocumentRecord) => {
+      const unitName = (orgUnitMap.get(doc.ownerUnitId)?.name ?? "").toLowerCase();
+      return (
+        doc.title.toLowerCase().includes(trimmedQuery) ||
+        formatSearchLabel(doc.format).includes(trimmedQuery) ||
+        doc.status.toLowerCase().includes(trimmedQuery) ||
+        doc.visibilityLevel.toLowerCase().includes(trimmedQuery) ||
+        unitName.includes(trimmedQuery)
+      );
+    };
 
-        const buildFolderNodes = (
-          parentId: string | null,
-          depth: number,
-          ancestorMatched: boolean,
-          visited: Set<string>
-        ): FolderNodeView[] => {
-          const children = foldersByParent.get(parentId) ?? [];
-          const nodes: FolderNodeView[] = [];
+    const projectTreesByUnit = new Map<string, ProjectTreeView[]>();
+    const collapsibleIds: string[] = [];
 
-          for (const folder of children) {
-            if (visited.has(folder.id)) continue;
-            visited.add(folder.id);
+    for (const project of projects) {
+      const canManageProject = canManageUnit(
+        activePersona,
+        project.orgUnitId,
+        orgUnits
+      );
 
-            const folderMatches =
-              isSearchingScope && folder.name.toLowerCase().includes(trimmedQuery);
-            const forceIncludeSubtree = ancestorMatched || folderMatches;
+      const projectDocs = documents.filter((d) => d.projectId === project.id);
 
-            const directAllDocs = docsByFolder.get(folder.id) ?? [];
-            const directPublishedIds = directAllDocs
-              .filter((d) => d.status === "published")
-              .map((d) => d.id);
+      // Sembunyikan project kosong milik unit lain agar worktree tetap bersih
+      if (projectDocs.length === 0 && !canManageProject) {
+        continue;
+      }
 
-            const childNodes = buildFolderNodes(
-              folder.id,
-              depth + 1,
-              forceIncludeSubtree,
-              visited
-            );
+      const projectFolders = folders
+        .filter((f) => f.projectId === project.id)
+        .sort((a, b) => a.name.localeCompare(b.name, "id-ID"));
+      const projectFolderIds = new Set(projectFolders.map((f) => f.id));
 
-            const subtreePublishedIds = [
-              ...directPublishedIds,
-              ...childNodes.flatMap((c) => c.subtreePublishedIds),
-            ];
+      const projectPublishedIds = projectDocs
+        .filter((d) => d.status === "published")
+        .map((d) => d.id);
 
-            // Sembunyikan subfolder kosong saat mode Viewer
-            if (role === "viewer" && subtreePublishedIds.length === 0) {
-              continue;
-            }
+      const foldersByParent = new Map<string | null, FolderRecord[]>();
+      for (const folder of projectFolders) {
+        const parentKey =
+          folder.parentId && projectFolderIds.has(folder.parentId)
+            ? folder.parentId
+            : null;
+        const list = foldersByParent.get(parentKey) ?? [];
+        list.push(folder);
+        foldersByParent.set(parentKey, list);
+      }
 
-            const visibleDirectDocs =
-              !isSearchingScope || forceIncludeSubtree
-                ? directAllDocs
-                : directAllDocs.filter(matchesDoc);
+      const docsByFolder = new Map<string | null, DocumentRecord[]>();
+      for (const doc of projectDocs) {
+        const folderKey =
+          doc.folderId && projectFolderIds.has(doc.folderId) ? doc.folderId : null;
+        const list = docsByFolder.get(folderKey) ?? [];
+        list.push(doc);
+        docsByFolder.set(folderKey, list);
+      }
 
-            if (
-              isSearchingScope &&
-              !forceIncludeSubtree &&
-              visibleDirectDocs.length === 0 &&
-              childNodes.length === 0
-            ) {
-              continue;
-            }
+      const projectMatches =
+        isSearchingScope && project.name.toLowerCase().includes(trimmedQuery);
 
-            nodes.push({
-              folder,
-              depth,
-              subtreePublishedIds,
-              directDocs: visibleDirectDocs,
-              children: childNodes,
-            });
+      const buildFolderNodes = (
+        parentId: string | null,
+        depth: number,
+        ancestorMatched: boolean,
+        visited: Set<string>
+      ): FolderNodeView[] => {
+        const children = foldersByParent.get(parentId) ?? [];
+        const nodes: FolderNodeView[] = [];
+
+        for (const folder of children) {
+          if (visited.has(folder.id)) continue;
+          visited.add(folder.id);
+
+          const folderMatches =
+            isSearchingScope && folder.name.toLowerCase().includes(trimmedQuery);
+          const forceIncludeSubtree = ancestorMatched || folderMatches;
+
+          const directAllDocs = docsByFolder.get(folder.id) ?? [];
+          const directPublishedIds = directAllDocs
+            .filter((d) => d.status === "published")
+            .map((d) => d.id);
+
+          const childNodes = buildFolderNodes(
+            folder.id,
+            depth + 1,
+            forceIncludeSubtree,
+            visited
+          );
+
+          const subtreePublishedIds = [
+            ...directPublishedIds,
+            ...childNodes.flatMap((c) => c.subtreePublishedIds),
+          ];
+
+          if (!canManageProject && subtreePublishedIds.length === 0) {
+            continue;
           }
 
-          return nodes;
-        };
+          const visibleDirectDocs =
+            !isSearchingScope || forceIncludeSubtree
+              ? directAllDocs
+              : directAllDocs.filter(matchesDoc);
 
-        const rootFolders = buildFolderNodes(null, 1, projectMatches, new Set());
-        const rootAllDocs = docsByFolder.get(null) ?? [];
-        const rootDocs =
-          !isSearchingScope || projectMatches
-            ? rootAllDocs
-            : rootAllDocs.filter(matchesDoc);
+          if (
+            isSearchingScope &&
+            !forceIncludeSubtree &&
+            visibleDirectDocs.length === 0 &&
+            childNodes.length === 0
+          ) {
+            continue;
+          }
 
-        return {
-          project,
-          projectPublishedIds,
-          rootFolders,
-          rootDocs,
-          projectMatches,
-          hasAnyFolder: projectFolders.length > 0,
-        };
-      })
-      .filter((entry) => {
-        if (!isSearchingScope) return true;
-        return (
-          entry.projectMatches ||
-          entry.rootFolders.length > 0 ||
-          entry.rootDocs.length > 0
-        );
+          collapsibleIds.push(folder.id);
+          nodes.push({
+            folder,
+            depth,
+            subtreePublishedIds,
+            directDocs: visibleDirectDocs,
+            children: childNodes,
+          });
+        }
+
+        return nodes;
+      };
+
+      const rootFolders = buildFolderNodes(null, 1, projectMatches, new Set());
+      const rootAllDocs = docsByFolder.get(null) ?? [];
+      const rootDocs =
+        !isSearchingScope || projectMatches
+          ? rootAllDocs
+          : rootAllDocs.filter(matchesDoc);
+
+      if (
+        isSearchingScope &&
+        !projectMatches &&
+        rootFolders.length === 0 &&
+        rootDocs.length === 0
+      ) {
+        continue;
+      }
+
+      collapsibleIds.push(project.id);
+      const list = projectTreesByUnit.get(project.orgUnitId) ?? [];
+      list.push({
+        project,
+        canManageProject,
+        projectPublishedIds,
+        rootFolders,
+        rootDocs,
+        projectMatches,
+        hasAnyFolder: projectFolders.length > 0,
       });
-  }, [projects, folders, documents, role, isSearchingScope, trimmedQuery]);
+      projectTreesByUnit.set(project.orgUnitId, list);
+    }
+
+    const unitsByParent = new Map<string | null, OrgUnitRecord[]>();
+    for (const unit of orgUnits) {
+      const parentKey =
+        unit.parentId && orgUnitMap.has(unit.parentId) ? unit.parentId : null;
+      const list = unitsByParent.get(parentKey) ?? [];
+      list.push(unit);
+      unitsByParent.set(parentKey, list);
+    }
+
+    const buildOrgNodes = (
+      parentId: string | null,
+      visited: Set<string>
+    ): OrgNodeView[] => {
+      const childrenUnits = (unitsByParent.get(parentId) ?? []).sort(
+        (a, b) => a.sortOrder - b.sortOrder
+      );
+      const nodes: OrgNodeView[] = [];
+
+      for (const unit of childrenUnits) {
+        if (visited.has(unit.id)) continue;
+        visited.add(unit.id);
+
+        const childNodes = buildOrgNodes(unit.id, visited);
+        const directProjects = projectTreesByUnit.get(unit.id) ?? [];
+        const subtreePublishedIds = [
+          ...directProjects.flatMap((p) => p.projectPublishedIds),
+          ...childNodes.flatMap((c) => c.subtreePublishedIds),
+        ];
+        const unitMatches =
+          isSearchingScope &&
+          (unit.name.toLowerCase().includes(trimmedQuery) ||
+            unit.code.toLowerCase().includes(trimmedQuery));
+
+        if (directProjects.length === 0 && childNodes.length === 0) {
+          continue;
+        }
+
+        collapsibleIds.push(unit.id);
+        nodes.push({
+          unit,
+          children: childNodes,
+          directProjects,
+          subtreePublishedIds,
+          unitMatches,
+        });
+      }
+
+      return nodes;
+    };
+
+    const orgTree = buildOrgNodes(null, new Set());
+
+    // Build flat "By Scope" grouping
+    const scopeBuckets: Array<{
+      id: string;
+      title: string;
+      subtitle: string;
+      docs: DocumentRecord[];
+    }> = [
+      {
+        id: "scope-company",
+        title: "Company-Wide",
+        subtitle: "Berlaku untuk seluruh perusahaan",
+        docs: [],
+      },
+      {
+        id: "scope-hierarchy",
+        title: "Division & Sub-Division",
+        subtitle: "Dibagikan berjenjang di grup/divisi",
+        docs: [],
+      },
+      {
+        id: "scope-targeted",
+        title: "Targeted Lintas Unit",
+        subtitle: "Dibagikan spesifik ke unit terpilih",
+        docs: [],
+      },
+      {
+        id: "scope-internal",
+        title: "Internal Team & Bureau",
+        subtitle: "Khusus internal tim atau bureau pemilik",
+        docs: [],
+      },
+    ];
+
+    for (const doc of documents) {
+      if (isSearchingScope && !matchesDoc(doc)) {
+        const projName = (
+          projects.find((p) => p.id === doc.projectId)?.name ?? ""
+        ).toLowerCase();
+        if (!projName.includes(trimmedQuery)) continue;
+      }
+
+      if (doc.visibilityLevel === "company") {
+        scopeBuckets[0].docs.push(doc);
+      } else if (
+        doc.visibilityLevel === "group" ||
+        doc.visibilityLevel === "division" ||
+        doc.visibilityLevel === "sub_division"
+      ) {
+        scopeBuckets[1].docs.push(doc);
+      } else if (doc.visibilityLevel === "targeted") {
+        scopeBuckets[2].docs.push(doc);
+      } else {
+        scopeBuckets[3].docs.push(doc);
+      }
+    }
+
+    return {
+      visibleOrgTree: orgTree,
+      visibleScopeGroups: scopeBuckets.filter((b) => b.docs.length > 0),
+      allCollapsibleIds: collapsibleIds,
+    };
+  }, [
+    orgUnits,
+    orgUnitMap,
+    projects,
+    folders,
+    documents,
+    activePersona,
+    isSearchingScope,
+    trimmedQuery,
+  ]);
+
+  const allCollapsed =
+    allCollapsibleIds.length > 0 &&
+    allCollapsibleIds.every((id) => Boolean(collapsedNodes[id]));
+
+  const handleToggleCollapseAll = () => {
+    if (allCollapsed) {
+      setCollapsedNodes({});
+      return;
+    }
+    const next: Record<string, boolean> = {};
+    for (const id of allCollapsibleIds) {
+      next[id] = true;
+    }
+    setCollapsedNodes(next);
+  };
 
   const handleConfirmMove = async (docId: string, nextValue: string) => {
     const nextFolderId = nextValue || null;
@@ -326,16 +557,60 @@ export function DynamicScopeSidebar({
     }
   };
 
+  const renderTriStateButton = (
+    docIds: string[],
+    ariaLabel: string,
+    size: "sm" | "md" = "sm"
+  ) => {
+    const selectedInGroup = docIds.filter((id) => selectedSet.has(id)).length;
+    const allSelected =
+      docIds.length > 0 && selectedInGroup === docIds.length;
+    const partialSelected =
+      selectedInGroup > 0 && selectedInGroup < docIds.length;
+
+    const boxSize = size === "md" ? "h-4 w-4 rounded-[4px]" : "h-3.5 w-3.5 rounded-[3px]";
+    const iconSize = size === "md" ? "h-3 w-3" : "h-2.5 w-2.5";
+
+    return (
+      <button
+        type="button"
+        disabled={docIds.length === 0}
+        onClick={() => onToggleDocGroup(docIds)}
+        aria-pressed={allSelected}
+        aria-label={ariaLabel}
+        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] hover:bg-[#E5E7EB]/70 disabled:cursor-not-allowed cursor-pointer"
+      >
+        <span
+          aria-hidden="true"
+          className={`flex ${boxSize} items-center justify-center border transition-colors ${
+            allSelected || partialSelected
+              ? "border-[#1868DB] bg-[#1868DB] text-[#FFFFFF]"
+              : "border-[#9CA3AF] bg-[#FFFFFF]"
+          }`}
+        >
+          {allSelected ? (
+            <Check className={`${iconSize} stroke-[2.75]`} />
+          ) : partialSelected ? (
+            <Minus className={`${iconSize} stroke-[2.75]`} />
+          ) : null}
+        </span>
+      </button>
+    );
+  };
+
   const renderDocumentRow = (
     doc: DocumentRecord,
     projectId: string,
-    hasAnyFolder: boolean
+    hasAnyFolder: boolean,
+    canManageProject: boolean,
+    showUnitTag = false
   ) => {
     const isDraft = doc.status === "draft";
     const isChecked = !isDraft && selectedSet.has(doc.id);
     const isMovingThis = movingDocId === doc.id;
     const isSavingMove = savingMoveDocId === doc.id;
     const folderOptions = folderOptionsByProject.get(projectId) ?? [];
+    const ownerUnit = orgUnitMap.get(doc.ownerUnitId);
 
     return (
       <div
@@ -359,7 +634,7 @@ export function DynamicScopeSidebar({
                 aria-hidden="true"
               />
               <div className="min-w-0 flex-1">
-                <p className="text-[13px] leading-[18px] line-clamp-2 break-words [overflow-wrap:anywhere] text-[#575962]">
+                <p className="text-[12.5px] leading-[17px] line-clamp-2 break-words [overflow-wrap:anywhere] text-[#575962]">
                   {doc.title}
                 </p>
                 <p className="mt-0.5 text-[11px] text-[#666870]">
@@ -378,28 +653,36 @@ export function DynamicScopeSidebar({
               <div className="min-w-0 flex-1">
                 <div className="flex items-start gap-1.5">
                   <FormatIcon format={doc.format} />
-                  <span className="text-[13px] leading-[18px] line-clamp-2 break-words [overflow-wrap:anywhere] text-[#292A2E]">
+                  <span className="text-[12.5px] leading-[17px] line-clamp-2 break-words [overflow-wrap:anywhere] text-[#292A2E]">
                     {doc.title}
                   </span>
                 </div>
-                <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[#575962]">
+                <div className="mt-0.5 flex flex-wrap items-center gap-1 text-[11px] text-[#575962]">
+                  {showUnitTag && ownerUnit && (
+                    <>
+                      <span className="font-medium text-[#292A2E]">
+                        {ownerUnit.name}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                    </>
+                  )}
                   <span>
                     {doc.format === "postman"
-                      ? "Postman API"
+                      ? "Postman"
                       : doc.format === "pdf"
                       ? "PDF"
-                      : "Markdown"}
+                      : "MD"}
                   </span>
                   <span aria-hidden="true">·</span>
                   <span className="font-mono tabular-nums">
-                    {doc.chunkCount} chunks
+                    {doc.chunkCount} ch
                   </span>
                 </div>
               </div>
             </label>
           )}
 
-          {role === "admin" && hasAnyFolder && (
+          {canManageProject && hasAnyFolder && (
             <button
               type="button"
               onClick={() => setMovingDocId(isMovingThis ? null : doc.id)}
@@ -419,7 +702,7 @@ export function DynamicScopeSidebar({
         </div>
 
         {/* Inline Subfolder Mover */}
-        {role === "admin" && isMovingThis && (
+        {canManageProject && isMovingThis && (
           <div className="mt-2 flex items-center gap-1.5 border-t border-[#E5E7EB] pt-2">
             <select
               aria-label={`Pilih subfolder tujuan untuk ${doc.title}`}
@@ -455,17 +738,13 @@ export function DynamicScopeSidebar({
   const renderFolderNode = (
     node: FolderNodeView,
     surface: "desktop" | "mobile",
-    hasAnyFolder: boolean
+    hasAnyFolder: boolean,
+    canManageProject: boolean
   ) => {
     const { folder, depth, subtreePublishedIds, directDocs, children } = node;
     const selectedInFolder = subtreePublishedIds.filter((id) =>
       selectedSet.has(id)
     ).length;
-    const allFolderSelected =
-      subtreePublishedIds.length > 0 &&
-      selectedInFolder === subtreePublishedIds.length;
-    const partialFolderSelected =
-      selectedInFolder > 0 && selectedInFolder < subtreePublishedIds.length;
 
     const isExpanded = isSearchingScope || !collapsedNodes[folder.id];
     const branchId = `scope-folder-${surface}-${folder.id}`;
@@ -485,7 +764,7 @@ export function DynamicScopeSidebar({
             aria-expanded={isExpanded}
             aria-controls={branchId}
             aria-label={`${isExpanded ? "Lipat" : "Buka"} subfolder ${folder.name}`}
-            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] text-[#575962] hover:bg-[#E5E7EB]/70 disabled:opacity-60 cursor-pointer"
+            className="flex h-6 w-5 shrink-0 items-center justify-center rounded-[4px] text-[#575962] hover:bg-[#E5E7EB]/70 disabled:opacity-60 cursor-pointer"
           >
             {isExpanded ? (
               <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -494,29 +773,10 @@ export function DynamicScopeSidebar({
             )}
           </button>
 
-          <button
-            type="button"
-            disabled={subtreePublishedIds.length === 0}
-            onClick={() => onToggleProject(folder.projectId, subtreePublishedIds)}
-            aria-pressed={allFolderSelected}
-            aria-label={`Pilih semua dokumen published di subfolder ${folder.name}`}
-            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] hover:bg-[#E5E7EB]/70 disabled:cursor-not-allowed cursor-pointer"
-          >
-            <span
-              aria-hidden="true"
-              className={`flex h-3.5 w-3.5 items-center justify-center rounded-[3px] border transition-colors ${
-                allFolderSelected || partialFolderSelected
-                  ? "border-[#1868DB] bg-[#1868DB] text-[#FFFFFF]"
-                  : "border-[#9CA3AF] bg-[#FFFFFF]"
-              }`}
-            >
-              {allFolderSelected ? (
-                <Check className="h-2.5 w-2.5 stroke-[2.75]" />
-              ) : partialFolderSelected ? (
-                <Minus className="h-2.5 w-2.5 stroke-[2.75]" />
-              ) : null}
-            </span>
-          </button>
+          {renderTriStateButton(
+            subtreePublishedIds,
+            `Pilih semua dokumen published di subfolder ${folder.name}`
+          )}
 
           <button
             type="button"
@@ -535,7 +795,7 @@ export function DynamicScopeSidebar({
                   aria-hidden="true"
                 />
               )}
-              <span className="text-[13px] font-medium truncate text-[#292A2E]">
+              <span className="text-[12.5px] font-medium truncate text-[#292A2E]">
                 {folder.name}
               </span>
             </span>
@@ -544,7 +804,7 @@ export function DynamicScopeSidebar({
             </span>
           </button>
 
-          {role === "admin" && (
+          {canManageProject && (
             <div className="flex shrink-0 items-center">
               {depth < 3 && (
                 <button
@@ -561,7 +821,7 @@ export function DynamicScopeSidebar({
                 type="button"
                 onClick={() => setDeleteFolderTarget(folder)}
                 aria-label={`Hapus subfolder ${folder.name}`}
-                title="Hapus subfolder (dokumen dipindah ke induk)"
+                title="Hapus subfolder"
                 className="flex h-6 w-6 items-center justify-center rounded-[4px] text-[#575962] hover:bg-[#FEF2F1] hover:text-[#B42318] cursor-pointer"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -574,18 +834,230 @@ export function DynamicScopeSidebar({
           <div
             id={branchId}
             role="group"
-            className="ml-[13px] mt-0.5 space-y-0.5 border-l border-[#D1D5DB] py-0.5 pl-2"
+            className="ml-2.5 mt-0.5 space-y-0.5 border-l border-[#E5E7EB] py-0.5 pl-2"
           >
             {children.map((child) =>
-              renderFolderNode(child, surface, hasAnyFolder)
+              renderFolderNode(child, surface, hasAnyFolder, canManageProject)
             )}
             {directDocs.map((doc) =>
-              renderDocumentRow(doc, folder.projectId, hasAnyFolder)
+              renderDocumentRow(
+                doc,
+                folder.projectId,
+                hasAnyFolder,
+                canManageProject
+              )
             )}
             {children.length === 0 && directDocs.length === 0 && (
               <p className="caption px-2 py-1 text-[#666870]">
                 Subfolder kosong.
               </p>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const renderProjectNode = (
+    projNode: ProjectTreeView,
+    surface: "desktop" | "mobile"
+  ) => {
+    const {
+      project,
+      canManageProject,
+      projectPublishedIds,
+      rootFolders,
+      rootDocs,
+      hasAnyFolder,
+    } = projNode;
+
+    const selectedInProject = projectPublishedIds.filter((id) =>
+      selectedSet.has(id)
+    ).length;
+    const isExpanded = isSearchingScope || !collapsedNodes[project.id];
+    const branchId = `scope-tree-${surface}-${project.id}`;
+
+    return (
+      <div
+        key={project.id}
+        role="treeitem"
+        aria-expanded={isExpanded}
+        className="py-0.5"
+      >
+        <div className="flex items-center gap-0.5 rounded-[6px] px-1 py-1 hover:bg-[#ECEEF2]/80 transition-colors">
+          <button
+            type="button"
+            onClick={() => !isSearchingScope && toggleCollapse(project.id)}
+            disabled={isSearchingScope}
+            aria-expanded={isExpanded}
+            aria-controls={branchId}
+            aria-label={`${isExpanded ? "Lipat" : "Buka"} space ${project.name}`}
+            className="flex h-6 w-5 shrink-0 items-center justify-center rounded-[4px] text-[#575962] hover:bg-[#E5E7EB]/70 disabled:opacity-60 cursor-pointer"
+          >
+            {isExpanded ? (
+              <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+            ) : (
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+          </button>
+
+          {renderTriStateButton(
+            projectPublishedIds,
+            `Pilih semua dokumen published di ${project.name}`
+          )}
+
+          <button
+            type="button"
+            onClick={() => !isSearchingScope && toggleCollapse(project.id)}
+            className="flex min-w-0 flex-1 items-center justify-between gap-1.5 py-0.5 text-left cursor-pointer"
+          >
+            <span className="flex min-w-0 items-center gap-1.5">
+              {isExpanded ? (
+                <FolderOpen
+                  className={`h-3.5 w-3.5 shrink-0 ${projectFolderColor(project.color)}`}
+                  aria-hidden="true"
+                />
+              ) : (
+                <Folder
+                  className={`h-3.5 w-3.5 shrink-0 ${projectFolderColor(project.color)}`}
+                  aria-hidden="true"
+                />
+              )}
+              <span className="text-[12.5px] font-semibold truncate text-[#292A2E]">
+                {project.name}
+              </span>
+            </span>
+            <span className="caption shrink-0 font-mono tabular-nums text-[#575962]">
+              {selectedInProject}/{projectPublishedIds.length}
+            </span>
+          </button>
+
+          {canManageProject && (
+            <button
+              type="button"
+              onClick={() => onCreateFolder(project.id, null)}
+              aria-label={`Tambah subfolder di ${project.name}`}
+              title="Tambah subfolder"
+              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] text-[#575962] hover:bg-[#E5E7EB]/70 hover:text-[#1559BC] cursor-pointer"
+            >
+              <FolderPlus className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+
+        {isExpanded && (
+          <div
+            id={branchId}
+            role="group"
+            className="ml-2.5 mt-0.5 space-y-0.5 border-l border-[#E5E7EB] py-0.5 pl-2"
+          >
+            {rootFolders.map((node) =>
+              renderFolderNode(node, surface, hasAnyFolder, canManageProject)
+            )}
+            {rootDocs.map((doc) =>
+              renderDocumentRow(doc, project.id, hasAnyFolder, canManageProject)
+            )}
+            {rootFolders.length === 0 && rootDocs.length === 0 && (
+              <p className="caption px-2 py-1 text-[#666870]">
+                Belum ada dokumen.
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const renderOrgNode = (
+    node: OrgNodeView,
+    surface: "desktop" | "mobile",
+    depth: number
+  ) => {
+    const { unit, children, directProjects, subtreePublishedIds } = node;
+    const selectedInUnit = subtreePublishedIds.filter((id) =>
+      selectedSet.has(id)
+    ).length;
+
+    const isExpanded = isSearchingScope || !collapsedNodes[unit.id];
+    const branchId = `scope-org-${surface}-${unit.id}`;
+    const isMyUnit = unit.id === activePersona.orgUnitId;
+
+    return (
+      <div
+        key={unit.id}
+        role="treeitem"
+        aria-expanded={isExpanded}
+        className="py-0.5"
+      >
+        <div
+          className={`flex items-center gap-0.5 rounded-[6px] px-1 py-1 transition-colors ${
+            isMyUnit ? "bg-[#EDF4FF]/65" : "hover:bg-[#ECEEF2]/80"
+          }`}
+        >
+          <button
+            type="button"
+            onClick={() => !isSearchingScope && toggleCollapse(unit.id)}
+            disabled={isSearchingScope}
+            aria-expanded={isExpanded}
+            aria-controls={branchId}
+            aria-label={`${isExpanded ? "Lipat" : "Buka"} unit ${unit.name}`}
+            className="flex h-6 w-5 shrink-0 items-center justify-center rounded-[4px] text-[#575962] hover:bg-[#E5E7EB]/70 disabled:opacity-60 cursor-pointer"
+          >
+            {isExpanded ? (
+              <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+            ) : (
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+          </button>
+
+          {renderTriStateButton(
+            subtreePublishedIds,
+            `Pilih semua dokumen published di ${unit.name}`
+          )}
+
+          <button
+            type="button"
+            onClick={() => !isSearchingScope && toggleCollapse(unit.id)}
+            className="flex min-w-0 flex-1 items-center justify-between gap-1.5 py-0.5 text-left cursor-pointer"
+          >
+            <span className="flex min-w-0 items-center gap-1.5">
+              {depth === 0 && (
+                <Building2
+                  className="h-3.5 w-3.5 shrink-0 text-[#1559BC]"
+                  aria-hidden="true"
+                />
+              )}
+              <span className="shrink-0 rounded-[4px] border border-[#D1D5DB] bg-[#FFFFFF] px-1 py-0 font-mono text-[10px] text-[#575962]">
+                {ORG_LEVEL_SHORT[unit.level]}
+              </span>
+              <span
+                className={`truncate text-[12.5px] ${
+                  isMyUnit
+                    ? "font-semibold text-[#1559BC]"
+                    : depth <= 1
+                    ? "font-semibold text-[#292A2E]"
+                    : "font-medium text-[#292A2E]"
+                }`}
+                title={`${unit.name} (${unit.code})`}
+              >
+                {unit.name}
+              </span>
+            </span>
+            <span className="caption shrink-0 font-mono tabular-nums text-[#575962]">
+              {selectedInUnit}/{subtreePublishedIds.length}
+            </span>
+          </button>
+        </div>
+
+        {isExpanded && (
+          <div
+            id={branchId}
+            role="group"
+            className="ml-2 mt-0.5 space-y-0.5 border-l border-[#E5E7EB] py-0.5 pl-1.5"
+          >
+            {children.map((child) => renderOrgNode(child, surface, depth + 1))}
+            {directProjects.map((projNode) =>
+              renderProjectNode(projNode, surface)
             )}
           </div>
         )}
@@ -599,9 +1071,9 @@ export function DynamicScopeSidebar({
     return (
       <div className="flex h-full flex-col bg-[#F7F8FA]">
         {/* Header + Scope Search */}
-        <div className="border-b border-[#E5E7EB] px-4 py-3.5">
+        <div className="border-b border-[#E5E7EB] px-3.5 py-3.5">
           <div className="flex items-start justify-between gap-2">
-            <div>
+            <div className="min-w-0">
               <h2 className="label-lg text-[#292A2E]">Dynamic Scope</h2>
               <p className="caption mt-0.5 tabular-nums text-[#575962]">
                 {activeCount} dari {publishedDocs.length} dokumen aktif di Qdrant
@@ -618,9 +1090,9 @@ export function DynamicScopeSidebar({
           </div>
 
           {/* Search Input */}
-          <div className="relative mt-3">
+          <div className="relative mt-2.5">
             <label htmlFor={searchInputId} className="sr-only">
-              Cari project, subfolder, atau dokumen di Dynamic Scope
+              Cari unit, project, folder, atau dokumen di Dynamic Scope
             </label>
             <Search
               className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#575962]"
@@ -631,7 +1103,7 @@ export function DynamicScopeSidebar({
               type="text"
               value={scopeQuery}
               onChange={(e) => setScopeQuery(e.target.value)}
-              placeholder="Cari project, folder, atau dokumen..."
+              placeholder="Cari unit, project, atau dokumen..."
               className="h-10 lg:h-9 w-full rounded-[6px] border border-[#D1D5DB] bg-[#FFFFFF] pl-8 pr-8 text-[13px] text-[#292A2E] placeholder:text-[#666870] hover:border-[#9CA3AF] focus-visible:border-[#1868DB] focus-visible:ring-2 focus-visible:ring-[#1868DB]/25 focus-visible:outline-none"
             />
             {scopeQuery.length > 0 && (
@@ -646,16 +1118,47 @@ export function DynamicScopeSidebar({
             )}
           </div>
 
-          {/* Compact Scope & Worktree Toolbar */}
+          {/* View Mode Toggle (Org Tree vs By Scope) */}
           <div className="mt-2.5 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5">
+            <div
+              role="group"
+              aria-label="Mode tampilan worktree"
+              className="inline-flex rounded-[6px] border border-[#D1D5DB] bg-[#FFFFFF] p-0.5"
+            >
+              <button
+                type="button"
+                aria-pressed={viewMode === "org_tree"}
+                onClick={() => setViewMode("org_tree")}
+                className={`label-sm rounded-[4px] px-2.5 py-1 transition-colors cursor-pointer ${
+                  viewMode === "org_tree"
+                    ? "bg-[#EDF4FF] text-[#1559BC]"
+                    : "text-[#575962] hover:text-[#292A2E]"
+                }`}
+              >
+                Org Tree
+              </button>
+              <button
+                type="button"
+                aria-pressed={viewMode === "by_scope"}
+                onClick={() => setViewMode("by_scope")}
+                className={`label-sm rounded-[4px] px-2.5 py-1 transition-colors cursor-pointer ${
+                  viewMode === "by_scope"
+                    ? "bg-[#EDF4FF] text-[#1559BC]"
+                    : "text-[#575962] hover:text-[#292A2E]"
+                }`}
+              >
+                By Scope
+              </button>
+            </div>
+
+            <div className="flex items-center gap-1">
               <button
                 type="button"
                 onClick={onSelectAll}
                 disabled={activeCount === publishedDocs.length}
-                className="label-sm rounded-[6px] border border-[#D1D5DB] bg-[#FFFFFF] px-2.5 py-1 text-[#1559BC] hover:border-[#1868DB] hover:bg-[#EDF4FF] disabled:border-[#E5E7EB] disabled:bg-[#F7F8FA] disabled:text-[#666870] transition-colors cursor-pointer"
+                className="label-sm rounded-[6px] px-2 py-1 text-[#1559BC] hover:bg-[#EDF4FF] disabled:text-[#666870] transition-colors cursor-pointer"
               >
-                Pilih Semua
+                Semua
               </button>
               <button
                 type="button"
@@ -666,180 +1169,113 @@ export function DynamicScopeSidebar({
                 Kosongkan
               </button>
             </div>
+          </div>
 
-            <button
-              type="button"
-              onClick={handleToggleCollapseAll}
-              disabled={isSearchingScope || projects.length === 0}
-              className="label-sm rounded-[6px] px-2 py-1 text-[#575962] hover:bg-[#ECEEF2] hover:text-[#292A2E] disabled:text-[#666870] transition-colors cursor-pointer"
-            >
-              {allCollapsed ? "Buka Semua" : "Lipat Semua"}
-            </button>
+          {/* Quick Scope Presets + Collapse All */}
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5">
+            <div className="flex flex-wrap items-center gap-1">
+              {presets.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() =>
+                    onApplyPresetScope(preset.docIds, preset.label)
+                  }
+                  className="rounded-full border border-[#D1D5DB] bg-[#FFFFFF] px-2 py-0.5 text-[11px] font-medium text-[#575962] hover:border-[#1868DB] hover:text-[#1559BC] transition-colors cursor-pointer"
+                >
+                  {preset.label} ({preset.docIds.length})
+                </button>
+              ))}
+            </div>
+
+            {viewMode === "org_tree" && (
+              <button
+                type="button"
+                onClick={handleToggleCollapseAll}
+                disabled={isSearchingScope || allCollapsibleIds.length === 0}
+                className="text-[11px] font-medium text-[#575962] hover:text-[#292A2E] disabled:text-[#666870] cursor-pointer"
+              >
+                {allCollapsed ? "Buka Semua" : "Lipat Semua"}
+              </button>
+            )}
           </div>
         </div>
 
-        {/* Collapsible Worktree Explorer */}
+        {/* Collapsible Enterprise Worktree or By Scope Explorer */}
         <div className="flex-1 overflow-y-auto px-2 py-2.5">
-          {visibleProjectTrees.length === 0 ? (
+          {viewMode === "org_tree" ? (
+            visibleOrgTree.length === 0 ? (
+              <div className="rounded-[8px] border border-[#E5E7EB] bg-[#FFFFFF] p-3.5 text-center">
+                <p className="body-sm text-[#575962]">
+                  {isSearchingScope
+                    ? `Tidak ada unit, project, atau dokumen cocok dengan "${scopeQuery.trim()}".`
+                    : "Belum ada dokumen pada cakupan akses persona ini."}
+                </p>
+                {isSearchingScope && (
+                  <button
+                    type="button"
+                    onClick={() => setScopeQuery("")}
+                    className="label-sm mt-2 rounded-[6px] border border-[#D1D5DB] bg-[#FFFFFF] px-3 py-1.5 text-[#1559BC] hover:border-[#1868DB] hover:bg-[#EDF4FF] cursor-pointer"
+                  >
+                    Reset pencarian
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div
+                role="tree"
+                aria-label="Worktree organisasi 6 level dan dokumen"
+                className="space-y-0.5"
+              >
+                {visibleOrgTree.map((node) => renderOrgNode(node, surface, 0))}
+              </div>
+            )
+          ) : visibleScopeGroups.length === 0 ? (
             <div className="rounded-[8px] border border-[#E5E7EB] bg-[#FFFFFF] p-3.5 text-center">
               <p className="body-sm text-[#575962]">
-                Tidak ada project, folder, atau dokumen cocok dengan &ldquo;{scopeQuery.trim()}&rdquo;.
+                Tidak ada dokumen cocok pada filter scope ini.
               </p>
-              <button
-                type="button"
-                onClick={() => setScopeQuery("")}
-                className="label-sm mt-2 rounded-[6px] border border-[#D1D5DB] bg-[#FFFFFF] px-3 py-1.5 text-[#1559BC] hover:border-[#1868DB] hover:bg-[#EDF4FF] cursor-pointer"
-              >
-                Reset pencarian
-              </button>
             </div>
           ) : (
-            <div
-              role="tree"
-              aria-label="Worktree project dan dokumen"
-              className="space-y-1"
-            >
-              {visibleProjectTrees.map(
-                ({
-                  project,
-                  projectPublishedIds,
-                  rootFolders,
-                  rootDocs,
-                  hasAnyFolder,
-                }) => {
-                  const selectedInProject = projectPublishedIds.filter((id) =>
-                    selectedSet.has(id)
-                  ).length;
+            <div className="space-y-3">
+              {visibleScopeGroups.map((group) => {
+                const groupPublishedIds = group.docs
+                  .filter((d) => d.status === "published")
+                  .map((d) => d.id);
+                const selectedInGroup = groupPublishedIds.filter((id) =>
+                  selectedSet.has(id)
+                ).length;
 
-                  const allProjectSelected =
-                    projectPublishedIds.length > 0 &&
-                    selectedInProject === projectPublishedIds.length;
-                  const partialProjectSelected =
-                    selectedInProject > 0 &&
-                    selectedInProject < projectPublishedIds.length;
-
-                  const isExpanded =
-                    isSearchingScope || !collapsedNodes[project.id];
-                  const branchId = `scope-tree-${surface}-${project.id}`;
-
-                  return (
-                    <div
-                      key={project.id}
-                      role="treeitem"
-                      aria-expanded={isExpanded}
-                      className="py-0.5"
-                    >
-                      {/* Project Folder Row */}
-                      <div className="flex items-center gap-1 rounded-[6px] px-1 py-1 hover:bg-[#ECEEF2]/80 transition-colors">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            !isSearchingScope && toggleCollapse(project.id)
-                          }
-                          disabled={isSearchingScope}
-                          aria-expanded={isExpanded}
-                          aria-controls={branchId}
-                          aria-label={`${isExpanded ? "Lipat" : "Buka"} folder ${project.name}`}
-                          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] text-[#575962] hover:bg-[#E5E7EB]/70 disabled:opacity-60 cursor-pointer"
-                        >
-                          {isExpanded ? (
-                            <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-                          ) : (
-                            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-                          )}
-                        </button>
-
-                        <button
-                          type="button"
-                          disabled={projectPublishedIds.length === 0}
-                          onClick={() =>
-                            onToggleProject(project.id, projectPublishedIds)
-                          }
-                          aria-pressed={allProjectSelected}
-                          aria-label={`Pilih semua dokumen published di ${project.name}`}
-                          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] hover:bg-[#E5E7EB]/70 disabled:cursor-not-allowed cursor-pointer"
-                        >
-                          <span
-                            aria-hidden="true"
-                            className={`flex h-4 w-4 items-center justify-center rounded-[4px] border transition-colors ${
-                              allProjectSelected || partialProjectSelected
-                                ? "border-[#1868DB] bg-[#1868DB] text-[#FFFFFF]"
-                                : "border-[#9CA3AF] bg-[#FFFFFF]"
-                            }`}
-                          >
-                            {allProjectSelected ? (
-                              <Check className="h-3 w-3 stroke-[2.75]" />
-                            ) : partialProjectSelected ? (
-                              <Minus className="h-3 w-3 stroke-[2.75]" />
-                            ) : null}
-                          </span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() =>
-                            !isSearchingScope && toggleCollapse(project.id)
-                          }
-                          className="flex min-w-0 flex-1 items-center justify-between gap-2 py-0.5 text-left cursor-pointer"
-                        >
-                          <span className="flex min-w-0 items-center gap-2">
-                            {isExpanded ? (
-                              <FolderOpen
-                                className={`h-4 w-4 shrink-0 ${projectFolderColor(project.color)}`}
-                                aria-hidden="true"
-                              />
-                            ) : (
-                              <Folder
-                                className={`h-4 w-4 shrink-0 ${projectFolderColor(project.color)}`}
-                                aria-hidden="true"
-                              />
-                            )}
-                            <span className="label-sm truncate font-semibold text-[#292A2E]">
-                              {project.name}
-                            </span>
-                          </span>
-                          <span className="caption shrink-0 font-mono tabular-nums text-[#575962]">
-                            {selectedInProject}/{projectPublishedIds.length}
-                          </span>
-                        </button>
-
-                        {role === "admin" && (
-                          <button
-                            type="button"
-                            onClick={() => onCreateFolder(project.id, null)}
-                            aria-label={`Tambah subfolder di ${project.name}`}
-                            title="Tambah subfolder"
-                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] text-[#575962] hover:bg-[#E5E7EB]/70 hover:text-[#1559BC] cursor-pointer"
-                          >
-                            <FolderPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                          </button>
+                return (
+                  <div key={group.id} className="space-y-1">
+                    <div className="flex items-center justify-between gap-2 px-1">
+                      <div className="flex min-w-0 items-center gap-1.5">
+                        {renderTriStateButton(
+                          groupPublishedIds,
+                          `Pilih semua dokumen pada ${group.title}`
                         )}
-                      </div>
-
-                      {/* Indented Worktree Branch: Subfolders first, then root docs */}
-                      {isExpanded && (
-                        <div
-                          id={branchId}
-                          role="group"
-                          className="ml-[17px] mt-0.5 space-y-0.5 border-l border-[#D1D5DB] py-0.5 pl-2.5"
-                        >
-                          {rootFolders.map((node) =>
-                            renderFolderNode(node, surface, hasAnyFolder)
-                          )}
-                          {rootDocs.map((doc) =>
-                            renderDocumentRow(doc, project.id, hasAnyFolder)
-                          )}
-                          {rootFolders.length === 0 && rootDocs.length === 0 && (
-                            <p className="caption px-2 py-1.5 text-[#575962]">
-                              Belum ada dokumen pada project ini.
-                            </p>
-                          )}
+                        <div className="min-w-0">
+                          <p className="label-sm truncate font-semibold text-[#292A2E]">
+                            {group.title}
+                          </p>
+                          <p className="text-[11px] text-[#575962]">
+                            {group.subtitle}
+                          </p>
                         </div>
+                      </div>
+                      <span className="caption shrink-0 font-mono tabular-nums text-[#575962]">
+                        {selectedInGroup}/{groupPublishedIds.length}
+                      </span>
+                    </div>
+
+                    <div className="space-y-0.5 pl-2">
+                      {group.docs.map((doc) =>
+                        renderDocumentRow(doc, doc.projectId, false, false, true)
                       )}
                     </div>
-                  );
-                }
-              )}
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>
@@ -850,7 +1286,7 @@ export function DynamicScopeSidebar({
   return (
     <>
       {/* Desktop Sidebar */}
-      <aside className="hidden w-[300px] xl:w-[320px] shrink-0 border-r border-[#E5E7EB] bg-[#F7F8FA] lg:block">
+      <aside className="hidden w-[320px] xl:w-[340px] shrink-0 border-r border-[#E5E7EB] bg-[#F7F8FA] lg:block">
         <div className="sticky top-[68px] h-[calc(100vh-68px)]">
           {renderSidebarContent("desktop")}
         </div>
@@ -867,7 +1303,7 @@ export function DynamicScopeSidebar({
             if (e.target === e.currentTarget) onCloseMobile();
           }}
         >
-          <aside className="h-full w-[86vw] max-w-[340px] border-r border-[#E5E7EB] bg-[#F7F8FA] shadow-[0_12px_32px_rgba(41,42,46,0.16)]">
+          <aside className="h-full w-[88vw] max-w-[360px] border-r border-[#E5E7EB] bg-[#F7F8FA] shadow-[0_12px_32px_rgba(41,42,46,0.16)]">
             {renderSidebarContent("mobile")}
           </aside>
         </div>

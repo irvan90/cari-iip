@@ -6,11 +6,20 @@ import { Button } from "@/components/ui/Button";
 import { Input, Select } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { buildFolderOptionsForProject } from "@/lib/folder-tree";
-import type { FolderRecord, ProjectRecord } from "@/lib/types";
+import { canManageUnit } from "@/lib/org-access";
+import { DEMO_PERSONA_HEADER } from "@/lib/personas";
+import type {
+  DemoPersona,
+  FolderRecord,
+  OrgUnitRecord,
+  ProjectRecord,
+} from "@/lib/types";
 
 interface NewFolderModalProps {
   open: boolean;
   onClose: () => void;
+  orgUnits: OrgUnitRecord[];
+  activePersona: DemoPersona;
   projects: ProjectRecord[];
   folders: FolderRecord[];
   defaultProjectId: string;
@@ -21,12 +30,22 @@ interface NewFolderModalProps {
 export function NewFolderModal({
   open,
   onClose,
+  orgUnits,
+  activePersona,
   projects,
   folders,
   defaultProjectId,
   defaultParentId,
   onCreated,
 }: NewFolderModalProps) {
+  const manageableProjects = useMemo(
+    () =>
+      projects.filter((p) =>
+        canManageUnit(activePersona, p.orgUnitId, orgUnits)
+      ),
+    [projects, activePersona, orgUnits]
+  );
+
   const [projectId, setProjectId] = useState(defaultProjectId);
   const [parentId, setParentId] = useState(defaultParentId ?? "");
   const [name, setName] = useState("");
@@ -35,11 +54,11 @@ export function NewFolderModal({
 
   useEffect(() => {
     if (!open) return;
-    setProjectId(defaultProjectId || projects[0]?.id || "");
+    setProjectId(defaultProjectId || manageableProjects[0]?.id || "");
     setParentId(defaultParentId ?? "");
     setName("");
     setError(null);
-  }, [open, defaultProjectId, defaultParentId, projects]);
+  }, [open, defaultProjectId, defaultParentId, manageableProjects]);
 
   const parentOptions = useMemo(() => {
     return buildFolderOptionsForProject(folders, projectId).filter(
@@ -57,7 +76,10 @@ export function NewFolderModal({
     try {
       const res = await fetch("/api/folders", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          [DEMO_PERSONA_HEADER]: activePersona.id,
+        },
         body: JSON.stringify({
           projectId,
           parentId: parentId || null,
@@ -92,7 +114,7 @@ export function NewFolderModal({
             htmlFor="new-folder-project"
             className="label-sm mb-1 block text-[#292A2E]"
           >
-            Project
+            Space / Project
           </label>
           <Select
             id="new-folder-project"
@@ -102,7 +124,7 @@ export function NewFolderModal({
               setParentId("");
             }}
           >
-            {projects.map((p) => (
+            {manageableProjects.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
               </option>

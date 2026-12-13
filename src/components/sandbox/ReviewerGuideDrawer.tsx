@@ -15,6 +15,7 @@ interface ReviewerGuideDrawerProps {
   onRunScenario3GoToDraft: () => void;
   onRunScenario4Postman: () => void;
   onRunScenario4Secret: () => void;
+  onRunScenario5PersonaSearch: (personaId: string, query: string) => void;
 }
 
 export function ReviewerGuideDrawer({
@@ -27,6 +28,7 @@ export function ReviewerGuideDrawer({
   onRunScenario3GoToDraft,
   onRunScenario4Postman,
   onRunScenario4Secret,
+  onRunScenario5PersonaSearch,
 }: ReviewerGuideDrawerProps) {
   const [completed, setCompleted] = useState<Record<number, boolean>>({});
 
@@ -55,18 +57,18 @@ export function ReviewerGuideDrawer({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex h-full w-full max-w-[520px] flex-col border-l border-[#E5E7EB] bg-[#FFFFFF] shadow-[0_12px_32px_rgba(41,42,46,0.16)]">
+      <div className="flex h-full w-full max-w-[540px] flex-col border-l border-[#E5E7EB] bg-[#FFFFFF] shadow-[0_12px_32px_rgba(41,42,46,0.16)]">
         {/* Header */}
         <div className="flex items-start justify-between gap-3 border-b border-[#E5E7EB] px-5 py-4 sm:px-6">
           <div className="min-w-0">
             <p className="caption font-mono text-[#1559BC]">
-              Panduan Reviewer · Estimasi &lt; 5 menit
+              Panduan Demo &amp; Reviewer · Estimasi &lt; 5 menit
             </p>
             <h2 className="headline-sm mt-1 text-[#292A2E]">
-              4 Skenario Uji Coba CARI·IIP
+              5 Skenario Uji Coba CARI·IIP Enterprise
             </h2>
             <p className="body-sm mt-1 text-[#575962]">
-              Uji langsung Real Hybrid Vector Search, Dynamic Scope, Draft Isolation, dan Zero-Secret Guardrail.
+              Uji langsung Hybrid Vector Search, Dynamic Scope 6 Level, Isolasi Draft, Zero-Secret Guardrail, dan Permission Lintas Unit.
             </p>
           </div>
           <button
@@ -81,6 +83,75 @@ export function ReviewerGuideDrawer({
 
         {/* Scenarios */}
         <div className="flex-1 space-y-4 overflow-y-auto px-5 py-5 sm:px-6">
+          {/* Scenario 5 (Enterprise Permission - Highlighted First for Presentation) */}
+          <Card className="border-[#1868DB]/45 bg-[#EDF4FF]/25">
+            <button
+              type="button"
+              aria-pressed={Boolean(completed[5])}
+              onClick={() => toggleCompleted(5)}
+              className="flex items-center gap-2 text-left cursor-pointer"
+            >
+              {completed[5] ? (
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-[#1868DB]" aria-hidden="true" />
+              ) : (
+                <Circle className="h-5 w-5 shrink-0 text-[#666870]" aria-hidden="true" />
+              )}
+              <span className="label-lg text-[#292A2E]">
+                Skenario 5: Enterprise Permission &amp; Targeted Share
+              </span>
+            </button>
+            <p className="body-sm mt-2 text-[#575962]">
+              Buktikan isolasi hak akses di Qdrant: <strong>Member Tim IIP</strong> bisa membaca hasil UAT AHLI (Targeted), sedangkan <strong>Member Tim Core Ops</strong> terisolasi (0 hasil). <strong>Admin Tim HCM</strong> bisa akses Aturan Kerja (Company), namun terisolasi dari Jadwal Freeze SAQ (Division IT).
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button
+                variant="primary"
+                size="compact"
+                onClick={() => {
+                  onRunScenario5PersonaSearch("member-iip", "hasil testing UAT AHLI");
+                  setCompleted((p) => ({ ...p, 5: true }));
+                }}
+              >
+                <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Member IIP: Cari UAT AHLI</span>
+              </Button>
+              <Button
+                variant="secondary"
+                size="compact"
+                onClick={() => {
+                  onRunScenario5PersonaSearch("member-coreops", "hasil testing UAT AHLI");
+                  setCompleted((p) => ({ ...p, 5: true }));
+                }}
+              >
+                <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Member Core Ops: Cari UAT AHLI (Terisolasi)</span>
+              </Button>
+              <Button
+                variant="secondary"
+                size="compact"
+                onClick={() => {
+                  onRunScenario5PersonaSearch("admin-hcm", "jadwal freeze changes");
+                  setCompleted((p) => ({ ...p, 5: true }));
+                }}
+              >
+                <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Admin HCM: Cari Freeze SAQ (Terisolasi)</span>
+              </Button>
+              <Button
+                variant="tertiary"
+                size="compact"
+                className="border border-[#D1D5DB] bg-[#FFFFFF]"
+                onClick={() => {
+                  onRunScenario5PersonaSearch("admin-hcm", "ketentuan cuti tahunan");
+                  setCompleted((p) => ({ ...p, 5: true }));
+                }}
+              >
+                <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Admin HCM: Cari Aturan Cuti (Company)</span>
+              </Button>
+            </div>
+          </Card>
+
           {/* Scenario 1 */}
           <Card>
             <div className="flex items-start justify-between gap-2">
@@ -191,7 +262,7 @@ export function ReviewerGuideDrawer({
               </span>
             </button>
             <p className="body-sm mt-2 text-[#575962]">
-              Dokumen <em>DRAFT: Rencana Mode Offline PWA &amp; AI Summarizer AHLI v2</em> awalnya hanya ada di PostgreSQL. Cari dulu &ldquo;mode offline PWA AHLI v2&rdquo;, lalu buka Knowledge Base dan klik <strong>Publish</strong>.
+              Dokumen <em>DRAFT: Rencana Mode Offline PWA &amp; AI Summarizer AHLI v2</em> awalnya hanya ada di PostgreSQL. Cari dulu &ldquo;mode offline PWA AHLI v2&rdquo;, lalu buka Knowledge Base sebagai Admin Tim IIP dan klik <strong>Publish</strong>.
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Button

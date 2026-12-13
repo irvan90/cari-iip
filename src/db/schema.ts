@@ -1,7 +1,22 @@
+import { sql } from "drizzle-orm";
 import { integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+
+export const orgUnits = pgTable("org_units", {
+  id: text("id").primaryKey(),
+  parentId: text("parent_id"),
+  code: text("code").notNull(),
+  name: text("name").notNull(),
+  level: text("level").notNull(),
+  path: text("path").notNull(),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
 
 export const projects = pgTable("projects", {
   id: text("id").primaryKey(),
+  orgUnitId: text("org_unit_id")
+    .notNull()
+    .references(() => orgUnits.id, { onDelete: "cascade" }),
   name: text("name").notNull(),
   description: text("description").notNull().default(""),
   color: text("color").notNull().default("primary"),
@@ -24,6 +39,17 @@ export const documents = pgTable("documents", {
     .notNull()
     .references(() => projects.id, { onDelete: "cascade" }),
   folderId: text("folder_id").references(() => folders.id, { onDelete: "set null" }),
+  ownerUnitId: text("owner_unit_id")
+    .notNull()
+    .references(() => orgUnits.id, { onDelete: "cascade" }),
+  visibilityLevel: text("visibility_level").notNull().default("team"),
+  sharedUnitIds: text("shared_unit_ids")
+    .array()
+    .notNull()
+    .default(sql`ARRAY[]::text[]`),
+  approvalStatus: text("approval_status").notNull().default("approved"),
+  publishedBy: text("published_by"),
+  publishedAt: timestamp("published_at", { withTimezone: true }),
   title: text("title").notNull(),
   format: text("format").notNull(),
   status: text("status").notNull(),

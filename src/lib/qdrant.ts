@@ -8,6 +8,7 @@ import type {
   QdrantQuerySpec,
   SearchResponse,
   SearchResultItem,
+  VisibilityLevel,
 } from "@/lib/types";
 
 /**
@@ -64,8 +65,15 @@ export async function ensureCollection(): Promise<void> {
     });
   }
 
-  // Pastikan payload indexes tipe keyword tersedia untuk dynamic scope filtering
-  const indexFields = ["docId", "projectId", "status"] as const;
+  // Pastikan payload indexes tipe keyword tersedia untuk dynamic scope & enterprise permission filtering
+  const indexFields = [
+    "docId",
+    "projectId",
+    "status",
+    "ownerUnitId",
+    "visibilityLevel",
+    "allowedUnitIds",
+  ] as const;
   for (const fieldName of indexFields) {
     await client.createPayloadIndex(COLLECTION_NAME, {
       field_name: fieldName,
@@ -112,6 +120,10 @@ export interface UpsertDocumentParams {
   docId: string;
   projectId: string;
   projectName: string;
+  ownerUnitId: string;
+  ownerUnitName: string;
+  visibilityLevel: VisibilityLevel;
+  allowedUnitIds: string[];
   docTitle: string;
   docFormat: DocumentFormat;
   chunks: DocumentChunk[];
@@ -144,6 +156,10 @@ export async function upsertDocumentChunks(
       chunkIndex: chunk.chunkIndex,
       projectId: params.projectId,
       projectName: params.projectName,
+      ownerUnitId: params.ownerUnitId,
+      ownerUnitName: params.ownerUnitName,
+      visibilityLevel: params.visibilityLevel,
+      allowedUnitIds: params.allowedUnitIds,
       docTitle: params.docTitle,
       docFormat: params.docFormat,
       sectionTitle: chunk.sectionTitle,
@@ -164,6 +180,7 @@ export async function upsertDocumentChunks(
 export interface HybridSearchParams {
   query: string;
   selectedDocIds: string[];
+  allowedScopeUnitIds?: string[] | null;
   limit?: number;
 }
 
@@ -172,7 +189,11 @@ export async function hybridSearch(
 ): Promise<SearchResponse> {
   const limit = Math.min(Math.max(params.limit ?? 5, 1), 10);
 
-  if (params.selectedDocIds.length === 0) {
+  if (
+    params.selectedDocIds.length === 0 ||
+    (Array.isArray(params.allowedScopeUnitIds) &&
+      params.allowedScopeUnitIds.length === 0)
+  ) {
     return {
       results: [],
       latencyMs: 0,
@@ -185,11 +206,20 @@ export async function hybridSearch(
   const client = getQdrantClient();
   const denseScoreThreshold = getDenseScoreThreshold();
 
+  const mustFilters: QdrantAppliedFilter["must"] = [
+    { key: "status", match: { value: "published" } },
+    { key: "docId", match: { any: params.selectedDocIds } },
+  ];
+
+  if (Array.isArray(params.allowedScopeUnitIds)) {
+    mustFilters.push({
+      key: "allowedUnitIds",
+      match: { any: params.allowedScopeUnitIds },
+    });
+  }
+
   const appliedFilter: QdrantAppliedFilter = {
-    must: [
-      { key: "status", match: { value: "published" } },
-      { key: "docId", match: { any: params.selectedDocIds } },
-    ],
+    must: mustFilters,
   };
 
   const querySpec: QdrantQuerySpec = {
@@ -244,6 +274,12 @@ export async function hybridSearch(
       chunkIndex: Number(payload.chunkIndex ?? 0),
       projectId: String(payload.projectId ?? ""),
       projectName: String(payload.projectName ?? ""),
+      ownerUnitId: String(payload.ownerUnitId ?? ""),
+      ownerUnitName: String(payload.ownerUnitName ?? ""),
+      visibilityLevel: (payload.visibilityLevel as VisibilityLevel) ?? "team",
+      sharedUnitIds: Array.isArray(payload.allowedUnitIds)
+        ? payload.allowedUnitIds.map(String)
+        : [],
       docTitle: String(payload.docTitle ?? ""),
       docFormat: (payload.docFormat as DocumentFormat) ?? "markdown",
       sectionTitle: String(payload.sectionTitle ?? "Bagian Dokumen"),

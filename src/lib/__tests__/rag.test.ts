@@ -17,6 +17,10 @@ const SAMPLE_SOURCES: SearchResultItem[] = [
     chunkIndex: 0,
     projectId: "proj-ahli",
     projectName: "AHLI",
+    ownerUnitId: "org-team-iip",
+    ownerUnitName: "Tim IIP",
+    visibilityLevel: "team",
+    sharedUnitIds: ["org-team-iip"],
     docTitle: "Inventaris_Server_DB_&_SR_AHLI.md",
     docFormat: "markdown",
     sectionTitle: "Daftar Server Aplikasi & IP (Dev, UAT, Pilot, Prod)",
@@ -57,7 +61,7 @@ describe("rag helpers", () => {
 
   it("menyusun konteks bernomor dan messages dengan strict grounding & batas histori", () => {
     const ctx = buildRagContext(SAMPLE_SOURCES);
-    expect(ctx).toContain("[1] Project: AHLI");
+    expect(ctx).toContain("[1] Unit: Tim IIP | Project: AHLI");
     expect(ctx).toContain("10.30.41.10");
 
     const history = Array.from({ length: 10 }, (_, idx) => ({

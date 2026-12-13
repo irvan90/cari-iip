@@ -3,8 +3,48 @@ export type DocumentStatus = "draft" | "published";
 export type ProjectColor = "primary" | "neutral" | "muted";
 export type UserRole = "admin" | "viewer";
 
+export type OrgUnitLevel =
+  | "company"
+  | "group"
+  | "division"
+  | "sub_division"
+  | "bureau"
+  | "team";
+
+export type VisibilityLevel = OrgUnitLevel | "targeted";
+export type ApprovalStatus =
+  | "not_required"
+  | "pending_approval"
+  | "approved"
+  | "rejected";
+
+export type PersonaRole = "super_admin" | "unit_admin" | "member";
+
+export interface OrgUnitRecord {
+  id: string;
+  parentId: string | null;
+  code: string;
+  name: string;
+  level: OrgUnitLevel;
+  path: string;
+  sortOrder: number;
+  createdAt: string;
+}
+
+export interface DemoPersona {
+  id: string;
+  name: string;
+  title: string;
+  role: PersonaRole;
+  orgUnitId: string;
+  unitCode: string;
+  unitName: string;
+  summary: string;
+}
+
 export interface ProjectRecord {
   id: string;
+  orgUnitId: string;
   name: string;
   description: string;
   color: ProjectColor;
@@ -23,6 +63,12 @@ export interface DocumentRecord {
   id: string;
   projectId: string;
   folderId: string | null;
+  ownerUnitId: string;
+  visibilityLevel: VisibilityLevel;
+  sharedUnitIds: string[];
+  approvalStatus: ApprovalStatus;
+  publishedBy: string | null;
+  publishedAt: string | null;
   title: string;
   format: DocumentFormat;
   status: DocumentStatus;
@@ -56,6 +102,7 @@ export interface QdrantAppliedFilter {
   must: Array<
     | { key: "status"; match: { value: "published" } }
     | { key: "docId"; match: { any: string[] } }
+    | { key: "allowedUnitIds"; match: { any: string[] } }
   >;
 }
 
@@ -78,6 +125,10 @@ export interface SearchResultItem {
   chunkIndex: number;
   projectId: string;
   projectName: string;
+  ownerUnitId: string;
+  ownerUnitName: string;
+  visibilityLevel: VisibilityLevel;
+  sharedUnitIds: string[];
   docTitle: string;
   docFormat: DocumentFormat;
   sectionTitle: string;
@@ -96,6 +147,9 @@ export interface SearchResponse {
 export interface BootstrapResponse {
   configured: boolean;
   missingEnv: string[];
+  orgUnits: OrgUnitRecord[];
+  personas: DemoPersona[];
+  activePersona: DemoPersona;
   projects: ProjectRecord[];
   folders: FolderRecord[];
   documents: DocumentRecord[];

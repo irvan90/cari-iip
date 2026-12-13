@@ -1,22 +1,33 @@
 import { asc, desc } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
-import { documents, folders, projects } from "@/db/schema";
+import { documents, folders, orgUnits, projects } from "@/db/schema";
 import { getEnvStatus, getLlmConfig } from "@/lib/env";
+import { canReadDocument } from "@/lib/org-access";
+import { DEMO_PERSONAS, resolvePersonaFromRequest } from "@/lib/personas";
 import { checkQdrantHealth } from "@/lib/qdrant";
-import { serializeDocument, serializeFolder, serializeProject } from "@/lib/serializers";
+import {
+  serializeDocument,
+  serializeFolder,
+  serializeOrgUnit,
+  serializeProject,
+} from "@/lib/serializers";
 import type { BootstrapResponse } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(request: Request) {
   const envStatus = getEnvStatus();
   const llmConfig = getLlmConfig();
+  const activePersona = resolvePersonaFromRequest(request);
 
   if (!envStatus.configured) {
     const payload: BootstrapResponse = {
       configured: false,
       missingEnv: envStatus.missingEnv,
+      orgUnits: [],
+      personas: DEMO_PERSONAS,
+      activePersona,
       projects: [],
       folders: [],
       documents: [],
@@ -30,11 +41,21 @@ export async function GET() {
 
   try {
     const db = getDb();
-    const [projectRows, folderRows, documentRows] = await Promise.all([
-      db.select().from(projects).orderBy(asc(projects.createdAt)),
-      db.select().from(folders).orderBy(asc(folders.name)),
-      db.select().from(documents).orderBy(desc(documents.updatedAt)),
-    ]);
+    const [orgUnitRows, projectRows, folderRows, documentRows] =
+      await Promise.all([
+        db
+          .select()
+          .from(orgUnits)
+          .orderBy(asc(orgUnits.sortOrder), asc(orgUnits.name)),
+        db.select().from(projects).orderBy(asc(projects.createdAt)),
+        db.select().from(folders).orderBy(asc(folders.name)),
+        db.select().from(documents).orderBy(desc(documents.updatedAt)),
+      ]);
+
+    const serializedOrgUnits = orgUnitRows.map(serializeOrgUnit);
+    const serializedDocs = documentRows
+      .map(serializeDocument)
+      .filter((doc) => canReadDocument(activePersona, doc, serializedOrgUnits));
 
     let qdrantStatus: "ready" | "error" = "ready";
     let qdrantError: string | undefined;
@@ -55,9 +76,12 @@ export async function GET() {
     const payload: BootstrapResponse = {
       configured: true,
       missingEnv: [],
+      orgUnits: serializedOrgUnits,
+      personas: DEMO_PERSONAS,
+      activePersona,
       projects: projectRows.map(serializeProject),
       folders: folderRows.map(serializeFolder),
-      documents: documentRows.map(serializeDocument),
+      documents: serializedDocs,
       qdrantStatus,
       qdrantError,
       llmConfigured: llmConfig.configured,
@@ -68,7 +92,9 @@ export async function GET() {
     return NextResponse.json(payload);
   } catch (error) {
     const message =
-      error instanceof Error ? error.message : "Gagal memuat data awal dari Neon PostgreSQL.";
+      error instanceof Error
+        ? error.message
+        : "Gagal memuat data awal dari Neon PostgreSQL.";
     return NextResponse.json(
       {
         error: message,
