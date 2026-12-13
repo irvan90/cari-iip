@@ -85,8 +85,8 @@ export function SmartSearchView({
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 md:px-8 md:py-8">
       {/* Header & Command Search Panel */}
       <div>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0 flex-1">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0 sm:flex-1">
             <h1 className="headline-sm text-[#292A2E]">
               Pencarian Pengetahuan Kontekstual
             </h1>
@@ -99,7 +99,7 @@ export function SmartSearchView({
             variant="secondary"
             size="compact"
             onClick={onOpenMobileScope}
-            className="lg:hidden"
+            className="self-start shrink-0 lg:hidden"
           >
             <Filter className="h-3.5 w-3.5" aria-hidden="true" />
             <span>

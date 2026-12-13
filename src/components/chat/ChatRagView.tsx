@@ -91,8 +91,16 @@ export function ChatRagView({
   const [input, setInput] = useState("");
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const prevMessageCountRef = useRef(messages.length);
   const stickToBottomRef = useRef(true);
+
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(140, Math.max(42, el.scrollHeight))}px`;
+  }, [input]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -137,11 +145,11 @@ export function ChatRagView({
   };
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-140px)] max-w-4xl flex-col px-4 pt-6 md:px-8 md:pt-8">
+    <div className="mx-auto flex min-h-[calc(100dvh-105px)] max-w-4xl flex-col px-4 pt-5 md:px-8 md:pt-8 lg:min-h-[calc(100dvh-70px)]">
       {/* Header */}
       <div className="border-b border-[#E5E7EB] pb-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0 flex-1">
+        <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+          <div className="min-w-0 md:flex-1">
             <h1 className="headline-sm text-[#292A2E]">
               Chat RAG Kontekstual
             </h1>
@@ -150,7 +158,7 @@ export function ChatRagView({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
             <Button
               variant="secondary"
               size="compact"
@@ -289,7 +297,7 @@ LLM_API_KEY="opsional-jika-endpoint-pakai-bearer-token"`}
                   className="min-w-0 space-y-3 border-[#E5E7EB] bg-[#FFFFFF]"
                 >
                   {/* Assistant Header */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] pb-2.5">
+                  <div className="flex flex-col gap-2 border-b border-[#E5E7EB] pb-2.5 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                       <span className="label-md text-[#1559BC]">CARI·IIP</span>
                       {msg.model && (
@@ -477,13 +485,14 @@ LLM_API_KEY="opsional-jika-endpoint-pakai-bearer-token"`}
       {/* Grounded Single-Container Composer Dock */}
       <form
         onSubmit={handleSubmit}
-        className="sticky bottom-0 z-10 -mx-4 border-t border-[#E5E7EB] bg-[#FFFFFF] px-4 py-3 md:-mx-8 md:px-8"
+        className="sticky bottom-0 z-10 -mx-4 border-t border-[#E5E7EB] bg-[#FFFFFF] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:-mx-8 md:px-8"
       >
         <label htmlFor="chat-rag-input" className="sr-only">
           Tulis pertanyaan untuk Chat RAG
         </label>
         <div className="flex items-end gap-2 rounded-[8px] border border-[#D1D5DB] bg-[#FFFFFF] p-1.5 transition-colors focus-within:border-[#1868DB] focus-within:ring-2 focus-within:ring-[#1868DB]/25">
           <textarea
+            ref={textareaRef}
             id="chat-rag-input"
             rows={1}
             value={input}
@@ -497,10 +506,10 @@ LLM_API_KEY="opsional-jika-endpoint-pakai-bearer-token"`}
             }}
             placeholder={
               llmConfigured
-                ? "Tanyakan sesuatu tentang AHLI, DADU, PortalKu, atau ForumKu..."
-                : "Isi LLM_BASE_URL dan LLM_MODEL untuk mengaktifkan Chat RAG..."
+                ? "Tulis pertanyaan untuk Chat RAG..."
+                : "Konfigurasi LLM_BASE_URL & LLM_MODEL dulu..."
             }
-            className="body-sm min-h-[42px] max-h-[140px] flex-1 resize-y bg-transparent px-2.5 py-2 text-[#292A2E] placeholder:text-[#666870] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-65"
+            className="body-sm min-h-[42px] max-h-[140px] min-w-0 flex-1 resize-none overflow-y-auto bg-transparent px-2.5 py-2.5 leading-5 text-[#292A2E] placeholder:text-[#666870] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-65"
           />
 
           {isStreaming ? (
