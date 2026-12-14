@@ -1,7 +1,7 @@
 import type { DemoPersona } from "@/lib/types";
 
 export const DEMO_PERSONA_HEADER = "x-demo-persona-id";
-export const DEFAULT_PERSONA_ID = "super-admin";
+export const DEFAULT_PERSONA_ID = "member-iip";
 
 export const DEMO_PERSONAS: DemoPersona[] = [
   {
