@@ -94,7 +94,7 @@ export function DocumentViewerDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#292A2E]/40"
+      className="fixed inset-0 z-50 flex justify-end bg-[#18181B]/40"
       role="dialog"
       aria-modal="true"
       aria-label={document.title}
@@ -102,18 +102,18 @@ export function DocumentViewerDrawer({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex h-full w-full max-w-3xl flex-col border-l border-[#E5E7EB] bg-[#FFFFFF] shadow-[0_12px_32px_rgba(41,42,46,0.16)]">
+      <div className="flex h-full w-full max-w-3xl flex-col border-l border-[#E4E6EB] bg-[#FFFFFF] shadow-[0_12px_32px_rgba(24, 24, 27,0.16)]">
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-[#E5E7EB] px-5 py-4 sm:px-6">
+        <div className="flex items-start justify-between gap-4 border-b border-[#E4E6EB] px-5 py-4 sm:px-6">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2 text-[12px] text-[#575962]">
+            <div className="flex flex-wrap items-center gap-2 text-[12px] text-[#52525B]">
               {(() => {
                 const ownerUnit = orgUnits.find(
                   (u) => u.id === document.ownerUnitId
                 );
                 return ownerUnit ? (
                   <>
-                    <span className="rounded-[4px] border border-[#D1D5DB] bg-[#F7F8FA] px-1.5 py-0.5 font-mono text-[10.5px] text-[#575962]">
+                    <span className="rounded-[4px] border border-[#CFD4DC] bg-[#F6F7F9] px-1.5 py-0.5 font-mono text-[10.5px] text-[#52525B]">
                       {ownerUnit.name}
                     </span>
                     <span aria-hidden="true">·</span>
@@ -122,12 +122,12 @@ export function DocumentViewerDrawer({
               })()}
               {project && (
                 <>
-                  <span className="label-sm text-[#292A2E]">{project.name}</span>
+                  <span className="label-sm text-[#18181B]">{project.name}</span>
                   <span aria-hidden="true">·</span>
                 </>
               )}
               <Chip variant="outline" shape="tag" className="py-0.5 text-[11px]">
-                <Share2 className="h-3 w-3 text-[#575962]" aria-hidden="true" />
+                <Share2 className="h-3 w-3 text-[#52525B]" aria-hidden="true" />
                 <span>{formatVisibilitySummary(document, orgUnits)}</span>
               </Chip>
               <span aria-hidden="true">·</span>
@@ -150,10 +150,10 @@ export function DocumentViewerDrawer({
                 </Chip>
               )}
             </div>
-            <h2 className="headline-sm mt-2 break-words [overflow-wrap:anywhere] text-[#292A2E]">
+            <h2 className="headline-sm mt-2 break-words [overflow-wrap:anywhere] text-[#18181B]">
               {document.title}
             </h2>
-            <p className="caption mt-1 text-[#575962]">
+            <p className="caption mt-1 text-[#52525B]">
               Penulis: {document.author} · Terakhir diperbarui{" "}
               {new Date(document.updatedAt).toLocaleString("id-ID", {
                 dateStyle: "medium",
@@ -166,7 +166,7 @@ export function DocumentViewerDrawer({
             type="button"
             onClick={onClose}
             aria-label="Tutup dokumen"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#575962] hover:bg-[#F7F8FA] hover:text-[#292A2E] active:bg-[#ECEEF2] cursor-pointer"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[6px] text-[#52525B] hover:bg-[#F6F7F9] hover:text-[#18181B] active:bg-[#ECEEF1] cursor-pointer"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -185,7 +185,7 @@ export function DocumentViewerDrawer({
                 ref={isMatch ? highlightRef : undefined}
                 className={
                   isMatch
-                    ? "rounded-[8px] border border-[#1868DB]/45 border-l-4 border-l-[#1868DB] bg-[#F7F8FA] p-4"
+                    ? "rounded-[8px] border border-[#0066AE]/45 border-l-4 border-l-[#0066AE] bg-[#F6F7F9] p-4"
                     : "rounded-[8px] p-1"
                 }
               >

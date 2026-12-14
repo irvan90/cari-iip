@@ -774,7 +774,7 @@ export function CariIipApp() {
   );
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FFFFFF] text-[#292A2E]">
+    <div className="flex min-h-screen flex-col bg-[#FFFFFF] text-[#18181B]">
       <a href="#main-content" className="skip-link">
         Langsung ke konten utama
       </a>
@@ -801,10 +801,10 @@ export function CariIipApp() {
         {loading ? (
           <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3">
             <Loader2
-              className="h-7 w-7 animate-spin text-[#1868DB]"
+              className="h-7 w-7 animate-spin text-[#0066AE]"
               aria-hidden="true"
             />
-            <p className="body-sm text-[#575962]">
+            <p className="body-sm text-[#52525B]">
               Menghubungkan ke Neon PostgreSQL &amp; Qdrant Cloud...
             </p>
           </div>
@@ -848,7 +848,7 @@ export function CariIipApp() {
             <div className="min-w-0 flex-1">
               {qdrantStatus === "error" && qdrantError && (
                 <div className="mx-auto max-w-4xl px-4 pt-6 md:px-8">
-                  <div className="rounded-[8px] border border-[#D04437]/40 bg-[#FEF2F1] p-3 text-[13px] text-[#292A2E]">
+                  <div className="rounded-[8px] border border-[#D04437]/40 bg-[#FEF2F1] p-3 text-[13px] text-[#18181B]">
                     <span className="font-medium text-[#B42318]">
                       Peringatan Qdrant:{" "}
                     </span>
@@ -956,11 +956,11 @@ export function CariIipApp() {
       </main>
 
       {/* Public Sandbox Footer Disclaimer */}
-      <footer className="border-t border-[#E5E7EB] bg-[#F7F8FA] px-4 py-3.5 md:px-6">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 text-[12px] text-[#575962]">
+      <footer className="border-t border-[#E4E6EB] bg-[#F6F7F9] px-4 py-3.5 md:px-6">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 text-[12px] text-[#52525B]">
           <span>
-            <strong className="font-semibold text-[#292A2E]">CARI·IIP</strong> ·
-            Enterprise Dynamic Scope &amp; Chat RAG (OpenAI-Compatible)
+            <strong className="font-semibold text-[#18181B]">CARI by IIP</strong> ·
+            Context Aware Retrieval Intelligence
           </span>
           <span>
             Public Sandbox · 100% Data Dummy (PT Contoh Enterprise Digital)
@@ -1127,12 +1127,12 @@ export function CariIipApp() {
         maxWidthClass="max-w-md"
       >
         <div className="space-y-4">
-          <div className="flex items-start gap-3 rounded-[8px] border border-[#E5E7EB] bg-[#F7F8FA] p-3">
+          <div className="flex items-start gap-3 rounded-[8px] border border-[#E4E6EB] bg-[#F6F7F9] p-3">
             <AlertTriangle
-              className="mt-0.5 h-5 w-5 shrink-0 text-[#1868DB]"
+              className="mt-0.5 h-5 w-5 shrink-0 text-[#0066AE]"
               aria-hidden="true"
             />
-            <p className="body-sm text-[#292A2E]">
+            <p className="body-sm text-[#18181B]">
               Aksi ini akan mengembalikan isi Neon PostgreSQL dan Qdrant
               collection <code>cari_iip_chunks</code> ke struktur organisasi 6
               level (PT Contoh Enterprise Digital), 9 space/project, dan 23
@@ -1173,7 +1173,7 @@ export function CariIipApp() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 w-[calc(100vw-2.5rem)] max-w-[420px] rounded-[8px] border border-[#D1D5DB] bg-[#FFFFFF] px-4 py-3 shadow-[0_12px_32px_rgba(41,42,46,0.14)]"
+          className="fixed bottom-5 right-5 z-50 w-[calc(100vw-2.5rem)] max-w-[420px] rounded-[8px] border border-[#CFD4DC] bg-[#FFFFFF] px-4 py-3 shadow-[0_12px_32px_rgba(24, 24, 27,0.14)]"
         >
           <div className="flex items-start gap-2.5">
             {toast.type === "error" ? (
@@ -1183,18 +1183,18 @@ export function CariIipApp() {
               />
             ) : (
               <CheckCircle2
-                className="mt-0.5 h-4 w-4 shrink-0 text-[#1868DB]"
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#0066AE]"
                 aria-hidden="true"
               />
             )}
-            <p className="body-sm flex-1 min-w-0 break-words text-[#292A2E]">
+            <p className="body-sm flex-1 min-w-0 break-words text-[#18181B]">
               {toast.message}
             </p>
             <button
               type="button"
               onClick={() => setToast(null)}
               aria-label="Tutup notifikasi"
-              className="flex h-9 w-9 shrink-0 -mr-1.5 -mt-1 items-center justify-center rounded-full text-[#575962] hover:bg-[#F7F8FA] hover:text-[#292A2E] cursor-pointer"
+              className="flex h-9 w-9 shrink-0 -mr-1.5 -mt-1 items-center justify-center rounded-[6px] text-[#52525B] hover:bg-[#F6F7F9] hover:text-[#18181B] cursor-pointer"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>

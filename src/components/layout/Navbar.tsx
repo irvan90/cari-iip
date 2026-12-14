@@ -103,22 +103,22 @@ export function Navbar({
       aria-label="Pilih Persona Simulasi Akses"
       className={
         isMobile
-          ? "fixed inset-x-3 top-[60px] z-50 mx-auto max-w-[360px] rounded-[8px] border border-[#D1D5DB] bg-[#FFFFFF] p-2 shadow-[0_12px_32px_rgba(41,42,46,0.16)]"
-          : "absolute right-0 top-full z-50 mt-2 w-[350px] rounded-[8px] border border-[#D1D5DB] bg-[#FFFFFF] p-2 shadow-[0_12px_32px_rgba(41,42,46,0.16)]"
+          ? "fixed inset-x-3 top-[60px] z-50 mx-auto max-w-[360px] rounded-[8px] border border-[#CFD4DC] bg-[#FFFFFF] p-2 shadow-[0_12px_32px_rgba(24, 24, 27,0.16)]"
+          : "absolute right-0 top-full z-50 mt-2 w-[350px] rounded-[8px] border border-[#CFD4DC] bg-[#FFFFFF] p-2 shadow-[0_12px_32px_rgba(24, 24, 27,0.16)]"
       }
     >
-      <div className="border-b border-[#E5E7EB] px-2.5 py-2">
-        <p className="label-sm text-[#292A2E]">
+      <div className="border-b border-[#E4E6EB] px-2.5 py-2">
+        <p className="label-sm text-[#18181B]">
           Simulasi Persona &amp; Unit Kerja
         </p>
-        <p className="caption mt-0.5 text-[#575962]">
+        <p className="caption mt-0.5 text-[#52525B]">
           Uji permission hierarki (Company ke Team) dan isolasi Qdrant dalam 1 klik.
         </p>
       </div>
 
       <div className="max-h-[380px] space-y-2 overflow-y-auto py-2">
         <div>
-          <p className="caption px-2.5 pb-1 font-medium text-[#575962]">
+          <p className="caption px-2.5 pb-1 font-medium text-[#52525B]">
             Mode Admin (Bisa Publish &amp; Kelola Unit)
           </p>
           <div className="space-y-0.5">
@@ -134,14 +134,14 @@ export function Navbar({
                   }}
                   className={`flex w-full items-start gap-2.5 rounded-[8px] px-2.5 py-2 text-left transition-colors cursor-pointer ${
                     isSelected
-                      ? "bg-[#EDF4FF] text-[#1559BC]"
-                      : "text-[#292A2E] hover:bg-[#F7F8FA]"
+                      ? "bg-[#EBF4FB] text-[#00528C]"
+                      : "text-[#18181B] hover:bg-[#F6F7F9]"
                   }`}
                 >
                   <PersonaRoleIcon
                     role={persona.role}
                     className={`mt-0.5 h-4 w-4 shrink-0 ${
-                      isSelected ? "text-[#1559BC]" : "text-[#575962]"
+                      isSelected ? "text-[#00528C]" : "text-[#52525B]"
                     }`}
                   />
                   <div className="min-w-0 flex-1">
@@ -149,17 +149,17 @@ export function Navbar({
                       <span className="label-sm font-semibold">
                         {persona.name}
                       </span>
-                      <span className="font-mono text-[11px] text-[#666870]">
+                      <span className="font-mono text-[11px] text-[#65656F]">
                         {persona.unitCode}
                       </span>
                     </div>
-                    <p className="caption mt-0.5 leading-4 text-[#575962]">
+                    <p className="caption mt-0.5 leading-4 text-[#52525B]">
                       {persona.summary}
                     </p>
                   </div>
                   {isSelected && (
                     <Check
-                      className="mt-0.5 h-4 w-4 shrink-0 text-[#1868DB]"
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[#0066AE]"
                       aria-hidden="true"
                     />
                   )}
@@ -169,8 +169,8 @@ export function Navbar({
           </div>
         </div>
 
-        <div className="border-t border-[#E5E7EB] pt-2">
-          <p className="caption px-2.5 pb-1 font-medium text-[#575962]">
+        <div className="border-t border-[#E4E6EB] pt-2">
+          <p className="caption px-2.5 pb-1 font-medium text-[#52525B]">
             Mode Member (Read-Only, Draft Tersembunyi)
           </p>
           <div className="space-y-0.5">
@@ -186,14 +186,14 @@ export function Navbar({
                   }}
                   className={`flex w-full items-start gap-2.5 rounded-[8px] px-2.5 py-2 text-left transition-colors cursor-pointer ${
                     isSelected
-                      ? "bg-[#EDF4FF] text-[#1559BC]"
-                      : "text-[#292A2E] hover:bg-[#F7F8FA]"
+                      ? "bg-[#EBF4FB] text-[#00528C]"
+                      : "text-[#18181B] hover:bg-[#F6F7F9]"
                   }`}
                 >
                   <PersonaRoleIcon
                     role={persona.role}
                     className={`mt-0.5 h-4 w-4 shrink-0 ${
-                      isSelected ? "text-[#1559BC]" : "text-[#575962]"
+                      isSelected ? "text-[#00528C]" : "text-[#52525B]"
                     }`}
                   />
                   <div className="min-w-0 flex-1">
@@ -201,17 +201,17 @@ export function Navbar({
                       <span className="label-sm font-semibold">
                         {persona.name}
                       </span>
-                      <span className="font-mono text-[11px] text-[#666870]">
+                      <span className="font-mono text-[11px] text-[#65656F]">
                         {persona.unitCode}
                       </span>
                     </div>
-                    <p className="caption mt-0.5 leading-4 text-[#575962]">
+                    <p className="caption mt-0.5 leading-4 text-[#52525B]">
                       {persona.summary}
                     </p>
                   </div>
                   {isSelected && (
                     <Check
-                      className="mt-0.5 h-4 w-4 shrink-0 text-[#1868DB]"
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[#0066AE]"
                       aria-hidden="true"
                     />
                   )}
@@ -225,15 +225,15 @@ export function Navbar({
   );
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#E5E7EB] bg-[#FFFFFF]">
+    <header className="sticky top-0 z-30 border-b border-[#E4E6EB] bg-[#FFFFFF]">
       <div className="mx-auto flex max-w-[1440px] flex-col lg:h-[68px] lg:flex-row lg:items-center lg:justify-between lg:gap-4 lg:px-6">
         {/* Top Row on Mobile & Tablet / Left+Center on Desktop */}
-        <div className="flex h-14 items-center justify-between gap-2 px-3 sm:px-4 lg:h-full lg:flex-1 lg:justify-start lg:gap-5 lg:px-0">
+        <div className="flex h-14 items-center justify-between gap-1.5 px-2.5 sm:gap-2 sm:px-4 lg:h-full lg:flex-1 lg:justify-start lg:gap-5 lg:px-0">
           <button
             type="button"
             onClick={() => onChangeTab("search")}
             className="shrink-0 cursor-pointer text-left"
-            aria-label="CARI·IIP Beranda Smart Search"
+            aria-label="CARI by IIP Beranda Smart Search"
           >
             <span className="hidden lg:inline-flex">
               <CariIipLogo />
@@ -245,7 +245,7 @@ export function Navbar({
 
           <span
             aria-hidden="true"
-            className="hidden h-5 w-px shrink-0 bg-[#E5E7EB] lg:block"
+            className="hidden h-5 w-px shrink-0 bg-[#E4E6EB] lg:block"
           />
 
           {/* Desktop Navigation Underline Tabs */}
@@ -265,8 +265,8 @@ export function Navbar({
                 onClick={() => onChangeTab("search")}
                 className={`label-md inline-flex h-full items-center gap-2 whitespace-nowrap border-b-2 px-3 transition-colors cursor-pointer ${
                   activeTab === "search"
-                    ? "border-[#1868DB] text-[#1559BC]"
-                    : "border-transparent text-[#575962] hover:text-[#292A2E]"
+                    ? "border-[#0066AE] text-[#00528C]"
+                    : "border-transparent text-[#52525B] hover:text-[#18181B]"
                 }`}
               >
                 <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -280,8 +280,8 @@ export function Navbar({
                 onClick={() => onChangeTab("chat")}
                 className={`label-md inline-flex h-full items-center gap-2 whitespace-nowrap border-b-2 px-3 transition-colors cursor-pointer ${
                   activeTab === "chat"
-                    ? "border-[#1868DB] text-[#1559BC]"
-                    : "border-transparent text-[#575962] hover:text-[#292A2E]"
+                    ? "border-[#0066AE] text-[#00528C]"
+                    : "border-transparent text-[#52525B] hover:text-[#18181B]"
                 }`}
               >
                 <MessageSquareText
@@ -298,8 +298,8 @@ export function Navbar({
                 onClick={() => onChangeTab("knowledge")}
                 className={`label-md inline-flex h-full items-center gap-2 whitespace-nowrap border-b-2 px-3 transition-colors cursor-pointer ${
                   activeTab === "knowledge"
-                    ? "border-[#1868DB] text-[#1559BC]"
-                    : "border-transparent text-[#575962] hover:text-[#292A2E]"
+                    ? "border-[#0066AE] text-[#00528C]"
+                    : "border-transparent text-[#52525B] hover:text-[#18181B]"
                 }`}
               >
                 <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -309,23 +309,23 @@ export function Navbar({
           </nav>
 
           {/* Mobile & Tablet Compact Controls */}
-          <div className="flex shrink-0 items-center gap-1 sm:gap-2 lg:hidden">
-            <div ref={mobileMenuRef} className="relative">
+          <div className="flex min-w-0 items-center justify-end gap-1 sm:gap-2 lg:hidden">
+            <div ref={mobileMenuRef} className="relative min-w-0">
               <button
                 type="button"
                 onClick={() => setPersonaOpen((prev) => !prev)}
                 aria-expanded={personaOpen}
                 aria-haspopup="dialog"
                 aria-label={`Ganti persona demo (aktif: ${activePersona.name})`}
-                className="inline-flex h-10 max-w-[168px] items-center gap-1.5 rounded-[6px] border border-[#D1D5DB] bg-[#F7F8FA] px-2.5 text-[#292A2E] hover:border-[#9CA3AF] tactile-btn cursor-pointer"
+                className="inline-flex h-10 max-w-full items-center gap-1 rounded-[6px] border border-[#CFD4DC] bg-[#F6F7F9] px-2 sm:gap-1.5 sm:px-2.5 sm:max-w-[168px] text-[#18181B] hover:border-[#9CA3AF] tactile-btn cursor-pointer"
               >
                 <PersonaRoleIcon
                   role={activePersona.role}
-                  className="h-3.5 w-3.5 shrink-0 text-[#1559BC]"
+                  className="h-3.5 w-3.5 shrink-0 text-[#00528C]"
                 />
                 <span className="label-sm truncate">{activePersona.name}</span>
                 <ChevronDown
-                  className="h-3.5 w-3.5 shrink-0 text-[#575962]"
+                  className="h-3.5 w-3.5 shrink-0 text-[#52525B]"
                   aria-hidden="true"
                 />
               </button>
@@ -338,7 +338,7 @@ export function Navbar({
               onClick={onOpenGuide}
               aria-label="Buka Panduan Skenario Uji Coba"
               title="Panduan Uji Coba"
-              className="inline-flex h-11 w-11 sm:w-auto sm:px-3.5 sm:gap-1.5 items-center justify-center rounded-[6px] border border-[#1868DB] text-[#1868DB] hover:bg-[#EDF4FF] active:bg-[#DCE9FC] tactile-btn cursor-pointer"
+              className="inline-flex h-10 w-10 shrink-0 sm:h-11 sm:w-auto sm:px-3.5 sm:gap-1.5 items-center justify-center rounded-[6px] border border-[#0066AE] text-[#0066AE] hover:bg-[#EBF4FB] active:bg-[#D8EAF8] tactile-btn cursor-pointer"
             >
               <Compass className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="label-sm hidden sm:inline whitespace-nowrap">
@@ -353,7 +353,7 @@ export function Navbar({
                 disabled={isResetting}
                 aria-label="Reset data sandbox ke awal"
                 title="Reset Data"
-                className="inline-flex h-11 w-10 sm:w-auto sm:px-3 sm:gap-1.5 items-center justify-center rounded-[6px] text-[#292A2E] hover:bg-[#F7F8FA] active:bg-[#ECEEF2] disabled:text-[#666870] tactile-btn cursor-pointer"
+                className="inline-flex h-10 w-9 shrink-0 sm:h-11 sm:w-auto sm:px-3 sm:gap-1.5 items-center justify-center rounded-[6px] text-[#18181B] hover:bg-[#F6F7F9] active:bg-[#ECEEF1] disabled:text-[#65656F] tactile-btn cursor-pointer"
               >
                 <RotateCcw
                   className={`h-4 w-4 shrink-0 ${isResetting ? "animate-spin" : ""}`}
@@ -370,7 +370,7 @@ export function Navbar({
         {/* Mobile & Tablet Row 2: Equal-Width Underline Tabs */}
         <nav
           aria-label="Navigasi utama mobile"
-          className="border-t border-[#E5E7EB] lg:hidden"
+          className="border-t border-[#E4E6EB] lg:hidden"
         >
           <div
             role="tablist"
@@ -384,8 +384,8 @@ export function Navbar({
               onClick={() => onChangeTab("search")}
               className={`inline-flex h-full items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-2 text-[13px] font-medium transition-colors cursor-pointer ${
                 activeTab === "search"
-                  ? "border-[#1868DB] bg-[#EDF4FF]/50 text-[#1559BC]"
-                  : "border-transparent text-[#575962] hover:text-[#292A2E]"
+                  ? "border-[#0066AE] bg-[#EBF4FB]/50 text-[#00528C]"
+                  : "border-transparent text-[#52525B] hover:text-[#18181B]"
               }`}
             >
               <Search
@@ -403,8 +403,8 @@ export function Navbar({
               onClick={() => onChangeTab("chat")}
               className={`inline-flex h-full items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-2 text-[13px] font-medium transition-colors cursor-pointer ${
                 activeTab === "chat"
-                  ? "border-[#1868DB] bg-[#EDF4FF]/50 text-[#1559BC]"
-                  : "border-transparent text-[#575962] hover:text-[#292A2E]"
+                  ? "border-[#0066AE] bg-[#EBF4FB]/50 text-[#00528C]"
+                  : "border-transparent text-[#52525B] hover:text-[#18181B]"
               }`}
             >
               <MessageSquareText
@@ -421,8 +421,8 @@ export function Navbar({
               onClick={() => onChangeTab("knowledge")}
               className={`inline-flex h-full items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-2 text-[13px] font-medium transition-colors cursor-pointer ${
                 activeTab === "knowledge"
-                  ? "border-[#1868DB] bg-[#EDF4FF]/50 text-[#1559BC]"
-                  : "border-transparent text-[#575962] hover:text-[#292A2E]"
+                  ? "border-[#0066AE] bg-[#EBF4FB]/50 text-[#00528C]"
+                  : "border-transparent text-[#52525B] hover:text-[#18181B]"
               }`}
             >
               <BookOpen
@@ -444,20 +444,20 @@ export function Navbar({
               aria-expanded={personaOpen}
               aria-haspopup="dialog"
               aria-label={`Simulasi persona aktif: ${activePersona.name}`}
-              className="inline-flex h-9 items-center gap-2 rounded-[6px] border border-[#D1D5DB] bg-[#F7F8FA] pl-3 pr-2.5 text-[#292A2E] hover:border-[#9CA3AF] hover:bg-[#ECEEF2]/60 tactile-btn cursor-pointer"
+              className="inline-flex h-9 items-center gap-2 rounded-[6px] border border-[#CFD4DC] bg-[#F6F7F9] pl-3 pr-2.5 text-[#18181B] hover:border-[#9CA3AF] hover:bg-[#ECEEF1]/60 tactile-btn cursor-pointer"
             >
               <PersonaRoleIcon
                 role={activePersona.role}
-                className="h-3.5 w-3.5 shrink-0 text-[#1559BC]"
+                className="h-3.5 w-3.5 shrink-0 text-[#00528C]"
               />
               <span className="label-sm font-medium whitespace-nowrap">
                 {activePersona.name}
               </span>
-              <span className="text-[12px] text-[#575962]">
+              <span className="text-[12px] text-[#52525B]">
                 · {roleLabelShort(activePersona.role)}
               </span>
               <ChevronDown
-                className="h-3.5 w-3.5 shrink-0 text-[#575962]"
+                className="h-3.5 w-3.5 shrink-0 text-[#52525B]"
                 aria-hidden="true"
               />
             </button>
@@ -484,7 +484,7 @@ export function Navbar({
               disabled={isResetting}
               aria-label="Reset data sandbox ke awal"
               title="Reset Data ke Seed Awal"
-              className="border border-[#E5E7EB] px-3"
+              className="border border-[#E4E6EB] px-3"
             >
               <RotateCcw
                 className={`h-3.5 w-3.5 shrink-0 ${isResetting ? "animate-spin" : ""}`}

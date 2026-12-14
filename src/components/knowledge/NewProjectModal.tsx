@@ -94,7 +94,7 @@ export function NewProjectModal({
         <div>
           <label
             htmlFor="new-project-unit"
-            className="label-sm mb-1 block text-[#292A2E]"
+            className="label-sm mb-1 block text-[#18181B]"
           >
             Unit Organisasi Pemilik
           </label>
@@ -114,7 +114,7 @@ export function NewProjectModal({
         <div>
           <label
             htmlFor="new-project-name"
-            className="label-sm mb-1 block text-[#292A2E]"
+            className="label-sm mb-1 block text-[#18181B]"
           >
             Nama Space / Project
           </label>
@@ -130,7 +130,7 @@ export function NewProjectModal({
         <div>
           <label
             htmlFor="new-project-description"
-            className="label-sm mb-1 block text-[#292A2E]"
+            className="label-sm mb-1 block text-[#18181B]"
           >
             Deskripsi Singkat
           </label>
@@ -145,7 +145,7 @@ export function NewProjectModal({
         <div>
           <label
             htmlFor="new-project-color"
-            className="label-sm mb-1 block text-[#292A2E]"
+            className="label-sm mb-1 block text-[#18181B]"
           >
             Penanda Project
           </label>
@@ -154,9 +154,9 @@ export function NewProjectModal({
             value={color}
             onChange={(e) => setColor(e.target.value as ProjectColor)}
           >
-            <option value="primary">Biru Utama (#1868DB)</option>
-            <option value="neutral">Abu Arang (#292A2E)</option>
-            <option value="muted">Abu Halus (#666870)</option>
+            <option value="primary">Biru Utama (#0066AE)</option>
+            <option value="neutral">Abu Arang (#18181B)</option>
+            <option value="muted">Abu Halus (#65656F)</option>
           </Select>
         </div>
 

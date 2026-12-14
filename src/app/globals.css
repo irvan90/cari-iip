@@ -1,25 +1,25 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-primary: #1868DB;
-  --color-primary-hover: #1559BC;
-  --color-primary-tint: #EDF4FF;
-  --color-secondary: #292A2E;
-  --color-tertiary: #E5E7EB;
+  --color-primary: #0066AE;
+  --color-primary-hover: #00528C;
+  --color-primary-tint: #EBF4FB;
+  --color-secondary: #18181B;
+  --color-tertiary: #E4E6EB;
   --color-neutral: #FFFFFF;
   --color-surface: #FFFFFF;
-  --color-on-surface: #292A2E;
-  --color-text-secondary: #575962;
-  --color-text-muted: #666870;
+  --color-on-surface: #18181B;
+  --color-text-secondary: #52525B;
+  --color-text-muted: #65656F;
   --color-background: #FFFFFF;
-  --color-border: #E5E7EB;
-  --color-muted: #F7F8FA;
+  --color-border: #E4E6EB;
+  --color-muted: #F6F7F9;
   --color-error: #D04437;
   --color-error-text: #B42318;
   --color-error-surface: #FEF2F1;
 
-  --font-display: "Charlie Display", "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-text: "Charlie Text", "IBM Plex Sans", system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-text: "IBM Plex Sans", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --radius-none: 0px;
@@ -43,7 +43,7 @@
   html,
   body {
     background-color: #FFFFFF;
-    color: #292A2E;
+    color: #18181B;
     font-family: var(--font-text);
   }
 
@@ -81,7 +81,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid #1868DB;
+    outline: 2px solid #0066AE;
     outline-offset: 2px;
   }
 }
@@ -90,7 +90,7 @@
   position: absolute;
   top: -48px;
   left: 16px;
-  background-color: #1868DB;
+  background-color: #0066AE;
   color: #FFFFFF;
   padding: 8px 16px;
   border-radius: 6px;
@@ -134,7 +134,7 @@
 @media (hover: hover) and (pointer: fine) {
   .tactile-card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(41, 42, 46, 0.06);
+    box-shadow: 0 6px 20px rgba(24, 24, 27, 0.06);
   }
 }
 
@@ -160,7 +160,7 @@
   }
 }
 
-/* Atlassian Clear Work Typography Tokens */
+/* CARI by IIP Typography Tokens */
 .headline-display {
   font-family: var(--font-display);
   font-size: clamp(2.25rem, 1.8rem + 2vw, 4rem);
@@ -189,8 +189,8 @@
   font-family: var(--font-display);
   font-size: clamp(1.375rem, 1.15rem + 0.9vw, 1.6875rem);
   font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: -0.25px;
+  line-height: 1.22;
+  letter-spacing: -0.025em;
 }
 
 .body-lg {
@@ -235,9 +235,9 @@
 
 .label-sm {
   font-family: var(--font-text);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 500;
-  line-height: 16px;
+  line-height: 17px;
   letter-spacing: 0px;
 }
 
@@ -251,7 +251,7 @@
 
 /* Clean Markdown Styles for Search Snippets & Document Viewer */
 .cari-markdown {
-  color: #292A2E;
+  color: #18181B;
   font-size: 14px;
   line-height: 22px;
   overflow-wrap: anywhere;
@@ -272,7 +272,7 @@
   font-weight: 600;
   line-height: 26px;
   margin: 16px 0 8px;
-  color: #292A2E;
+  color: #18181B;
 }
 
 .cari-markdown h2 {
@@ -281,7 +281,7 @@
   font-weight: 600;
   line-height: 24px;
   margin: 14px 0 6px;
-  color: #292A2E;
+  color: #18181B;
 }
 
 .cari-markdown h3 {
@@ -289,7 +289,7 @@
   font-weight: 600;
   line-height: 20px;
   margin: 12px 0 4px;
-  color: #292A2E;
+  color: #18181B;
 }
 
 .cari-markdown p {
@@ -315,17 +315,17 @@
 }
 
 .cari-markdown code {
-  background-color: #F7F8FA;
-  border: 1px solid #E5E7EB;
+  background-color: #F6F7F9;
+  border: 1px solid #E4E6EB;
   border-radius: 4px;
   padding: 1px 5px;
   font-size: 12.5px;
-  color: #292A2E;
+  color: #18181B;
 }
 
 .cari-markdown pre {
-  background-color: #F7F8FA;
-  border: 1px solid #E5E7EB;
+  background-color: #F6F7F9;
+  border: 1px solid #E4E6EB;
   border-radius: 6px;
   padding: 12px;
   overflow-x: auto;
@@ -353,26 +353,26 @@
 
 .cari-markdown th,
 .cari-markdown td {
-  border: 1px solid #E5E7EB;
+  border: 1px solid #E4E6EB;
   padding: 6px 10px;
   text-align: left;
   vertical-align: top;
 }
 
 .cari-markdown th {
-  background-color: #F7F8FA;
+  background-color: #F6F7F9;
   font-weight: 500;
 }
 
 .cari-markdown blockquote {
-  border-left: 3px solid #1868DB;
-  background-color: #F7F8FA;
+  border-left: 3px solid #0066AE;
+  background-color: #F6F7F9;
   padding: 8px 12px;
   margin: 10px 0;
   border-radius: 0 4px 4px 0;
 }
 
 .cari-markdown a {
-  color: #1559BC;
+  color: #00528C;
   text-decoration: underline;
 }

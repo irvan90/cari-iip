@@ -49,7 +49,7 @@ export function ReviewerGuideDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#292A2E]/40"
+      className="fixed inset-0 z-50 flex justify-end bg-[#18181B]/40"
       role="dialog"
       aria-modal="true"
       aria-label="Panduan Uji Coba Reviewer"
@@ -57,17 +57,17 @@ export function ReviewerGuideDrawer({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex h-full w-full max-w-[540px] flex-col border-l border-[#E5E7EB] bg-[#FFFFFF] shadow-[0_12px_32px_rgba(41,42,46,0.16)]">
+      <div className="flex h-full w-full max-w-[540px] flex-col border-l border-[#E4E6EB] bg-[#FFFFFF] shadow-[0_12px_32px_rgba(24, 24, 27,0.16)]">
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-[#E5E7EB] px-5 py-4 sm:px-6">
+        <div className="flex items-start justify-between gap-3 border-b border-[#E4E6EB] px-5 py-4 sm:px-6">
           <div className="min-w-0">
-            <p className="caption font-mono text-[#1559BC]">
+            <p className="caption font-mono text-[#00528C]">
               Panduan Demo &amp; Reviewer · Estimasi &lt; 5 menit
             </p>
-            <h2 className="headline-sm mt-1 text-[#292A2E]">
-              5 Skenario Uji Coba CARI·IIP Enterprise
+            <h2 className="headline-sm mt-1 text-[#18181B]">
+              5 Skenario Uji Coba CARI by IIP Enterprise
             </h2>
-            <p className="body-sm mt-1 text-[#575962]">
+            <p className="body-sm mt-1 text-[#52525B]">
               Uji langsung Hybrid Vector Search, Dynamic Scope 6 Level, Isolasi Draft, Zero-Secret Guardrail, dan Permission Lintas Unit.
             </p>
           </div>
@@ -75,7 +75,7 @@ export function ReviewerGuideDrawer({
             type="button"
             onClick={onClose}
             aria-label="Tutup panduan"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#575962] hover:bg-[#F7F8FA] hover:text-[#292A2E] active:bg-[#ECEEF2] cursor-pointer"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[6px] text-[#52525B] hover:bg-[#F6F7F9] hover:text-[#18181B] active:bg-[#ECEEF1] cursor-pointer"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -84,7 +84,7 @@ export function ReviewerGuideDrawer({
         {/* Scenarios */}
         <div className="flex-1 space-y-4 overflow-y-auto px-5 py-5 sm:px-6">
           {/* Scenario 5 (Enterprise Permission - Highlighted First for Presentation) */}
-          <Card className="border-[#1868DB]/45 bg-[#EDF4FF]/25">
+          <Card className="border-[#0066AE]/45 bg-[#EBF4FB]/25">
             <button
               type="button"
               aria-pressed={Boolean(completed[5])}
@@ -92,15 +92,15 @@ export function ReviewerGuideDrawer({
               className="flex items-center gap-2 text-left cursor-pointer"
             >
               {completed[5] ? (
-                <CheckCircle2 className="h-5 w-5 shrink-0 text-[#1868DB]" aria-hidden="true" />
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-[#0066AE]" aria-hidden="true" />
               ) : (
-                <Circle className="h-5 w-5 shrink-0 text-[#666870]" aria-hidden="true" />
+                <Circle className="h-5 w-5 shrink-0 text-[#65656F]" aria-hidden="true" />
               )}
-              <span className="label-lg text-[#292A2E]">
+              <span className="label-lg text-[#18181B]">
                 Skenario 5: Enterprise Permission &amp; Targeted Share
               </span>
             </button>
-            <p className="body-sm mt-2 text-[#575962]">
+            <p className="body-sm mt-2 text-[#52525B]">
               Buktikan isolasi hak akses di Qdrant: <strong>Member Tim IIP</strong> bisa membaca hasil UAT AHLI (Targeted), sedangkan <strong>Member Tim Core Ops</strong> terisolasi (0 hasil). <strong>Admin Tim HCM</strong> bisa akses Aturan Kerja (Company), namun terisolasi dari Jadwal Freeze SAQ (Division IT).
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -140,7 +140,7 @@ export function ReviewerGuideDrawer({
               <Button
                 variant="tertiary"
                 size="compact"
-                className="border border-[#D1D5DB] bg-[#FFFFFF]"
+                className="border border-[#CFD4DC] bg-[#FFFFFF]"
                 onClick={() => {
                   onRunScenario5PersonaSearch("admin-hcm", "ketentuan cuti tahunan");
                   setCompleted((p) => ({ ...p, 5: true }));
@@ -162,16 +162,16 @@ export function ReviewerGuideDrawer({
                 className="flex items-center gap-2 text-left cursor-pointer"
               >
                 {completed[1] ? (
-                  <CheckCircle2 className="h-5 w-5 shrink-0 text-[#1868DB]" aria-hidden="true" />
+                  <CheckCircle2 className="h-5 w-5 shrink-0 text-[#0066AE]" aria-hidden="true" />
                 ) : (
-                  <Circle className="h-5 w-5 shrink-0 text-[#666870]" aria-hidden="true" />
+                  <Circle className="h-5 w-5 shrink-0 text-[#65656F]" aria-hidden="true" />
                 )}
-                <span className="label-lg text-[#292A2E]">
+                <span className="label-lg text-[#18181B]">
                   Skenario 1: Hybrid Semantic &amp; Lexical Search
                 </span>
               </button>
             </div>
-            <p className="body-sm mt-2 text-[#575962]">
+            <p className="body-sm mt-2 text-[#52525B]">
               Uji pencarian semantik masalah operasional (&ldquo;layar tv blank hitam atau freeze&rdquo;) serta string presisi IP server Prod AHLI via BM25.
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -209,15 +209,15 @@ export function ReviewerGuideDrawer({
               className="flex items-center gap-2 text-left cursor-pointer"
             >
               {completed[2] ? (
-                <CheckCircle2 className="h-5 w-5 shrink-0 text-[#1868DB]" aria-hidden="true" />
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-[#0066AE]" aria-hidden="true" />
               ) : (
-                <Circle className="h-5 w-5 shrink-0 text-[#666870]" aria-hidden="true" />
+                <Circle className="h-5 w-5 shrink-0 text-[#65656F]" aria-hidden="true" />
               )}
-              <span className="label-lg text-[#292A2E]">
+              <span className="label-lg text-[#18181B]">
                 Skenario 2: Dynamic Scope Filter (Qdrant)
               </span>
             </button>
-            <p className="body-sm mt-2 text-[#575962]">
+            <p className="body-sm mt-2 text-[#52525B]">
               Nonaktifkan project <strong>DADU</strong> di sidebar kiri lalu cari &ldquo;IP server database DADU&rdquo; untuk membuktikan{" "}
               <code>Inventaris_Server_DB_&amp;_SR_DADU.md</code> tersaring di level Qdrant Payload Filter.
             </p>
@@ -237,7 +237,7 @@ export function ReviewerGuideDrawer({
                 variant="tertiary"
                 size="compact"
                 onClick={onRestoreAllScope}
-                className="border border-[#D1D5DB]"
+                className="border border-[#CFD4DC]"
               >
                 <span>Pilih Semua Scope Lagi</span>
               </Button>
@@ -253,15 +253,15 @@ export function ReviewerGuideDrawer({
               className="flex items-center gap-2 text-left cursor-pointer"
             >
               {completed[3] ? (
-                <CheckCircle2 className="h-5 w-5 shrink-0 text-[#1868DB]" aria-hidden="true" />
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-[#0066AE]" aria-hidden="true" />
               ) : (
-                <Circle className="h-5 w-5 shrink-0 text-[#666870]" aria-hidden="true" />
+                <Circle className="h-5 w-5 shrink-0 text-[#65656F]" aria-hidden="true" />
               )}
-              <span className="label-lg text-[#292A2E]">
+              <span className="label-lg text-[#18181B]">
                 Skenario 3: Isolasi Draft vs Published Sync
               </span>
             </button>
-            <p className="body-sm mt-2 text-[#575962]">
+            <p className="body-sm mt-2 text-[#52525B]">
               Dokumen <em>DRAFT: Rencana Mode Offline PWA &amp; AI Summarizer AHLI v2</em> awalnya hanya ada di PostgreSQL. Cari dulu &ldquo;mode offline PWA AHLI v2&rdquo;, lalu buka Knowledge Base sebagai Admin Tim IIP dan klik <strong>Publish</strong>.
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -295,15 +295,15 @@ export function ReviewerGuideDrawer({
               className="flex items-center gap-2 text-left cursor-pointer"
             >
               {completed[4] ? (
-                <CheckCircle2 className="h-5 w-5 shrink-0 text-[#1868DB]" aria-hidden="true" />
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-[#0066AE]" aria-hidden="true" />
               ) : (
-                <Circle className="h-5 w-5 shrink-0 text-[#666870]" aria-hidden="true" />
+                <Circle className="h-5 w-5 shrink-0 text-[#65656F]" aria-hidden="true" />
               )}
-              <span className="label-lg text-[#292A2E]">
+              <span className="label-lg text-[#18181B]">
                 Skenario 4: Postman JSON &amp; Zero-Secret Policy
               </span>
             </button>
-            <p className="body-sm mt-2 text-[#575962]">
+            <p className="body-sm mt-2 text-[#52525B]">
               Uji konversi otomatis Postman Collection v2.1 menjadi chunk per endpoint, dan uji pemblokiran otomatis saat teks mengandung{" "}
               <code>password=rahasia123</code>.
             </p>

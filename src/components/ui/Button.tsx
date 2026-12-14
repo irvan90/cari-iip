@@ -9,13 +9,13 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-[#1868DB] text-[#FFFFFF] border border-transparent hover:bg-[#1559BC] active:bg-[#124CA3] disabled:bg-[#E5E7EB] disabled:text-[#575962] disabled:border-[#E5E7EB]",
+    "bg-[#0066AE] text-[#FFFFFF] border border-transparent hover:bg-[#00528C] active:bg-[#004273] disabled:bg-[#E4E6EB] disabled:text-[#52525B] disabled:border-[#E4E6EB]",
   secondary:
-    "bg-transparent text-[#1868DB] border border-[#1868DB] hover:bg-[#EDF4FF] active:bg-[#DCE9FC] disabled:bg-[#F7F8FA] disabled:text-[#666870] disabled:border-[#D1D5DB]",
+    "bg-transparent text-[#0066AE] border border-[#0066AE] hover:bg-[#EBF4FB] active:bg-[#D8EAF8] disabled:bg-[#F6F7F9] disabled:text-[#65656F] disabled:border-[#CFD4DC]",
   tertiary:
-    "bg-transparent text-[#292A2E] hover:bg-[#F7F8FA] active:bg-[#ECEEF2] disabled:bg-[#F7F8FA] disabled:text-[#666870]",
+    "bg-transparent text-[#18181B] hover:bg-[#F6F7F9] active:bg-[#ECEEF1] disabled:bg-[#F6F7F9] disabled:text-[#65656F]",
   danger:
-    "bg-[#D04437] text-[#FFFFFF] border border-transparent hover:bg-[#B8382C] active:bg-[#9E2E24] disabled:bg-[#E5E7EB] disabled:text-[#575962] disabled:border-[#E5E7EB]",
+    "bg-[#D04437] text-[#FFFFFF] border border-transparent hover:bg-[#B8382C] active:bg-[#9E2E24] disabled:bg-[#E4E6EB] disabled:text-[#52525B] disabled:border-[#E4E6EB]",
 };
 
 export function Button({

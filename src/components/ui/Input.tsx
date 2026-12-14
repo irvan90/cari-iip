@@ -8,7 +8,7 @@ type InputProps = React.InputHTMLAttributes<HTMLInputElement>;
 export function Input({ className = "", ...props }: InputProps) {
   return (
     <input
-      className={`body-sm h-11 sm:h-10 w-full rounded-[6px] border border-[#D1D5DB] bg-[#FFFFFF] px-[12px] py-[10px] text-[#292A2E] placeholder:text-[#666870] hover:border-[#9CA3AF] focus-visible:border-[#1868DB] focus-visible:ring-2 focus-visible:ring-[#1868DB]/25 focus-visible:outline-none disabled:bg-[#F7F8FA] disabled:text-[#575962] ${className}`}
+      className={`body-sm h-11 sm:h-10 w-full rounded-[6px] border border-[#CFD4DC] bg-[#FFFFFF] px-[12px] py-[10px] text-[#18181B] placeholder:text-[#65656F] hover:border-[#9CA3AF] focus-visible:border-[#0066AE] focus-visible:ring-2 focus-visible:ring-[#0066AE]/25 focus-visible:outline-none disabled:bg-[#F6F7F9] disabled:text-[#52525B] ${className}`}
       {...props}
     />
   );
@@ -137,13 +137,13 @@ export function Select({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={ariaLabel}
-        className={`body-sm flex h-11 sm:h-10 w-full items-center justify-between gap-2 rounded-[6px] border border-[#D1D5DB] bg-[#FFFFFF] px-[12px] text-left text-[#292A2E] hover:border-[#9CA3AF] focus-visible:border-[#1868DB] focus-visible:ring-2 focus-visible:ring-[#1868DB]/25 focus-visible:outline-none disabled:bg-[#F7F8FA] disabled:text-[#575962] disabled:cursor-not-allowed cursor-pointer ${className}`}
+        className={`body-sm flex h-11 sm:h-10 w-full items-center justify-between gap-2 rounded-[6px] border border-[#CFD4DC] bg-[#FFFFFF] px-[12px] text-left text-[#18181B] hover:border-[#9CA3AF] focus-visible:border-[#0066AE] focus-visible:ring-2 focus-visible:ring-[#0066AE]/25 focus-visible:outline-none disabled:bg-[#F6F7F9] disabled:text-[#52525B] disabled:cursor-not-allowed cursor-pointer ${className}`}
       >
         <span className="min-w-0 flex-1 truncate">
           {selectedOption?.label ?? ""}
         </span>
         <ChevronDown
-          className={`h-4 w-4 shrink-0 text-[#575962] transition-transform ${
+          className={`h-4 w-4 shrink-0 text-[#52525B] transition-transform ${
             open ? "rotate-180" : ""
           }`}
           aria-hidden="true"
@@ -154,10 +154,10 @@ export function Select({
         <div
           role="listbox"
           aria-label={ariaLabel}
-          className="absolute left-0 right-0 top-full z-50 mt-1.5 max-h-[240px] overflow-y-auto rounded-[8px] border border-[#D1D5DB] bg-[#FFFFFF] p-1.5 shadow-[0_12px_32px_rgba(41,42,46,0.14)]"
+          className="absolute left-0 right-0 top-full z-50 mt-1.5 max-h-[240px] overflow-y-auto rounded-[8px] border border-[#CFD4DC] bg-[#FFFFFF] p-1.5 shadow-[0_12px_32px_rgba(24, 24, 27,0.14)]"
         >
           {options.length === 0 ? (
-            <p className="caption px-2.5 py-2 text-[#575962]">
+            <p className="caption px-2.5 py-2 text-[#52525B]">
               Tidak ada opsi tersedia.
             </p>
           ) : (
@@ -174,10 +174,10 @@ export function Select({
                     onClick={() => !opt.disabled && handleSelect(opt.value)}
                     className={`flex min-h-[36px] w-full items-center justify-between gap-2 rounded-[6px] px-2.5 py-1.5 text-left text-[13px] transition-colors ${
                       opt.disabled
-                        ? "text-[#666870] cursor-not-allowed"
+                        ? "text-[#65656F] cursor-not-allowed"
                         : isSelected
-                        ? "bg-[#EDF4FF] font-medium text-[#1559BC] cursor-pointer"
-                        : "text-[#292A2E] hover:bg-[#F7F8FA] cursor-pointer"
+                        ? "bg-[#EBF4FB] font-medium text-[#00528C] cursor-pointer"
+                        : "text-[#18181B] hover:bg-[#F6F7F9] cursor-pointer"
                     }`}
                   >
                     <span className="min-w-0 flex-1 break-words">
@@ -185,7 +185,7 @@ export function Select({
                     </span>
                     {isSelected && (
                       <Check
-                        className="h-3.5 w-3.5 shrink-0 text-[#1868DB]"
+                        className="h-3.5 w-3.5 shrink-0 text-[#0066AE]"
                         aria-hidden="true"
                       />
                     )}

@@ -87,10 +87,10 @@ export function SmartSearchView({
       <div>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0 sm:flex-1">
-            <h1 className="headline-sm text-[#292A2E]">
+            <h1 className="headline-sm text-[#18181B]">
               Pencarian Pengetahuan Kontekstual
             </h1>
-            <p className="body-sm mt-1.5 max-w-2xl text-[#575962]">
+            <p className="body-sm mt-1.5 max-w-2xl text-[#52525B]">
               Cari dokumentasi teknis dan kebijakan lintas unit kerja dengan bahasa alami maupun string presisi seperti IP server dan header API. Setiap hasil menampilkan potongan teks asli lengkap dengan sumber dokumen dan unit pemilik.
             </p>
           </div>
@@ -118,7 +118,7 @@ export function SmartSearchView({
         >
           <div className="relative flex-1">
             <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#575962]"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#52525B]"
               aria-hidden="true"
             />
             <input
@@ -127,14 +127,14 @@ export function SmartSearchView({
               onChange={(e) => onChangeQuery(e.target.value)}
               placeholder="Cari dokumen, IP server, API, atau aturan kerja..."
               aria-label="Pertanyaan atau kata kunci pencarian"
-              className="body-md h-12 w-full rounded-[6px] border border-[#D1D5DB] bg-[#FFFFFF] pl-10 pr-10 text-[#292A2E] placeholder:text-[#666870] hover:border-[#9CA3AF] focus-visible:border-[#1868DB] focus-visible:ring-2 focus-visible:ring-[#1868DB]/25 focus-visible:outline-none"
+              className="body-md h-12 w-full rounded-[6px] border border-[#CFD4DC] bg-[#FFFFFF] pl-10 pr-10 text-[#18181B] placeholder:text-[#65656F] shadow-[0_1px_2px_rgba(24,24,27,0.05)] hover:border-[#9CA3AF] focus-visible:border-[#0066AE] focus-visible:ring-2 focus-visible:ring-[#0066AE]/25 focus-visible:outline-none"
             />
             {query.length > 0 && (
               <button
                 type="button"
                 onClick={() => onChangeQuery("")}
                 aria-label="Hapus kata kunci"
-                className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-[6px] text-[#575962] hover:bg-[#F7F8FA] hover:text-[#292A2E] cursor-pointer"
+                className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-[6px] text-[#52525B] hover:bg-[#F6F7F9] hover:text-[#18181B] cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -158,8 +158,8 @@ export function SmartSearchView({
         </form>
 
         {/* Quiet Telemetry Line */}
-        <p className="caption mt-2.5 font-mono text-[#575962] tabular-nums">
-          Persona: <span className="text-[#292A2E]">{activePersona.name}</span> ({activePersona.unitCode}) · Qdrant Hybrid (RRF) · Scope aktif: {activeScopeCount}/{totalPublishedCount} dokumen
+        <p className="caption mt-2.5 font-mono text-[#52525B] tabular-nums">
+          Persona: <span className="text-[#18181B]">{activePersona.name}</span> ({activePersona.unitCode}) · Qdrant Hybrid (RRF) · Scope aktif: {activeScopeCount}/{totalPublishedCount} dokumen
         </p>
       </div>
 
@@ -168,24 +168,24 @@ export function SmartSearchView({
         <div
           role="status"
           aria-live="polite"
-          className="space-y-4 border-t border-[#E5E7EB] pt-5"
+          className="space-y-4 border-t border-[#E4E6EB] pt-5"
         >
-          <div className="flex items-center gap-2 text-[#575962]">
-            <Loader2 className="h-4 w-4 animate-spin text-[#1868DB]" aria-hidden="true" />
+          <div className="flex items-center gap-2 text-[#52525B]">
+            <Loader2 className="h-4 w-4 animate-spin text-[#0066AE]" aria-hidden="true" />
             <span className="body-sm">
               Menjalankan pencarian hibrida (dense + BM25 RRF) di Qdrant Cloud...
             </span>
           </div>
           <div className="space-y-3" aria-hidden="true">
-            <div className="rounded-[8px] border border-[#E5E7EB] bg-[#FFFFFF] p-4 space-y-2.5">
-              <div className="h-4 w-1/3 rounded bg-[#F7F8FA] motion-safe:animate-pulse" />
-              <div className="h-3 w-full rounded bg-[#F7F8FA] motion-safe:animate-pulse" />
-              <div className="h-3 w-5/6 rounded bg-[#F7F8FA] motion-safe:animate-pulse" />
+            <div className="rounded-[8px] border border-[#E4E6EB] bg-[#FFFFFF] p-4 space-y-2.5">
+              <div className="h-4 w-1/3 rounded bg-[#F6F7F9] motion-safe:animate-pulse" />
+              <div className="h-3 w-full rounded bg-[#F6F7F9] motion-safe:animate-pulse" />
+              <div className="h-3 w-5/6 rounded bg-[#F6F7F9] motion-safe:animate-pulse" />
             </div>
-            <div className="rounded-[8px] border border-[#E5E7EB] bg-[#FFFFFF] p-4 space-y-2.5">
-              <div className="h-4 w-1/4 rounded bg-[#F7F8FA] motion-safe:animate-pulse" />
-              <div className="h-3 w-11/12 rounded bg-[#F7F8FA] motion-safe:animate-pulse" />
-              <div className="h-3 w-2/3 rounded bg-[#F7F8FA] motion-safe:animate-pulse" />
+            <div className="rounded-[8px] border border-[#E4E6EB] bg-[#FFFFFF] p-4 space-y-2.5">
+              <div className="h-4 w-1/4 rounded bg-[#F6F7F9] motion-safe:animate-pulse" />
+              <div className="h-3 w-11/12 rounded bg-[#F6F7F9] motion-safe:animate-pulse" />
+              <div className="h-3 w-2/3 rounded bg-[#F6F7F9] motion-safe:animate-pulse" />
             </div>
           </div>
         </div>
@@ -201,7 +201,7 @@ export function SmartSearchView({
             />
             <div>
               <p className="label-md text-[#B42318]">Pencarian gagal dijalankan</p>
-              <p className="body-sm mt-0.5 text-[#292A2E]">{searchError}</p>
+              <p className="body-sm mt-0.5 text-[#18181B]">{searchError}</p>
             </div>
           </div>
         </Card>
@@ -211,17 +211,17 @@ export function SmartSearchView({
       {hasSearched && !isSearching && !searchError && (
         <div className="space-y-4">
           {/* Metrics Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E7EB] pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E6EB] pb-3">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
-              <span className="label-md text-[#292A2E] tabular-nums">
+              <span className="label-md text-[#18181B] tabular-nums">
                 {results.length} hasil teratas
               </span>
-              <span className="text-[#666870]" aria-hidden="true">·</span>
-              <span className="font-mono tabular-nums text-[#575962]">
+              <span className="text-[#65656F]" aria-hidden="true">·</span>
+              <span className="font-mono tabular-nums text-[#52525B]">
                 {latencyMs} ms
               </span>
-              <span className="text-[#666870]" aria-hidden="true">·</span>
-              <span className="text-[#575962] tabular-nums">
+              <span className="text-[#65656F]" aria-hidden="true">·</span>
+              <span className="text-[#52525B] tabular-nums">
                 Scope {activeScopeCount}/{totalPublishedCount} dokumen published
               </span>
             </div>
@@ -231,7 +231,7 @@ export function SmartSearchView({
                 variant="tertiary"
                 size="compact"
                 onClick={() => onInspectQuery(null)}
-                className="border border-[#D1D5DB]"
+                className="border border-[#CFD4DC]"
               >
                 <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Inspeksi Qdrant Query</span>
@@ -244,10 +244,10 @@ export function SmartSearchView({
             <Card muted>
               <div className="space-y-3 py-1">
                 <div>
-                  <p className="label-lg text-[#292A2E]">
+                  <p className="label-lg text-[#18181B]">
                     Informasi tidak ditemukan pada cakupan dokumen aktif
                   </p>
-                  <p className="body-sm mt-1 text-[#575962]">
+                  <p className="body-sm mt-1 text-[#52525B]">
                     {emptyScope
                       ? "Tidak ada dokumen yang dicentang pada Dynamic Scope. Aktifkan minimal satu dokumen Published untuk menjalankan pencarian di Qdrant."
                       : "Kueri tidak memiliki potongan dokumen yang memenuhi ambang relevansi pada cakupan aktif. Periksa apakah project terkait sudah dicentang atau apakah dokumen target masih berstatus Draft."}
@@ -291,9 +291,9 @@ export function SmartSearchView({
 
       {/* Initial State: Example Queries + Real Workspace Index Summary */}
       {!hasSearched && !isSearching && (
-        <div className="space-y-5 border-t border-[#E5E7EB] pt-5">
+        <div className="space-y-5 border-t border-[#E4E6EB] pt-5">
           <div>
-            <h2 className="label-md text-[#292A2E]">
+            <h2 className="label-md text-[#18181B]">
               Contoh kueri untuk dicoba
             </h2>
             <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
@@ -305,12 +305,12 @@ export function SmartSearchView({
                     onChangeQuery(item.query);
                     onSubmitSearch(item.query);
                   }}
-                  className="group tactile-card flex flex-col items-start justify-between rounded-[8px] border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-3 text-left hover:border-[#1868DB] hover:bg-[#EDF4FF]/35 cursor-pointer"
+                  className="group tactile-card flex flex-col items-start justify-between rounded-[8px] border border-[#E4E6EB] bg-[#FFFFFF] px-3.5 py-3 text-left hover:border-[#0066AE] hover:bg-[#EBF4FB]/35 cursor-pointer"
                 >
-                  <span className="label-md text-[#292A2E] group-hover:text-[#1559BC]">
+                  <span className="label-md text-[#18181B] group-hover:text-[#00528C]">
                     &ldquo;{item.query}&rdquo;
                   </span>
-                  <span className="caption mt-1 text-[#575962]">
+                  <span className="caption mt-1 text-[#52525B]">
                     {item.note}
                   </span>
                 </button>
@@ -318,11 +318,11 @@ export function SmartSearchView({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-[#E5E7EB] bg-[#F7F8FA] px-4 py-3">
-            <p className="caption text-[#575962]">
-              Indeks terotorisasi: <strong className="font-medium text-[#292A2E] tabular-nums">{totalPublishedCount} dokumen published</strong> ({totalPublishedChunks} chunks di Qdrant, {projectCount} space){activePersona.role !== "member" && draftCount > 0 ? ` · ${draftCount} draft terisolasi` : ""}.
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-[#E4E6EB] bg-[#F6F7F9] px-4 py-3">
+            <p className="caption text-[#52525B]">
+              Indeks terotorisasi: <strong className="font-medium text-[#18181B] tabular-nums">{totalPublishedCount} dokumen published</strong> ({totalPublishedChunks} chunks di Qdrant, {projectCount} space){activePersona.role !== "member" && draftCount > 0 ? ` · ${draftCount} draft terisolasi` : ""}.
             </p>
-            <p className="caption text-[#575962]">
+            <p className="caption text-[#52525B]">
               Hasil difilter otomatis sesuai izin unit kerja di Qdrant.
             </p>
           </div>

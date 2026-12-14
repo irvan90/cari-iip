@@ -12,8 +12,8 @@ export function Card({
 }: CardProps) {
   return (
     <div
-      className={`rounded-[8px] border border-[#E5E7EB] p-4 text-[#292A2E] ${
-        muted ? "bg-[#F7F8FA]" : "bg-[#FFFFFF]"
+      className={`rounded-[8px] border border-[#E4E6EB] p-4 text-[#18181B] ${
+        muted ? "bg-[#F6F7F9]" : "bg-[#FFFFFF]"
       } ${className}`}
       {...props}
     >

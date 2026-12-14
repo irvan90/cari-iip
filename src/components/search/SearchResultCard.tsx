@@ -40,48 +40,48 @@ export function SearchResultCard({
   return (
     <Card
       className={`transition-colors hover:border-[#9CA3AF] ${
-        isTopMatch ? "border-l-[3px] border-l-[#1868DB]" : ""
+        isTopMatch ? "border-l-[3px] border-l-[#0066AE]" : ""
       }`}
     >
       {/* Header Metadata */}
-      <div className="flex flex-col gap-2 border-b border-[#E5E7EB] pb-3 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+      <div className="flex flex-col gap-2 border-b border-[#E4E6EB] pb-3 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
         <div className="min-w-0 sm:flex-1">
           <div className="flex flex-wrap items-center gap-2 text-[12px]">
             <span
               className={`font-mono font-medium tabular-nums ${
-                isTopMatch ? "text-[#1559BC]" : "text-[#575962]"
+                isTopMatch ? "text-[#00528C]" : "text-[#52525B]"
               }`}
             >
               #{String(item.rank).padStart(2, "0")}
             </span>
-            <span className="text-[#666870]" aria-hidden="true">·</span>
+            <span className="text-[#65656F]" aria-hidden="true">·</span>
             {item.ownerUnitName && (
               <>
-                <span className="font-medium text-[#292A2E]">
+                <span className="font-medium text-[#18181B]">
                   {item.ownerUnitName}
                 </span>
-                <span className="text-[#666870]" aria-hidden="true">·</span>
+                <span className="text-[#65656F]" aria-hidden="true">·</span>
               </>
             )}
-            <span className="label-sm text-[#292A2E]">{item.projectName}</span>
+            <span className="label-sm text-[#18181B]">{item.projectName}</span>
             <Chip variant="outline" shape="tag" className="py-0.5 text-[11px]">
-              <Share2 className="h-3 w-3 text-[#575962]" aria-hidden="true" />
+              <Share2 className="h-3 w-3 text-[#52525B]" aria-hidden="true" />
               <span>{VISIBILITY_LEVEL_LABEL[item.visibilityLevel] ?? item.visibilityLevel}</span>
             </Chip>
             <Chip variant="outline" shape="tag" className="py-0.5 text-[11.5px]">
               {item.docFormat === "postman" ? (
-                <FileCode className="h-3 w-3 text-[#1868DB]" aria-hidden="true" />
+                <FileCode className="h-3 w-3 text-[#0066AE]" aria-hidden="true" />
               ) : (
-                <FileText className="h-3 w-3 text-[#575962]" aria-hidden="true" />
+                <FileText className="h-3 w-3 text-[#52525B]" aria-hidden="true" />
               )}
               <span>{formatBadgeLabel(item.docFormat)}</span>
             </Chip>
           </div>
 
-          <h3 className="label-lg mt-2 break-words text-[#292A2E]" title={item.docTitle}>
+          <h3 className="label-lg mt-2 break-words text-[#18181B]" title={item.docTitle}>
             {item.docTitle.replace(/_/g, "_\u200B")}
           </h3>
-          <p className="body-sm mt-0.5 break-words [overflow-wrap:anywhere] text-[#1559BC]">
+          <p className="body-sm mt-0.5 break-words [overflow-wrap:anywhere] text-[#00528C]">
             Bagian: {item.sectionTitle}
           </p>
         </div>
@@ -89,7 +89,7 @@ export function SearchResultCard({
         <div className="shrink-0 text-right">
           <span
             title="Reciprocal Rank Fusion (RRF) Hybrid Score"
-            className="inline-flex items-center rounded-[6px] border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 py-1 font-mono text-[12px] font-medium tabular-nums text-[#292A2E]"
+            className="inline-flex items-center rounded-[6px] border border-[#E4E6EB] bg-[#F6F7F9] px-2.5 py-1 font-mono text-[12px] font-medium tabular-nums text-[#18181B]"
           >
             RRF {item.score.toFixed(4)}
           </span>
@@ -115,7 +115,7 @@ export function SearchResultCard({
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
             aria-expanded={expanded}
-            className="label-sm inline-flex items-center gap-1 text-[#1559BC] hover:underline cursor-pointer"
+            className="label-sm inline-flex items-center gap-1 text-[#00528C] hover:underline cursor-pointer"
           >
             {expanded ? (
               <>
@@ -133,12 +133,12 @@ export function SearchResultCard({
       )}
 
       {/* Footer Actions */}
-      <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-[#E5E7EB] pt-3">
+      <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-[#E4E6EB] pt-3">
         <Button
           variant="tertiary"
           size="compact"
           onClick={() => onInspectQuery(item)}
-          className="border border-[#D1D5DB]"
+          className="border border-[#CFD4DC]"
         >
           <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Inspeksi Chunk</span>

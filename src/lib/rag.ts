@@ -71,7 +71,7 @@ export function buildRagContext(sources: SearchResultItem[]): string {
     .join("\n\n---\n\n");
 }
 
-const RAG_SYSTEM_PROMPT = `Anda adalah asisten pengetahuan enterprise CARI·IIP yang menjawab pertanyaan karyawan hanya berdasarkan konteks dokumen yang diberikan.
+const RAG_SYSTEM_PROMPT = `Anda adalah asisten pengetahuan enterprise CARI by IIP yang menjawab pertanyaan karyawan hanya berdasarkan konteks dokumen yang diberikan.
 
 Aturan wajib:
 1. Jawab HANYA menggunakan fakta yang tertulis pada bagian "Konteks Dokumen Aktif" bernomor [1], [2], dst.

@@ -259,12 +259,12 @@ export function KnowledgeBaseView({
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 md:px-8 md:py-8">
       {/* Header */}
-      <div className="flex flex-col gap-4 border-b border-[#E5E7EB] pb-5 md:flex-row md:flex-nowrap md:items-center md:justify-between">
+      <div className="flex flex-col gap-4 border-b border-[#E4E6EB] pb-5 md:flex-row md:flex-nowrap md:items-center md:justify-between">
         <div className="min-w-0 flex-1 max-w-2xl">
-          <h1 className="headline-sm text-[#292A2E]">
+          <h1 className="headline-sm text-[#18181B]">
             Knowledge Base &amp; Enterprise Governance
           </h1>
-          <p className="body-sm mt-1 text-[#575962]">
+          <p className="body-sm mt-1 text-[#52525B]">
             {activePersona.role === "super_admin"
               ? `Mode ${activePersona.name}: kelola dokumen, target sharing lintas level (Company ke Team), dan sinkronisasi Qdrant di seluruh unit.`
               : activePersona.role === "unit_admin"
@@ -303,7 +303,7 @@ export function KnowledgeBaseView({
             Cari judul dokumen, penulis, unit, atau scope
           </label>
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#575962]"
+            className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#52525B]"
             aria-hidden="true"
           />
           <input
@@ -312,14 +312,14 @@ export function KnowledgeBaseView({
             value={searchFilter}
             onChange={(e) => setSearchFilter(e.target.value)}
             placeholder="Cari judul, penulis, atau unit..."
-            className="body-sm h-10 w-full rounded-[6px] border border-[#D1D5DB] bg-[#FFFFFF] pl-8 pr-8 text-[#292A2E] placeholder:text-[#666870] hover:border-[#9CA3AF] focus-visible:border-[#1868DB] focus-visible:ring-2 focus-visible:ring-[#1868DB]/25 focus-visible:outline-none"
+            className="body-sm h-10 w-full rounded-[6px] border border-[#CFD4DC] bg-[#FFFFFF] pl-8 pr-8 text-[#18181B] placeholder:text-[#65656F] hover:border-[#9CA3AF] focus-visible:border-[#0066AE] focus-visible:ring-2 focus-visible:ring-[#0066AE]/25 focus-visible:outline-none"
           />
           {searchFilter && (
             <button
               type="button"
               onClick={() => setSearchFilter("")}
               aria-label="Hapus filter pencarian"
-              className="absolute right-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-[6px] text-[#575962] hover:bg-[#F7F8FA] cursor-pointer"
+              className="absolute right-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-[6px] text-[#52525B] hover:bg-[#F6F7F9] cursor-pointer"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -331,7 +331,7 @@ export function KnowledgeBaseView({
             ariaLabel="Filter space atau project"
             value={filterProjectId}
             onChange={setFilterProjectId}
-            icon={<FolderOpen className="h-3.5 w-3.5 text-[#575962]" aria-hidden="true" />}
+            icon={<FolderOpen className="h-3.5 w-3.5 text-[#52525B]" aria-hidden="true" />}
             className="w-full sm:w-auto sm:min-w-[175px]"
             options={[
               {
@@ -351,12 +351,12 @@ export function KnowledgeBaseView({
             ariaLabel="Filter unit pemilik dokumen"
             value={filterUnitId}
             onChange={setFilterUnitId}
-            icon={<Building2 className="h-3.5 w-3.5 text-[#575962]" aria-hidden="true" />}
+            icon={<Building2 className="h-3.5 w-3.5 text-[#52525B]" aria-hidden="true" />}
             className="w-full sm:w-auto sm:min-w-[185px]"
             options={[
               {
                 value: "all",
-                label: "Semua Unit Pemilik",
+                label: "Semua Unit",
                 count: documents.length,
               },
               ...ownerUnitFilterOptions.map(({ unit, count }) => ({
@@ -374,12 +374,12 @@ export function KnowledgeBaseView({
             onChange={(next) =>
               setFilterVisibility(next as "all" | VisibilityLevel)
             }
-            icon={<Share2 className="h-3.5 w-3.5 text-[#575962]" aria-hidden="true" />}
+            icon={<Share2 className="h-3.5 w-3.5 text-[#52525B]" aria-hidden="true" />}
             className="w-full sm:w-auto sm:min-w-[185px]"
             options={[
               {
                 value: "all",
-                label: "Semua Scope Sharing",
+                label: "Semua Scope",
               },
               ...(Object.keys(VISIBILITY_LEVEL_LABEL) as VisibilityLevel[]).map(
                 (lvl) => ({
@@ -397,7 +397,7 @@ export function KnowledgeBaseView({
               onChange={(next) =>
                 setFilterStatus(next as "all" | "published" | "draft")
               }
-              icon={<SlidersHorizontal className="h-3.5 w-3.5 text-[#575962]" aria-hidden="true" />}
+              icon={<SlidersHorizontal className="h-3.5 w-3.5 text-[#52525B]" aria-hidden="true" />}
               align="right"
               className="w-full sm:w-auto sm:min-w-[155px]"
               options={[
@@ -413,7 +413,7 @@ export function KnowledgeBaseView({
               variant="tertiary"
               size="compact"
               onClick={handleResetFilters}
-              className="col-span-2 h-10 border border-[#D1D5DB] px-3 text-[#575962] hover:text-[#292A2E] sm:col-span-1"
+              className="col-span-2 h-10 border border-[#CFD4DC] px-3 text-[#52525B] hover:text-[#18181B] sm:col-span-1"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Reset</span>
@@ -427,10 +427,10 @@ export function KnowledgeBaseView({
         <Card muted>
           <div className="flex flex-wrap items-center justify-between gap-3 py-1">
             <div>
-              <p className="label-md text-[#292A2E]">
+              <p className="label-md text-[#18181B]">
                 Tidak ada dokumen yang cocok dengan filter aktif
               </p>
-              <p className="body-sm mt-0.5 text-[#575962]">
+              <p className="body-sm mt-0.5 text-[#52525B]">
                 {hasActiveFilter
                   ? "Ubah atau reset filter unit, scope sharing, space, status, atau kata kunci untuk melihat dokumen lain."
                   : "Belum ada dokumen yang dibagikan ke cakupan unit persona ini."}
@@ -450,7 +450,7 @@ export function KnowledgeBaseView({
       ) : (
         <>
           {/* Desktop Structured Document Registry Table */}
-          <div className="hidden overflow-hidden rounded-[8px] border border-[#E5E7EB] bg-[#FFFFFF] lg:block">
+          <div className="hidden overflow-hidden rounded-[8px] border border-[#E4E6EB] bg-[#FFFFFF] lg:block">
             <table className="w-full table-fixed border-collapse text-left">
               <colgroup>
                 <col className="w-[34%]" />
@@ -459,7 +459,7 @@ export function KnowledgeBaseView({
                 <col className="w-[23%]" />
               </colgroup>
               <thead>
-                <tr className="border-b border-[#E5E7EB] bg-[#F7F8FA] text-[12px] font-medium text-[#575962]">
+                <tr className="border-b border-[#E4E6EB] bg-[#F6F7F9] text-[12px] font-medium text-[#52525B]">
                   <th scope="col" className="px-4 py-3">
                     Dokumen
                   </th>
@@ -474,7 +474,7 @@ export function KnowledgeBaseView({
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E7EB]">
+              <tbody className="divide-y divide-[#E4E6EB]">
                 {visibleDocuments.map((doc) => {
                   const project = projectMap.get(doc.projectId);
                   const ownerUnit = orgUnitMap.get(doc.ownerUnitId);
@@ -497,16 +497,16 @@ export function KnowledgeBaseView({
                       key={doc.id}
                       className={`align-top transition-colors ${
                         isHighlighted
-                          ? "bg-[#EDF4FF]/45"
+                          ? "bg-[#EBF4FB]/45"
                           : isDraft
-                          ? "bg-[#F7F8FA]/75 hover:bg-[#F7F8FA]"
-                          : "hover:bg-[#F7F8FA]/60"
+                          ? "bg-[#F6F7F9]/75 hover:bg-[#F6F7F9]"
+                          : "hover:bg-[#F6F7F9]/60"
                       }`}
                     >
                       <td
                         className={`px-4 py-3.5 ${
                           isHighlighted
-                            ? "border-l-[3px] border-l-[#1868DB]"
+                            ? "border-l-[3px] border-l-[#0066AE]"
                             : ""
                         }`}
                       >
@@ -515,12 +515,12 @@ export function KnowledgeBaseView({
                             type="button"
                             onClick={() => onOpenDocument(doc.id)}
                             title={doc.title}
-                            className="label-md block max-w-full text-left break-words text-[#292A2E] hover:text-[#1559BC] hover:underline cursor-pointer"
+                            className="label-md block max-w-full text-left break-words text-[#18181B] hover:text-[#00528C] hover:underline cursor-pointer"
                           >
                             {formatBreakableTitle(doc.title)}
                           </button>
                           <p
-                            className="caption mt-0.5 truncate text-[#575962]"
+                            className="caption mt-0.5 truncate text-[#52525B]"
                             title={doc.author}
                           >
                             {doc.author} ·{" "}
@@ -530,7 +530,7 @@ export function KnowledgeBaseView({
                             })}
                           </p>
                           {excerpt && (
-                            <p className="body-sm mt-1.5 line-clamp-2 text-[#575962]">
+                            <p className="body-sm mt-1.5 line-clamp-2 text-[#52525B]">
                               {excerpt}
                             </p>
                           )}
@@ -540,31 +540,31 @@ export function KnowledgeBaseView({
                       <td className="px-3 py-3.5">
                         <div className="flex min-w-0 flex-col items-start gap-1">
                           {ownerUnit && (
-                            <span className="inline-flex max-w-full items-baseline gap-1.5 text-[13px] font-medium text-[#292A2E]">
+                            <span className="inline-flex max-w-full items-baseline gap-1.5 text-[13px] font-medium text-[#18181B]">
                               <span className="truncate" title={ownerUnit.name}>
                                 {ownerUnit.name}
                               </span>
-                              <span className="shrink-0 font-mono text-[11px] font-normal text-[#666870]">
+                              <span className="shrink-0 font-mono text-[11px] font-normal text-[#65656F]">
                                 {ORG_LEVEL_SHORT[ownerUnit.level]}
                               </span>
                             </span>
                           )}
                           <span
-                            className="caption max-w-full truncate text-[#575962]"
+                            className="caption max-w-full truncate text-[#52525B]"
                             title={`${project?.name ?? doc.projectId}${folderPath ? ` / ${folderPath}` : ""}`}
                           >
                             {project?.name ?? doc.projectId}
                             {folderPath ? ` / ${folderPath}` : ""}
                           </span>
-                          <span className="inline-flex items-center gap-1 text-[12px] text-[#575962]">
+                          <span className="inline-flex items-center gap-1 text-[12px] text-[#52525B]">
                             {doc.format === "postman" ? (
                               <FileCode
-                                className="h-3.5 w-3.5 text-[#1868DB]"
+                                className="h-3.5 w-3.5 text-[#0066AE]"
                                 aria-hidden="true"
                               />
                             ) : (
                               <FileText
-                                className="h-3.5 w-3.5 text-[#575962]"
+                                className="h-3.5 w-3.5 text-[#52525B]"
                                 aria-hidden="true"
                               />
                             )}
@@ -575,9 +575,9 @@ export function KnowledgeBaseView({
 
                       <td className="px-3 py-3.5">
                         <div className="min-w-0 space-y-1.5">
-                          <div className="inline-flex max-w-full items-center gap-1.5 text-[12.5px] font-medium text-[#292A2E]">
+                          <div className="inline-flex max-w-full items-center gap-1.5 text-[12.5px] font-medium text-[#18181B]">
                             <Share2
-                              className="h-3.5 w-3.5 shrink-0 text-[#575962]"
+                              className="h-3.5 w-3.5 shrink-0 text-[#52525B]"
                               aria-hidden="true"
                             />
                             <span className="truncate" title={visibilityText}>
@@ -591,7 +591,7 @@ export function KnowledgeBaseView({
                                 <Lock className="h-3 w-3" aria-hidden="true" />
                                 <span>Draft</span>
                               </Chip>
-                              <span className="caption text-[#575962]">
+                              <span className="caption text-[#52525B]">
                                 Postgres only
                               </span>
                             </div>
@@ -600,7 +600,7 @@ export function KnowledgeBaseView({
                               <Chip variant="primary">
                                 <span>Published</span>
                               </Chip>
-                              <span className="caption font-mono tabular-nums text-[#575962]">
+                              <span className="caption font-mono tabular-nums text-[#52525B]">
                                 {doc.chunkCount} chunks
                               </span>
                             </div>
@@ -614,7 +614,7 @@ export function KnowledgeBaseView({
                             variant="tertiary"
                             size="compact"
                             onClick={() => onOpenDocument(doc.id)}
-                            className="border border-[#D1D5DB]"
+                            className="border border-[#CFD4DC]"
                           >
                             <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>Buka</span>
@@ -627,7 +627,7 @@ export function KnowledgeBaseView({
                                 size="compact"
                                 onClick={() => onEditDocument(doc)}
                                 disabled={isSyncing}
-                                className="border border-[#D1D5DB]"
+                                className="border border-[#CFD4DC]"
                               >
                                 <Pencil
                                   className="h-3.5 w-3.5"
@@ -686,7 +686,7 @@ export function KnowledgeBaseView({
                             </>
                           ) : (
                             isAdminMode && (
-                              <span className="caption px-1 text-[#575962]">
+                              <span className="caption px-1 text-[#52525B]">
                                 Shared · Read-only
                               </span>
                             )
@@ -720,9 +720,9 @@ export function KnowledgeBaseView({
                   key={doc.id}
                   className={`min-w-0 space-y-3 ${
                     isHighlighted
-                      ? "border-[#1868DB] border-l-[3px] bg-[#EDF4FF]/35"
+                      ? "border-[#0066AE] border-l-[3px] bg-[#EBF4FB]/35"
                       : isDraft
-                      ? "bg-[#F7F8FA]"
+                      ? "bg-[#F6F7F9]"
                       : "bg-[#FFFFFF]"
                   }`}
                 >
@@ -730,13 +730,13 @@ export function KnowledgeBaseView({
                     <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-[13px]">
                       {ownerUnit && (
                         <>
-                          <span className="font-semibold text-[#292A2E]">
+                          <span className="font-semibold text-[#18181B]">
                             {ownerUnit.name}
                           </span>
-                          <span className="text-[#666870]" aria-hidden="true">·</span>
+                          <span className="text-[#65656F]" aria-hidden="true">·</span>
                         </>
                       )}
-                      <span className="break-words [overflow-wrap:anywhere] font-medium text-[#575962]">
+                      <span className="break-words [overflow-wrap:anywhere] font-medium text-[#52525B]">
                         {project?.name ?? doc.projectId}
                         {folderPath ? ` / ${folderPath}` : ""}
                       </span>
@@ -756,23 +756,23 @@ export function KnowledgeBaseView({
                     )}
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-[#575962]">
-                    <span className="inline-flex items-center gap-1.5 font-medium text-[#292A2E]">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-[#52525B]">
+                    <span className="inline-flex items-center gap-1.5 font-medium text-[#18181B]">
                       <Share2
-                        className="h-3.5 w-3.5 text-[#575962]"
+                        className="h-3.5 w-3.5 text-[#52525B]"
                         aria-hidden="true"
                       />
                       <span>{visibilityText}</span>
                     </span>
-                    <span className="text-[#666870]" aria-hidden="true">·</span>
+                    <span className="text-[#65656F]" aria-hidden="true">·</span>
                     <span>{formatLabel(doc.format)}</span>
                   </div>
 
                   <div className="min-w-0">
-                    <h2 className="label-lg break-words text-[#292A2E]" title={doc.title}>
+                    <h2 className="label-lg break-words text-[#18181B]" title={doc.title}>
                       {formatBreakableTitle(doc.title)}
                     </h2>
-                    <p className="caption mt-0.5 text-[#575962]">
+                    <p className="caption mt-0.5 text-[#52525B]">
                       {doc.author} ·{" "}
                       {new Date(doc.updatedAt).toLocaleString("id-ID", {
                         dateStyle: "medium",
@@ -780,18 +780,18 @@ export function KnowledgeBaseView({
                       })}
                     </p>
                     {excerpt && (
-                      <p className="body-sm mt-2 break-words [overflow-wrap:anywhere] text-[#575962]">
+                      <p className="body-sm mt-2 break-words [overflow-wrap:anywhere] text-[#52525B]">
                         {excerpt}
                       </p>
                     )}
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2 border-t border-[#E5E7EB] pt-3">
+                  <div className="flex flex-wrap items-center gap-2 border-t border-[#E4E6EB] pt-3">
                     <Button
                       variant="tertiary"
                       size="compact"
                       onClick={() => onOpenDocument(doc.id)}
-                      className="border border-[#D1D5DB]"
+                      className="border border-[#CFD4DC]"
                     >
                       <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Buka</span>
@@ -804,7 +804,7 @@ export function KnowledgeBaseView({
                           size="compact"
                           onClick={() => onEditDocument(doc)}
                           disabled={isSyncing}
-                          className="border border-[#D1D5DB]"
+                          className="border border-[#CFD4DC]"
                         >
                           <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Edit</span>
@@ -857,7 +857,7 @@ export function KnowledgeBaseView({
                       </>
                     ) : (
                       isAdminMode && (
-                        <span className="caption ml-auto text-[#575962]">
+                        <span className="caption ml-auto text-[#52525B]">
                           Shared · Read-only
                         </span>
                       )
@@ -883,7 +883,7 @@ export function KnowledgeBaseView({
               className="mt-0.5 h-5 w-5 shrink-0 text-[#B42318]"
               aria-hidden="true"
             />
-            <div className="body-sm min-w-0 text-[#292A2E]">
+            <div className="body-sm min-w-0 text-[#18181B]">
               Dokumen{" "}
               <span className="font-medium break-words [overflow-wrap:anywhere]">
                 {deleteTarget?.title}

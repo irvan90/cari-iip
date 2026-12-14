@@ -17,10 +17,10 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "CARI·IIP | Enterprise Internal Information Portal",
+  title: "CARI by IIP | Enterprise Knowledge & Search Portal",
   description: APP_DESCRIPTION,
   openGraph: {
-    title: "CARI·IIP | Enterprise Internal Information Portal",
+    title: "CARI by IIP | Enterprise Knowledge & Search Portal",
     description: APP_DESCRIPTION,
     type: "website",
     locale: "id_ID",
@@ -34,7 +34,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="id">
-      <body className="min-h-screen bg-[#FFFFFF] text-[#292A2E] antialiased">
+      <body className="min-h-screen bg-[#FFFFFF] text-[#18181B] antialiased">
         {children}
       </body>
     </html>

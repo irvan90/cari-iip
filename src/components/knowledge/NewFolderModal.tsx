@@ -112,7 +112,7 @@ export function NewFolderModal({
         <div>
           <label
             htmlFor="new-folder-project"
-            className="label-sm mb-1 block text-[#292A2E]"
+            className="label-sm mb-1 block text-[#18181B]"
           >
             Space / Project
           </label>
@@ -135,7 +135,7 @@ export function NewFolderModal({
         <div>
           <label
             htmlFor="new-folder-parent"
-            className="label-sm mb-1 block text-[#292A2E]"
+            className="label-sm mb-1 block text-[#18181B]"
           >
             Lokasi Induk
           </label>
@@ -156,7 +156,7 @@ export function NewFolderModal({
         <div>
           <label
             htmlFor="new-folder-name"
-            className="label-sm mb-1 block text-[#292A2E]"
+            className="label-sm mb-1 block text-[#18181B]"
           >
             Nama Subfolder
           </label>

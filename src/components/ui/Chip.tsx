@@ -8,10 +8,10 @@ interface ChipProps extends React.HTMLAttributes<HTMLSpanElement> {
 }
 
 const CHIP_CLASSES: Record<ChipVariant, string> = {
-  neutral: "bg-[#F7F8FA] text-[#292A2E] border border-[#E5E7EB]",
-  primary: "bg-[#EDF4FF] text-[#1559BC] border border-[#1868DB]/25",
+  neutral: "bg-[#F6F7F9] text-[#18181B] border border-[#E4E6EB]",
+  primary: "bg-[#EBF4FB] text-[#00528C] border border-[#0066AE]/25",
   error: "bg-[#FEF2F1] text-[#B42318] border border-[#D04437]/35",
-  outline: "bg-[#FFFFFF] text-[#292A2E] border border-[#D1D5DB]",
+  outline: "bg-[#FFFFFF] text-[#18181B] border border-[#CFD4DC]",
 };
 
 export function Chip({

@@ -346,7 +346,7 @@ export function DocumentEditorModal({
           <div>
             <label
               htmlFor="doc-editor-title"
-              className="label-sm mb-1 block text-[#292A2E]"
+              className="label-sm mb-1 block text-[#18181B]"
             >
               Judul / Nama File
             </label>
@@ -361,7 +361,7 @@ export function DocumentEditorModal({
           <div>
             <label
               htmlFor="doc-editor-project"
-              className="label-sm mb-1 block text-[#292A2E]"
+              className="label-sm mb-1 block text-[#18181B]"
             >
               Space / Project Pemilik
             </label>
@@ -396,7 +396,7 @@ export function DocumentEditorModal({
           <div>
             <label
               htmlFor="doc-editor-folder"
-              className="label-sm mb-1 block text-[#292A2E]"
+              className="label-sm mb-1 block text-[#18181B]"
             >
               Subfolder (Opsional)
             </label>
@@ -417,7 +417,7 @@ export function DocumentEditorModal({
           <div>
             <label
               htmlFor="doc-editor-format"
-              className="label-sm mb-1 block text-[#292A2E]"
+              className="label-sm mb-1 block text-[#18181B]"
             >
               Format Sumber
             </label>
@@ -435,7 +435,7 @@ export function DocumentEditorModal({
           <div className="sm:col-span-2">
             <label
               htmlFor="doc-editor-author"
-              className="label-sm mb-1 block text-[#292A2E]"
+              className="label-sm mb-1 block text-[#18181B]"
             >
               Penulis
             </label>
@@ -449,18 +449,18 @@ export function DocumentEditorModal({
         </div>
 
         {/* Permission & Target Sharing Section */}
-        <div className="rounded-[8px] border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 space-y-3">
+        <div className="rounded-[8px] border border-[#E4E6EB] bg-[#F6F7F9] p-3.5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Share2
-                className="h-4 w-4 text-[#1559BC]"
+                className="h-4 w-4 text-[#00528C]"
                 aria-hidden="true"
               />
-              <p className="label-md text-[#292A2E]">
+              <p className="label-md text-[#18181B]">
                 Permission &amp; Target Sharing
               </p>
             </div>
-            <span className="caption font-mono text-[#575962]">
+            <span className="caption font-mono text-[#52525B]">
               Pemilik: {ownerBreadcrumb.map((u) => u.code).join(" / ")}
             </span>
           </div>
@@ -469,7 +469,7 @@ export function DocumentEditorModal({
             <div>
               <label
                 htmlFor="doc-editor-visibility"
-                className="label-sm mb-1 block text-[#292A2E]"
+                className="label-sm mb-1 block text-[#18181B]"
               >
                 Cakupan Hierarki (Worktree Level)
               </label>
@@ -492,10 +492,10 @@ export function DocumentEditorModal({
             </div>
 
             <div>
-              <p className="label-sm mb-1 text-[#292A2E]">
+              <p className="label-sm mb-1 text-[#18181B]">
                 Ringkasan Akses Aktif
               </p>
-              <div className="flex min-h-[40px] items-center rounded-[8px] border border-[#E5E7EB] bg-[#FFFFFF] px-3 py-2 text-[12.5px] font-medium text-[#1559BC]">
+              <div className="flex min-h-[40px] items-center rounded-[8px] border border-[#E4E6EB] bg-[#FFFFFF] px-3 py-2 text-[12.5px] font-medium text-[#00528C]">
                 {previewSummary}
               </div>
             </div>
@@ -504,20 +504,20 @@ export function DocumentEditorModal({
           {/* Targeted Multi-Unit Cross-Branch Picker */}
           <div>
             <div className="mb-1.5 flex items-center justify-between gap-2">
-              <p className="label-sm text-[#292A2E]">
+              <p className="label-sm text-[#18181B]">
                 Target Unit Spesifik (Opsional / Lintas Cabang)
               </p>
               {targetUnitIds.length > 0 && (
                 <button
                   type="button"
                   onClick={() => setTargetUnitIds([])}
-                  className="caption text-[#1559BC] hover:underline cursor-pointer"
+                  className="caption text-[#00528C] hover:underline cursor-pointer"
                 >
                   Hapus pilihan ({targetUnitIds.length})
                 </button>
               )}
             </div>
-            <div className="grid max-h-[140px] gap-1.5 overflow-y-auto rounded-[6px] border border-[#D1D5DB] bg-[#FFFFFF] p-2 sm:grid-cols-2">
+            <div className="grid max-h-[140px] gap-1.5 overflow-y-auto rounded-[6px] border border-[#CFD4DC] bg-[#FFFFFF] p-2 sm:grid-cols-2">
               {selectableTargetUnits.map((unit) => {
                 const checked = targetUnitIds.includes(unit.id);
                 return (
@@ -525,17 +525,17 @@ export function DocumentEditorModal({
                     key={unit.id}
                     className={`flex items-center gap-2 rounded-[6px] px-2 py-1.5 text-[12px] cursor-pointer transition-colors ${
                       checked
-                        ? "bg-[#EDF4FF] text-[#1559BC]"
-                        : "text-[#292A2E] hover:bg-[#F7F8FA]"
+                        ? "bg-[#EBF4FB] text-[#00528C]"
+                        : "text-[#18181B] hover:bg-[#F6F7F9]"
                     }`}
                   >
                     <input
                       type="checkbox"
                       checked={checked}
                       onChange={() => toggleTargetUnit(unit.id)}
-                      className="h-3.5 w-3.5 shrink-0 rounded-[4px] border-[#9CA3AF] accent-[#1868DB]"
+                      className="h-3.5 w-3.5 shrink-0 rounded-[4px] border-[#9CA3AF] accent-[#0066AE]"
                     />
-                    <span className="shrink-0 rounded-[4px] border border-[#D1D5DB] bg-[#FFFFFF] px-1 py-0 font-mono text-[10px] text-[#575962]">
+                    <span className="shrink-0 rounded-[4px] border border-[#CFD4DC] bg-[#FFFFFF] px-1 py-0 font-mono text-[10px] text-[#52525B]">
                       {ORG_LEVEL_SHORT[unit.level]}
                     </span>
                     <span className="truncate">{unit.name}</span>
@@ -543,7 +543,7 @@ export function DocumentEditorModal({
                 );
               })}
             </div>
-            <p className="caption mt-1.5 text-[#575962]">
+            <p className="caption mt-1.5 text-[#52525B]">
               Catatan Governance: saat ini hanya Admin unit pemilik atau Super
               Admin yang dapat langsung mempublikasikan dokumen. Pada fase
               berikutnya, perluasan sharing lintas level akan melalui alur
@@ -553,7 +553,7 @@ export function DocumentEditorModal({
         </div>
 
         {/* Mode Switch + Sample Postman Button */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E6EB] pb-3">
           <div
             className="flex items-center gap-2"
             role="tablist"
@@ -566,8 +566,8 @@ export function DocumentEditorModal({
               onClick={() => setInputTab("editor")}
               className={`label-sm min-h-[36px] rounded-[6px] px-3 py-1.5 cursor-pointer ${
                 inputTab === "editor"
-                  ? "bg-[#EDF4FF] text-[#1559BC]"
-                  : "text-[#575962] hover:bg-[#F7F8FA] hover:text-[#292A2E]"
+                  ? "bg-[#EBF4FB] text-[#00528C]"
+                  : "text-[#52525B] hover:bg-[#F6F7F9] hover:text-[#18181B]"
               }`}
             >
               Editor Markdown
@@ -579,8 +579,8 @@ export function DocumentEditorModal({
               onClick={() => setInputTab("upload")}
               className={`label-sm min-h-[36px] rounded-[6px] px-3 py-1.5 cursor-pointer ${
                 inputTab === "upload"
-                  ? "bg-[#EDF4FF] text-[#1559BC]"
-                  : "text-[#575962] hover:bg-[#F7F8FA] hover:text-[#292A2E]"
+                  ? "bg-[#EBF4FB] text-[#00528C]"
+                  : "text-[#52525B] hover:bg-[#F6F7F9] hover:text-[#18181B]"
               }`}
             >
               Unggah File (.md / .json / .pdf)
@@ -599,23 +599,23 @@ export function DocumentEditorModal({
 
         {/* Parse Info Banner */}
         {parseMessage && (
-          <div className="rounded-[8px] border border-[#1868DB]/30 bg-[#EDF4FF] px-3 py-2 text-[13px] text-[#292A2E]">
+          <div className="rounded-[8px] border border-[#0066AE]/30 bg-[#EBF4FB] px-3 py-2 text-[13px] text-[#18181B]">
             {parseMessage}
           </div>
         )}
 
         {/* Input Body */}
         {inputTab === "upload" ? (
-          <div className="flex flex-col items-center justify-center rounded-[8px] border border-dashed border-[#D1D5DB] bg-[#F7F8FA] px-6 py-10 text-center">
-            <FileUp className="h-8 w-8 text-[#1868DB]" aria-hidden="true" />
-            <p className="label-md mt-3 text-[#292A2E]">
+          <div className="flex flex-col items-center justify-center rounded-[8px] border border-dashed border-[#CFD4DC] bg-[#F6F7F9] px-6 py-10 text-center">
+            <FileUp className="h-8 w-8 text-[#0066AE]" aria-hidden="true" />
+            <p className="label-md mt-3 text-[#18181B]">
               Pilih file Markdown, Postman Collection JSON, atau PDF
             </p>
-            <p className="caption mt-1 text-[#575962]">
+            <p className="caption mt-1 text-[#52525B]">
               Maksimum ukuran file 2 MB. File akan diproses otomatis menjadi
               Markdown terstruktur.
             </p>
-            <label className="mt-4 inline-flex h-10 cursor-pointer items-center justify-center rounded-full bg-[#1868DB] px-6 text-[14px] font-medium text-[#FFFFFF] hover:bg-[#1559BC]">
+            <label className="mt-4 inline-flex h-10 cursor-pointer items-center justify-center rounded-[6px] bg-[#0066AE] px-6 text-[14px] font-medium text-[#FFFFFF] hover:bg-[#00528C] tactile-btn">
               {isParsingFile ? (
                 <span className="inline-flex items-center gap-2">
                   <Loader2
@@ -641,11 +641,11 @@ export function DocumentEditorModal({
             <div className="mb-1 flex items-center justify-between">
               <label
                 htmlFor="doc-editor-content"
-                className="label-sm text-[#292A2E]"
+                className="label-sm text-[#18181B]"
               >
                 Konten Dokumen (Markdown)
               </label>
-              <span className="caption font-mono tabular-nums text-[#575962]">
+              <span className="caption font-mono tabular-nums text-[#52525B]">
                 {content.length.toLocaleString("id-ID")} / 50.000 karakter
               </span>
             </div>
@@ -659,7 +659,7 @@ export function DocumentEditorModal({
               }}
               rows={10}
               placeholder="Tulis dokumentasi dengan heading ## per bagian atau endpoint..."
-              className="w-full rounded-[8px] border border-[#D1D5DB] bg-[#FFFFFF] p-3 font-mono text-[13px] leading-5 text-[#292A2E] placeholder:text-[#666870] hover:border-[#9CA3AF] focus-visible:border-[#1868DB] focus-visible:ring-2 focus-visible:ring-[#1868DB]/25 focus-visible:outline-none"
+              className="w-full rounded-[8px] border border-[#CFD4DC] bg-[#FFFFFF] p-3 font-mono text-[13px] leading-5 text-[#18181B] placeholder:text-[#65656F] hover:border-[#9CA3AF] focus-visible:border-[#0066AE] focus-visible:ring-2 focus-visible:ring-[#0066AE]/25 focus-visible:outline-none"
             />
           </div>
         )}
@@ -679,7 +679,7 @@ export function DocumentEditorModal({
                 <p className="label-md text-[#B42318]">
                   Zero-Secret Policy Guardrail: Publikasi Diblokir
                 </p>
-                <p className="body-sm mt-0.5 text-[#292A2E]">
+                <p className="body-sm mt-0.5 text-[#18181B]">
                   Terdeteksi {allFindings.length} pola kredensial sensitif.
                   Tombol <strong>Simpan &amp; Publish</strong> dinonaktifkan agar
                   rahasia tidak masuk ke Qdrant. Gunakan placeholder seperti{" "}
@@ -702,7 +702,7 @@ export function DocumentEditorModal({
                         Baris {finding.line}:
                       </span>
                       <span>{finding.label}</span>
-                      <code className="rounded border border-[#E5E7EB] bg-[#FFFFFF] px-1.5 py-0.5 text-[#292A2E]">
+                      <code className="rounded border border-[#E4E6EB] bg-[#FFFFFF] px-1.5 py-0.5 text-[#18181B]">
                         {finding.maskedMatch}
                       </code>
                     </li>
@@ -728,7 +728,7 @@ export function DocumentEditorModal({
         )}
 
         {/* Footer Actions */}
-        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[#E5E7EB] pt-4">
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[#E4E6EB] pt-4">
           <Button
             variant="tertiary"
             onClick={onClose}
