@@ -57,6 +57,13 @@ describe("rag helpers", () => {
       [{ role: "user", content: "Pertanyaan sebelumnya" }]
     );
     expect(standalone).not.toContain("Pertanyaan sebelumnya");
+
+    const skipped = buildRetrievalQuery(
+      "kalau database prod-nya?",
+      [{ role: "user", content: "Berapa IP server aplikasi AHLI di Prod?" }],
+      { skipHistoryEnrichment: true }
+    );
+    expect(skipped).toBe("kalau database prod-nya?");
   });
 
   it("menyusun konteks bernomor dan messages dengan strict grounding & batas histori", () => {

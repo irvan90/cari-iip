@@ -28,10 +28,12 @@ export function normalizeChatCompletionsUrl(baseUrl: string): string {
  */
 export function buildRetrievalQuery(
   query: string,
-  history: ChatHistoryMessage[] = []
+  history: ChatHistoryMessage[] = [],
+  options?: { skipHistoryEnrichment?: boolean }
 ): string {
   const trimmed = query.trim();
   if (!trimmed) return "";
+  if (options?.skipHistoryEnrichment) return trimmed;
 
   if (trimmed.length < 80 && history.length > 0) {
     for (let i = history.length - 1; i >= 0; i--) {

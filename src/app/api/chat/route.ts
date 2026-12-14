@@ -33,6 +33,7 @@ const chatRequestSchema = z.object({
     .max(12)
     .optional(),
   limit: z.number().int().min(1).max(8).optional(),
+  scopeOverrideLabels: z.array(z.string().trim().min(1).max(160)).max(20).optional(),
 });
 
 export async function POST(request: Request) {
@@ -139,7 +140,11 @@ export async function POST(request: Request) {
     );
 
     const history = parsed.data.history ?? [];
-    const retrievalQuery = buildRetrievalQuery(parsed.data.query, history);
+    const scopeOverrideLabels = parsed.data.scopeOverrideLabels ?? [];
+    const hasScopeOverride = scopeOverrideLabels.length > 0;
+    const retrievalQuery = buildRetrievalQuery(parsed.data.query, history, {
+      skipHistoryEnrichment: hasScopeOverride,
+    });
     const searchResult = await hybridSearch({
       query: retrievalQuery,
       selectedDocIds: safeSelectedDocIds,
@@ -178,8 +183,13 @@ export async function POST(request: Request) {
           }
 
           if (searchResult.results.length === 0) {
+            const noResultsText = hasScopeOverride
+              ? `Informasi tidak ditemukan pada fokus scope (${scopeOverrideLabels
+                  .map((label) => `@${label}`)
+                  .join(", ")}) yang dipilih. Coba perluas pilihan @scope atau ajukan pertanyaan tanpa filter @ agar menggunakan cakupan sidebar.`
+              : "Informasi tidak ditemukan pada cakupan dokumen aktif yang dipilih. Periksa apakah project terkait sudah dicentang atau apakah dokumen target masih berstatus **Draft** (terisolasi dari Qdrant).";
             enqueue("delta", {
-              text: "Informasi tidak ditemukan pada cakupan dokumen aktif yang dipilih. Periksa apakah project terkait sudah dicentang atau apakah dokumen target masih berstatus **Draft** (terisolasi dari Qdrant).",
+              text: noResultsText,
             });
             enqueue("done", {
               totalLatencyMs: Math.max(1, Math.round(performance.now() - requestStart)),

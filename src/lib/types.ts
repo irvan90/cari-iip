@@ -162,6 +162,32 @@ export interface BootstrapResponse {
 
 export type ChatRole = "user" | "assistant";
 
+export type ScopeMentionKind = "org_unit" | "project" | "folder" | "document";
+
+export interface ScopeMentionTarget {
+  key: string;
+  kind: ScopeMentionKind;
+  id: string;
+  label: string;
+  subtitle: string;
+  searchText: string;
+  docIds: string[];
+  docFormat?: DocumentFormat;
+}
+
+export interface ChatScopeMentionRef {
+  key: string;
+  kind: ScopeMentionKind;
+  id: string;
+  label: string;
+  docCount: number;
+}
+
+export interface ChatScopeOverride {
+  mentions: ChatScopeMentionRef[];
+  docIds: string[];
+}
+
 export interface ChatHistoryMessage {
   role: ChatRole;
   content: string;
@@ -180,4 +206,5 @@ export interface ChatMessageItem {
   isStreaming?: boolean;
   error?: string | null;
   emptyScope?: boolean;
+  scopeOverride?: ChatScopeOverride | null;
 }

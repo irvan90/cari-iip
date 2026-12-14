@@ -26,6 +26,7 @@ import type {
   BootstrapResponse,
   ChatHistoryMessage,
   ChatMessageItem,
+  ChatScopeOverride,
   DemoPersona,
   DocumentRecord,
   FolderRecord,
@@ -322,9 +323,15 @@ export function CariIipApp() {
   }, [isChatStreaming]);
 
   const handleSendChatMessage = useCallback(
-    async (text: string) => {
+    async (text: string, scopeOverride?: ChatScopeOverride | null) => {
       const trimmed = text.trim();
       if (!trimmed || isChatStreaming) return;
+
+      const activeOverride =
+        scopeOverride && scopeOverride.docIds.length > 0 ? scopeOverride : null;
+      const effectiveDocIds = activeOverride
+        ? activeOverride.docIds
+        : selectedDocIds;
 
       const historyPayload: ChatHistoryMessage[] = chatMessages
         .filter((m) => !m.error && m.content.trim().length > 0)
@@ -337,7 +344,13 @@ export function CariIipApp() {
 
       setChatMessages((prev) => [
         ...prev,
-        { id: userId, role: "user", content: trimmed, createdAt: nowIso },
+        {
+          id: userId,
+          role: "user",
+          content: trimmed,
+          createdAt: nowIso,
+          scopeOverride: activeOverride,
+        },
         {
           id: assistantId,
           role: "assistant",
@@ -369,9 +382,16 @@ export function CariIipApp() {
           },
           body: JSON.stringify({
             query: trimmed,
-            selectedDocIds,
+            selectedDocIds: effectiveDocIds,
             history: historyPayload,
             limit: 5,
+            ...(activeOverride
+              ? {
+                  scopeOverrideLabels: activeOverride.mentions.map(
+                    (m) => m.label
+                  ),
+                }
+              : {}),
           }),
           signal: controller.signal,
         });
@@ -906,6 +926,10 @@ export function CariIipApp() {
                   projectCount={projects.length}
                   draftCount={draftCount}
                   activePersona={activePersona}
+                  orgUnits={orgUnits}
+                  projects={projects}
+                  folders={folders}
+                  documents={documents}
                   onOpenMobileScope={() => setMobileScopeOpen(true)}
                   onSelectAllScope={handleSelectAllScope}
                   onGoToSearch={() => setActiveTab("search")}
