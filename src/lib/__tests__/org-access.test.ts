@@ -20,14 +20,38 @@ const ORG_UNITS: OrgUnitRecord[] = SEED_ORG_UNITS.map((u) => ({
 
 describe("org-access enterprise hierarchy & permissions", () => {
   it("menghitung ancestor 6 level dari Company sampai Team IIP", () => {
-    const ancestors = getAncestorUnitIds(ORG_UNITS, "org-team-iip");
-    expect(ancestors).toEqual([
+    const ancestorsIip = getAncestorUnitIds(ORG_UNITS, "org-team-iip");
+    expect(ancestorsIip).toEqual([
       "org-company",
       "org-grp-tech",
       "org-div-app",
       "org-sub-plat",
       "org-bur-iad",
       "org-team-iip",
+    ]);
+
+    expect(getAncestorUnitIds(ORG_UNITS, "org-bur-saq")).toEqual([
+      "org-company",
+      "org-grp-tech",
+      "org-div-saq",
+      "org-sub-saq",
+      "org-bur-saq",
+    ]);
+
+    expect(getAncestorUnitIds(ORG_UNITS, "org-bur-uat")).toEqual([
+      "org-company",
+      "org-grp-ops",
+      "org-div-uat",
+      "org-sub-uat",
+      "org-bur-uat",
+    ]);
+
+    expect(getAncestorUnitIds(ORG_UNITS, "org-bur-ba")).toEqual([
+      "org-company",
+      "org-grp-ops",
+      "org-div-ba",
+      "org-sub-ba",
+      "org-bur-ba",
     ]);
   });
 
@@ -49,12 +73,26 @@ describe("org-access enterprise hierarchy & permissions", () => {
     expect(hcmCompany).toContain("org-team-hcm");
     expect(hcmCompany).toContain("org-company");
 
+    const saqGroup = resolveSharedUnitIds({
+      orgUnits: ORG_UNITS,
+      ownerUnitId: "org-bur-saq",
+      visibilityLevel: "group",
+    });
+    expect(saqGroup).toEqual(["org-bur-saq", "org-grp-tech"]);
+
     const saqDivision = resolveSharedUnitIds({
       orgUnits: ORG_UNITS,
       ownerUnitId: "org-bur-saq",
       visibilityLevel: "division",
     });
-    expect(saqDivision).toEqual(["org-bur-saq", "org-div-app"]);
+    expect(saqDivision).toEqual(["org-bur-saq", "org-div-saq"]);
+
+    const baGroup = resolveSharedUnitIds({
+      orgUnits: ORG_UNITS,
+      ownerUnitId: "org-bur-ba",
+      visibilityLevel: "group",
+    });
+    expect(baGroup).toEqual(["org-bur-ba", "org-grp-ops"]);
 
     const uatTargeted = resolveSharedUnitIds({
       orgUnits: ORG_UNITS,
@@ -71,6 +109,7 @@ describe("org-access enterprise hierarchy & permissions", () => {
     const memberIip = getPersonaById("member-iip");
     const memberCore = getPersonaById("member-coreops");
     const adminHcm = getPersonaById("admin-hcm");
+    const adminUat = getPersonaById("admin-uat");
 
     const hcmCompanyDoc = {
       status: "published",
@@ -82,13 +121,33 @@ describe("org-access enterprise hierarchy & permissions", () => {
       }),
     };
 
-    const saqDivisionDoc = {
+    const saqGroupDoc = {
+      status: "published",
+      ownerUnitId: "org-bur-saq",
+      sharedUnitIds: resolveSharedUnitIds({
+        orgUnits: ORG_UNITS,
+        ownerUnitId: "org-bur-saq",
+        visibilityLevel: "group",
+      }),
+    };
+
+    const saqDivisionOnlyDoc = {
       status: "published",
       ownerUnitId: "org-bur-saq",
       sharedUnitIds: resolveSharedUnitIds({
         orgUnits: ORG_UNITS,
         ownerUnitId: "org-bur-saq",
         visibilityLevel: "division",
+      }),
+    };
+
+    const baGroupDoc = {
+      status: "published",
+      ownerUnitId: "org-bur-ba",
+      sharedUnitIds: resolveSharedUnitIds({
+        orgUnits: ORG_UNITS,
+        ownerUnitId: "org-bur-ba",
+        visibilityLevel: "group",
       }),
     };
 
@@ -124,10 +183,18 @@ describe("org-access enterprise hierarchy & permissions", () => {
     expect(canReadDocument(memberCore, hcmCompanyDoc, ORG_UNITS)).toBe(true);
     expect(canReadDocument(adminHcm, hcmCompanyDoc, ORG_UNITS)).toBe(true);
 
-    // Division SAQ terbaca oleh IIP & Core Ops, tetapi terisolasi dari Tim HCM
-    expect(canReadDocument(memberIip, saqDivisionDoc, ORG_UNITS)).toBe(true);
-    expect(canReadDocument(memberCore, saqDivisionDoc, ORG_UNITS)).toBe(true);
-    expect(canReadDocument(adminHcm, saqDivisionDoc, ORG_UNITS)).toBe(false);
+    // Group Teknologi SAQ terbaca oleh IIP & Core Ops, tetapi terisolasi dari Tim HCM & Bureau UAT (Group Operasional)
+    expect(canReadDocument(memberIip, saqGroupDoc, ORG_UNITS)).toBe(true);
+    expect(canReadDocument(memberCore, saqGroupDoc, ORG_UNITS)).toBe(true);
+    expect(canReadDocument(adminHcm, saqGroupDoc, ORG_UNITS)).toBe(false);
+    expect(canReadDocument(adminUat, saqGroupDoc, ORG_UNITS)).toBe(false);
+
+    // Division SAQ saja terisolasi dari Tim IIP (karena SAQ divisi terpisah DIV-SAQ)
+    expect(canReadDocument(memberIip, saqDivisionOnlyDoc, ORG_UNITS)).toBe(false);
+
+    // Group Operasional BA terbaca oleh Bureau UAT (sesama Group Operasional), terisolasi dari Tim IIP
+    expect(canReadDocument(adminUat, baGroupDoc, ORG_UNITS)).toBe(true);
+    expect(canReadDocument(memberIip, baGroupDoc, ORG_UNITS)).toBe(false);
 
     // Targeted UAT -> Tim IIP terbaca oleh Tim IIP, tetapi terisolasi dari Core Ops & HCM
     expect(canReadDocument(memberIip, uatTargetedIipDoc, ORG_UNITS)).toBe(true);

@@ -52,7 +52,7 @@ interface ChatRagViewProps {
 const STARTER_PROMPTS = [
   {
     prompt: "Kapan jadwal freeze changes akhir tahun 2026 dan bagaimana prosedur emergency change?",
-    note: "Sintesis kebijakan Bureau SAQ (Share Level: Division)",
+    note: "Sintesis kebijakan Bureau SAQ (Share Level: Group Teknologi)",
   },
   {
     prompt: "Berapa kuota cuti tahunan dan bagaimana aturan hybrid work WFO/WFA?",

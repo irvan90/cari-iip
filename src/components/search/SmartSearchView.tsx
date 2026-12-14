@@ -38,7 +38,7 @@ const EXAMPLE_QUERIES = [
   },
   {
     query: "jadwal freeze changes akhir tahun 2026",
-    note: "Bureau SAQ (Share Level: Division DIV-APP)",
+    note: "Bureau SAQ (Share Level: Group Teknologi GRP-TECH)",
   },
   {
     query: "hasil testing UAT AHLI v1.8",

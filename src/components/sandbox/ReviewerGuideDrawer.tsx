@@ -101,7 +101,7 @@ export function ReviewerGuideDrawer({
               </span>
             </button>
             <p className="body-sm mt-2 text-[#52525B]">
-              Buktikan isolasi hak akses di Qdrant: <strong>Member Tim IIP</strong> bisa membaca hasil UAT AHLI (Targeted), sedangkan <strong>Member Tim Core Ops</strong> terisolasi (0 hasil). <strong>Admin Tim HCM</strong> bisa akses Aturan Kerja (Company), namun terisolasi dari Jadwal Freeze SAQ (Division IT).
+              Buktikan isolasi hak akses di Qdrant: <strong>Member Tim IIP</strong> bisa membaca hasil UAT AHLI (Targeted), sedangkan <strong>Member Tim Core Ops</strong> terisolasi (0 hasil). <strong>Admin Tim HCM</strong> bisa akses Aturan Kerja (Company), namun terisolasi dari Jadwal Freeze SAQ (Group Teknologi).
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Button

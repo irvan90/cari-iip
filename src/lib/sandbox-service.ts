@@ -28,7 +28,7 @@ export interface ResetSandboxResult {
 
 /**
  * Mengembalikan database Neon PostgreSQL & collection Qdrant `cari_iip_chunks`
- * ke struktur organisasi 6 level (15 org unit), 9 space/project, dan 23 dokumen enterprise awal.
+ * ke struktur organisasi 6 level (22 org unit), 9 space/project, dan 23 dokumen enterprise awal.
  */
 export async function resetSandboxData(): Promise<ResetSandboxResult> {
   const db = getDb();
@@ -40,7 +40,7 @@ export async function resetSandboxData(): Promise<ResetSandboxResult> {
   await db.delete(orgUnits);
   await db.delete(rateLimits);
 
-  // 2. Insert 15 unit organisasi (6 level)
+  // 2. Insert 22 unit organisasi (6 level)
   const now = new Date();
   await db.insert(orgUnits).values(
     SEED_ORG_UNITS.map((unit, index) => ({

@@ -46,7 +46,7 @@ export const DEMO_PERSONAS: DemoPersona[] = [
     unitCode: "BUR-SAQ",
     unitName: "Bureau SAQ",
     summary:
-      "Kelola & publish jadwal freeze changes (Division Aplikasi Enterprise).",
+      "Kelola & publish jadwal freeze changes (Divisi SAQ, share ke Group Teknologi).",
   },
   {
     id: "admin-uat",
@@ -57,7 +57,7 @@ export const DEMO_PERSONAS: DemoPersona[] = [
     unitCode: "BUR-UAT",
     unitName: "Bureau UAT",
     summary:
-      "Kelola & publish laporan hasil testing (Targeted share ke Tim IIP).",
+      "Kelola & publish hasil testing (Group Operasional / Divisi QA, Targeted ke Tim IIP).",
   },
   {
     id: "member-iip",
@@ -68,7 +68,7 @@ export const DEMO_PERSONAS: DemoPersona[] = [
     unitCode: "TEAM-IIP",
     unitName: "Tim IIP",
     summary:
-      "Read-only: lihat Company HCM, Division SAQ, Sub-Div BA, Targeted UAT/BA, dan Tim IIP.",
+      "Read-only: lihat Company HCM, Group Teknologi SAQ, Targeted UAT/BA, dan Tim IIP.",
   },
   {
     id: "member-coreops",
@@ -79,7 +79,7 @@ export const DEMO_PERSONAS: DemoPersona[] = [
     unitCode: "TEAM-CORE",
     unitName: "Tim Core Ops",
     summary:
-      "Read-only pembanding: lihat HCM, SAQ, Bureau IAD; tidak lihat internal IIP/UAT.",
+      "Read-only pembanding: lihat Company HCM, Group Teknologi SAQ, dan internal Core Ops; terisolasi dari IIP/UAT/BA.",
   },
 ];
 

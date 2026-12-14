@@ -47,12 +47,12 @@ export const SEED_ORG_UNITS: SeedOrgUnit[] = [
     path: "/org-company",
     sortOrder: 1,
   },
-  // Cabang Teknologi & Operasional
+  // Cabang Group Teknologi
   {
     id: "org-grp-tech",
     parentId: "org-company",
     code: "GRP-TECH",
-    name: "Group Teknologi & Operasional",
+    name: "Group Teknologi",
     level: "group",
     path: "/org-company/org-grp-tech",
     sortOrder: 2,
@@ -70,7 +70,7 @@ export const SEED_ORG_UNITS: SeedOrgUnit[] = [
     id: "org-sub-plat",
     parentId: "org-div-app",
     code: "SUB-PLAT",
-    name: "Sub-Divisi Platform Internal & Kualitas",
+    name: "Sub-Divisi Platform Internal",
     level: "sub_division",
     path: "/org-company/org-grp-tech/org-div-app/org-sub-plat",
     sortOrder: 4,
@@ -103,31 +103,95 @@ export const SEED_ORG_UNITS: SeedOrgUnit[] = [
     sortOrder: 7,
   },
   {
-    id: "org-bur-saq",
-    parentId: "org-sub-plat",
-    code: "BUR-SAQ",
-    name: "Bureau SAQ",
-    level: "bureau",
-    path: "/org-company/org-grp-tech/org-div-app/org-sub-plat/org-bur-saq",
+    id: "org-div-saq",
+    parentId: "org-grp-tech",
+    code: "DIV-SAQ",
+    name: "Divisi Service Assurance & Quality",
+    level: "division",
+    path: "/org-company/org-grp-tech/org-div-saq",
     sortOrder: 8,
   },
   {
-    id: "org-bur-uat",
-    parentId: "org-sub-plat",
-    code: "BUR-UAT",
-    name: "Bureau UAT",
-    level: "bureau",
-    path: "/org-company/org-grp-tech/org-div-app/org-sub-plat/org-bur-uat",
+    id: "org-sub-saq",
+    parentId: "org-div-saq",
+    code: "SUB-SAQ",
+    name: "Sub-Divisi Change & Release Governance",
+    level: "sub_division",
+    path: "/org-company/org-grp-tech/org-div-saq/org-sub-saq",
     sortOrder: 9,
   },
   {
+    id: "org-bur-saq",
+    parentId: "org-sub-saq",
+    code: "BUR-SAQ",
+    name: "Bureau SAQ",
+    level: "bureau",
+    path: "/org-company/org-grp-tech/org-div-saq/org-sub-saq/org-bur-saq",
+    sortOrder: 10,
+  },
+  // Cabang Group Operasional
+  {
+    id: "org-grp-ops",
+    parentId: "org-company",
+    code: "GRP-OPS",
+    name: "Group Operasional",
+    level: "group",
+    path: "/org-company/org-grp-ops",
+    sortOrder: 11,
+  },
+  {
+    id: "org-div-uat",
+    parentId: "org-grp-ops",
+    code: "DIV-UAT",
+    name: "Divisi Penjaminan Mutu Operasional",
+    level: "division",
+    path: "/org-company/org-grp-ops/org-div-uat",
+    sortOrder: 12,
+  },
+  {
+    id: "org-sub-uat",
+    parentId: "org-div-uat",
+    code: "SUB-UAT",
+    name: "Sub-Divisi User Acceptance Testing",
+    level: "sub_division",
+    path: "/org-company/org-grp-ops/org-div-uat/org-sub-uat",
+    sortOrder: 13,
+  },
+  {
+    id: "org-bur-uat",
+    parentId: "org-sub-uat",
+    code: "BUR-UAT",
+    name: "Bureau UAT",
+    level: "bureau",
+    path: "/org-company/org-grp-ops/org-div-uat/org-sub-uat/org-bur-uat",
+    sortOrder: 14,
+  },
+  {
+    id: "org-div-ba",
+    parentId: "org-grp-ops",
+    code: "DIV-BA",
+    name: "Divisi Analisis Bisnis & Proses",
+    level: "division",
+    path: "/org-company/org-grp-ops/org-div-ba",
+    sortOrder: 15,
+  },
+  {
+    id: "org-sub-ba",
+    parentId: "org-div-ba",
+    code: "SUB-BA",
+    name: "Sub-Divisi Requirement & Tata Kelola Bisnis",
+    level: "sub_division",
+    path: "/org-company/org-grp-ops/org-div-ba/org-sub-ba",
+    sortOrder: 16,
+  },
+  {
     id: "org-bur-ba",
-    parentId: "org-sub-plat",
+    parentId: "org-sub-ba",
     code: "BUR-BA",
     name: "Bureau BA",
     level: "bureau",
-    path: "/org-company/org-grp-tech/org-div-app/org-sub-plat/org-bur-ba",
-    sortOrder: 10,
+    path: "/org-company/org-grp-ops/org-div-ba/org-sub-ba/org-bur-ba",
+    sortOrder: 17,
   },
   // Cabang Human Capital & Korporat
   {
@@ -137,7 +201,7 @@ export const SEED_ORG_UNITS: SeedOrgUnit[] = [
     name: "Group Human Capital & Korporat",
     level: "group",
     path: "/org-company/org-grp-hc",
-    sortOrder: 11,
+    sortOrder: 18,
   },
   {
     id: "org-div-hcm",
@@ -146,7 +210,7 @@ export const SEED_ORG_UNITS: SeedOrgUnit[] = [
     name: "Divisi Manajemen SDM",
     level: "division",
     path: "/org-company/org-grp-hc/org-div-hcm",
-    sortOrder: 12,
+    sortOrder: 19,
   },
   {
     id: "org-sub-policy",
@@ -155,7 +219,7 @@ export const SEED_ORG_UNITS: SeedOrgUnit[] = [
     name: "Sub-Divisi Kebijakan & Hubungan Kerja",
     level: "sub_division",
     path: "/org-company/org-grp-hc/org-div-hcm/org-sub-policy",
-    sortOrder: 13,
+    sortOrder: 20,
   },
   {
     id: "org-bur-hrpol",
@@ -164,7 +228,7 @@ export const SEED_ORG_UNITS: SeedOrgUnit[] = [
     name: "Bureau Kebijakan Karyawan",
     level: "bureau",
     path: "/org-company/org-grp-hc/org-div-hcm/org-sub-policy/org-bur-hrpol",
-    sortOrder: 14,
+    sortOrder: 21,
   },
   {
     id: "org-team-hcm",
@@ -173,7 +237,7 @@ export const SEED_ORG_UNITS: SeedOrgUnit[] = [
     name: "Tim HCM",
     level: "team",
     path: "/org-company/org-grp-hc/org-div-hcm/org-sub-policy/org-bur-hrpol/org-team-hcm",
-    sortOrder: 15,
+    sortOrder: 22,
   },
 ];
 
@@ -223,7 +287,7 @@ export const SEED_PROJECTS: SeedProject[] = [
     orgUnitId: "org-bur-saq",
     name: "Change Control & Freeze Schedule",
     description:
-      "Kalender resmi freeze changes, release window produksi, serta prosedur emergency change dari Bureau SAQ untuk Divisi Sistem Aplikasi Enterprise.",
+      "Kalender resmi freeze changes, release window produksi, serta prosedur emergency change dari Bureau SAQ untuk Group Teknologi.",
     color: "neutral",
   },
   {
@@ -1095,20 +1159,20 @@ Pedoman pelaksanaan kerja hybrid dan pengajuan kerja lembur bagi seluruh unit di
   },
 
   // =========================================================================
-  // 6. Bureau SAQ (Share Level: Division) - Jadwal Freeze Changes
+  // 6. Bureau SAQ (Share Level: Group Teknologi) - Jadwal Freeze Changes
   // =========================================================================
   {
     id: "doc-saq-freeze-2026",
     projectId: "proj-saq-freeze",
     ownerUnitId: "org-bur-saq",
-    visibilityLevel: "division",
+    visibilityLevel: "group",
     title: "Jadwal_Freeze_Changes_&_Release_Window_2026.md",
     format: "markdown",
     status: "published",
     author: "Hendra Wijaya (Change Manager Bureau SAQ)",
     content: `# Jadwal Freeze Changes & Release Window 2026
 
-Dokumen resmi dari **Bureau SAQ (Service Assurance & Quality)** yang mengatur periode pembekuan perubahan sistem produksi (*Change Freeze*) dan jendela rilis standar bagi seluruh unit di **Divisi Sistem Aplikasi Enterprise** (Cakupan Sharing: **Division DIV-APP**).
+Dokumen resmi dari **Bureau SAQ (Service Assurance & Quality)** yang mengatur periode pembekuan perubahan sistem produksi (*Change Freeze*) dan jendela rilis standar bagi seluruh unit di **Group Teknologi** (Cakupan Sharing: **Group GRP-TECH**).
 
 ## Kalender Change Freeze Resmi 2026
 
@@ -1136,14 +1200,14 @@ Selama periode *Change Freeze*, seluruh perubahan konfigurasi produksi, rilis fi
     id: "doc-saq-emergency-change",
     projectId: "proj-saq-freeze",
     ownerUnitId: "org-bur-saq",
-    visibilityLevel: "division",
+    visibilityLevel: "group",
     title: "Prosedur_Emergency_Change_Saat_Freeze.md",
     format: "markdown",
     status: "published",
     author: "Hendra Wijaya (Change Manager Bureau SAQ)",
     content: `# Prosedur Pengajuan Emergency Change Saat Periode Freeze
 
-Panduan pengecualian perubahan sistem produksi saat periode *Change Freeze* aktif untuk seluruh unit di **Divisi Sistem Aplikasi Enterprise** (Cakupan Sharing: **Division DIV-APP**).
+Panduan pengecualian perubahan sistem produksi saat periode *Change Freeze* aktif untuk seluruh unit di **Group Teknologi** (Cakupan Sharing: **Group GRP-TECH**).
 
 ## Kriteria yang Diperbolehkan Menembus Change Freeze
 
@@ -1229,7 +1293,7 @@ Hasil verifikasi pengujian UAT oleh **Bureau UAT** untuk pembaruan aplikasi **DA
   },
 
   // =========================================================================
-  // 8. Bureau BA (Targeted & Sub-Division) - Requirement & BRD
+  // 8. Bureau BA (Targeted & Group Operasional) - Requirement & BRD
   // =========================================================================
   {
     id: "doc-ba-brd-sso",
@@ -1270,14 +1334,14 @@ Dokumen kebutuhan bisnis resmi dari **Bureau BA** yang dibagikan secara **Target
     id: "doc-ba-standar-req",
     projectId: "proj-ba-reqs",
     ownerUnitId: "org-bur-ba",
-    visibilityLevel: "sub_division",
+    visibilityLevel: "group",
     title: "Standar_Dokumen_Requirement_&_Change_Request.md",
     format: "markdown",
     status: "published",
     author: "Andi Kurniawan (Lead Business Analyst Bureau BA)",
     content: `# Standar Penyusunan Dokumen Requirement & Change Request
 
-Panduan standar bagi seluruh tim di bawah **Sub-Divisi Platform Internal & Kualitas** (Bureau IAD termasuk Tim IIP & Tim Core Ops, Bureau SAQ, Bureau UAT, dan Bureau BA) mengenai tata kelola dokumen requirement.
+Panduan standar bagi seluruh unit di bawah **Group Operasional** (**Divisi Analisis Bisnis & Proses / Bureau BA** dan **Divisi Penjaminan Mutu Operasional / Bureau UAT**) mengenai tata kelola dokumen requirement.
 
 ## Struktur Wajib Dokumen BRD / FSD
 
