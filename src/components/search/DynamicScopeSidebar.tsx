@@ -568,8 +568,11 @@ export function DynamicScopeSidebar({
     const partialSelected =
       selectedInGroup > 0 && selectedInGroup < docIds.length;
 
-    const boxSize = size === "md" ? "h-4 w-4 rounded-[4px]" : "h-3.5 w-3.5 rounded-[3px]";
-    const iconSize = size === "md" ? "h-3 w-3" : "h-2.5 w-2.5";
+    const boxSize =
+      size === "md"
+        ? "h-4 w-4 rounded-[4px]"
+        : "h-4 w-4 lg:h-3.5 lg:w-3.5 rounded-[3px]";
+    const iconSize = size === "md" ? "h-3 w-3" : "h-3 w-3 lg:h-2.5 lg:w-2.5";
 
     return (
       <button
@@ -578,7 +581,7 @@ export function DynamicScopeSidebar({
         onClick={() => onToggleDocGroup(docIds)}
         aria-pressed={allSelected}
         aria-label={ariaLabel}
-        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] hover:bg-[#E5E7EB]/70 disabled:cursor-not-allowed cursor-pointer"
+        className="flex h-9 w-9 lg:h-6 lg:w-6 shrink-0 items-center justify-center rounded-[4px] hover:bg-[#E5E7EB]/70 disabled:cursor-not-allowed cursor-pointer"
       >
         <span
           aria-hidden="true"
@@ -615,7 +618,7 @@ export function DynamicScopeSidebar({
     return (
       <div
         key={doc.id}
-        className={`rounded-[6px] px-2 py-1.5 transition-colors ${
+        className={`min-h-[42px] lg:min-h-0 rounded-[6px] px-2 py-2 lg:py-1.5 transition-colors ${
           isDraft
             ? "text-[#575962]"
             : isChecked
@@ -690,7 +693,7 @@ export function DynamicScopeSidebar({
               aria-expanded={isMovingThis}
               aria-label={`Pindah subfolder untuk ${doc.title}`}
               title="Pindah ke subfolder"
-              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] text-[#575962] hover:bg-[#E5E7EB]/70 hover:text-[#1559BC] cursor-pointer"
+              className="flex h-8 w-8 lg:h-6 lg:w-6 shrink-0 items-center justify-center rounded-[4px] text-[#575962] hover:bg-[#E5E7EB]/70 hover:text-[#1559BC] cursor-pointer"
             >
               {isSavingMove ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -756,7 +759,7 @@ export function DynamicScopeSidebar({
         aria-expanded={isExpanded}
         className="py-0.5"
       >
-        <div className="flex items-center gap-0.5 rounded-[6px] px-1 py-1 hover:bg-[#ECEEF2]/80 transition-colors">
+        <div className="flex min-h-[42px] lg:min-h-0 items-center gap-0.5 rounded-[6px] px-1 py-1 hover:bg-[#ECEEF2]/80 transition-colors">
           <button
             type="button"
             onClick={() => !isSearchingScope && toggleCollapse(folder.id)}
@@ -764,7 +767,7 @@ export function DynamicScopeSidebar({
             aria-expanded={isExpanded}
             aria-controls={branchId}
             aria-label={`${isExpanded ? "Lipat" : "Buka"} subfolder ${folder.name}`}
-            className="flex h-6 w-5 shrink-0 items-center justify-center rounded-[4px] text-[#575962] hover:bg-[#E5E7EB]/70 disabled:opacity-60 cursor-pointer"
+            className="flex h-9 w-8 lg:h-6 lg:w-5 shrink-0 items-center justify-center rounded-[4px] text-[#575962] hover:bg-[#E5E7EB]/70 disabled:opacity-60 cursor-pointer"
           >
             {isExpanded ? (
               <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -812,7 +815,7 @@ export function DynamicScopeSidebar({
                   onClick={() => onCreateFolder(folder.projectId, folder.id)}
                   aria-label={`Tambah subfolder di ${folder.name}`}
                   title="Tambah sub-subfolder"
-                  className="flex h-6 w-6 items-center justify-center rounded-[4px] text-[#575962] hover:bg-[#E5E7EB]/70 hover:text-[#1559BC] cursor-pointer"
+                  className="flex h-8 w-8 lg:h-6 lg:w-6 items-center justify-center rounded-[4px] text-[#575962] hover:bg-[#E5E7EB]/70 hover:text-[#1559BC] cursor-pointer"
                 >
                   <FolderPlus className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -822,7 +825,7 @@ export function DynamicScopeSidebar({
                 onClick={() => setDeleteFolderTarget(folder)}
                 aria-label={`Hapus subfolder ${folder.name}`}
                 title="Hapus subfolder"
-                className="flex h-6 w-6 items-center justify-center rounded-[4px] text-[#575962] hover:bg-[#FEF2F1] hover:text-[#B42318] cursor-pointer"
+                className="flex h-8 w-8 lg:h-6 lg:w-6 items-center justify-center rounded-[4px] text-[#575962] hover:bg-[#FEF2F1] hover:text-[#B42318] cursor-pointer"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -884,7 +887,7 @@ export function DynamicScopeSidebar({
         aria-expanded={isExpanded}
         className="py-0.5"
       >
-        <div className="flex items-center gap-0.5 rounded-[6px] px-1 py-1 hover:bg-[#ECEEF2]/80 transition-colors">
+        <div className="flex min-h-[42px] lg:min-h-0 items-center gap-0.5 rounded-[6px] px-1 py-1 hover:bg-[#ECEEF2]/80 transition-colors">
           <button
             type="button"
             onClick={() => !isSearchingScope && toggleCollapse(project.id)}
@@ -892,7 +895,7 @@ export function DynamicScopeSidebar({
             aria-expanded={isExpanded}
             aria-controls={branchId}
             aria-label={`${isExpanded ? "Lipat" : "Buka"} space ${project.name}`}
-            className="flex h-6 w-5 shrink-0 items-center justify-center rounded-[4px] text-[#575962] hover:bg-[#E5E7EB]/70 disabled:opacity-60 cursor-pointer"
+            className="flex h-9 w-8 lg:h-6 lg:w-5 shrink-0 items-center justify-center rounded-[4px] text-[#575962] hover:bg-[#E5E7EB]/70 disabled:opacity-60 cursor-pointer"
           >
             {isExpanded ? (
               <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -938,7 +941,7 @@ export function DynamicScopeSidebar({
               onClick={() => onCreateFolder(project.id, null)}
               aria-label={`Tambah subfolder di ${project.name}`}
               title="Tambah subfolder"
-              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] text-[#575962] hover:bg-[#E5E7EB]/70 hover:text-[#1559BC] cursor-pointer"
+              className="flex h-8 w-8 lg:h-6 lg:w-6 shrink-0 items-center justify-center rounded-[4px] text-[#575962] hover:bg-[#E5E7EB]/70 hover:text-[#1559BC] cursor-pointer"
             >
               <FolderPlus className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -990,7 +993,7 @@ export function DynamicScopeSidebar({
         className="py-0.5"
       >
         <div
-          className={`flex items-center gap-0.5 rounded-[6px] px-1 py-1 transition-colors ${
+          className={`flex min-h-[42px] lg:min-h-0 items-center gap-0.5 rounded-[6px] px-1 py-1 transition-colors ${
             isMyUnit ? "bg-[#EDF4FF]/65" : "hover:bg-[#ECEEF2]/80"
           }`}
         >
@@ -1001,7 +1004,7 @@ export function DynamicScopeSidebar({
             aria-expanded={isExpanded}
             aria-controls={branchId}
             aria-label={`${isExpanded ? "Lipat" : "Buka"} unit ${unit.name}`}
-            className="flex h-6 w-5 shrink-0 items-center justify-center rounded-[4px] text-[#575962] hover:bg-[#E5E7EB]/70 disabled:opacity-60 cursor-pointer"
+            className="flex h-9 w-8 lg:h-6 lg:w-5 shrink-0 items-center justify-center rounded-[4px] text-[#575962] hover:bg-[#E5E7EB]/70 disabled:opacity-60 cursor-pointer"
           >
             {isExpanded ? (
               <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1027,7 +1030,7 @@ export function DynamicScopeSidebar({
                   aria-hidden="true"
                 />
               )}
-              <span className="shrink-0 rounded-[4px] border border-[#D1D5DB] bg-[#FFFFFF] px-1 py-0 font-mono text-[10px] text-[#575962]">
+              <span className="shrink-0 font-mono text-[11px] text-[#666870]">
                 {ORG_LEVEL_SHORT[unit.level]}
               </span>
               <span
@@ -1082,7 +1085,7 @@ export function DynamicScopeSidebar({
             <button
               type="button"
               onClick={onCloseMobile}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#575962] hover:bg-[#ECEEF2] hover:text-[#292A2E] lg:hidden cursor-pointer"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[6px] text-[#575962] hover:bg-[#ECEEF2] hover:text-[#292A2E] lg:hidden cursor-pointer"
               aria-label="Tutup panel scope"
             >
               <X className="h-4 w-4" aria-hidden="true" />
@@ -1111,7 +1114,7 @@ export function DynamicScopeSidebar({
                 type="button"
                 onClick={() => setScopeQuery("")}
                 aria-label="Hapus pencarian scope"
-                className="absolute right-1 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#575962] hover:bg-[#F7F8FA] hover:text-[#292A2E] cursor-pointer"
+                className="absolute right-1 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-[6px] text-[#575962] hover:bg-[#F7F8FA] hover:text-[#292A2E] cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -1181,7 +1184,7 @@ export function DynamicScopeSidebar({
                   onClick={() =>
                     onApplyPresetScope(preset.docIds, preset.label)
                   }
-                  className="rounded-full border border-[#D1D5DB] bg-[#FFFFFF] px-2 py-0.5 text-[11px] font-medium text-[#575962] hover:border-[#1868DB] hover:text-[#1559BC] transition-colors cursor-pointer"
+                  className="rounded-[6px] border border-[#D1D5DB] bg-[#FFFFFF] px-2.5 py-1 text-[11.5px] font-medium text-[#575962] hover:border-[#1868DB] hover:text-[#1559BC] transition-colors cursor-pointer"
                 >
                   {preset.label} ({preset.docIds.length})
                 </button>

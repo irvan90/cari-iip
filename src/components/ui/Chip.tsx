@@ -16,12 +16,12 @@ const CHIP_CLASSES: Record<ChipVariant, string> = {
 
 export function Chip({
   variant = "neutral",
-  shape = "pill",
+  shape = "tag",
   className = "",
   children,
   ...props
 }: ChipProps) {
-  const radiusClass = shape === "tag" ? "rounded-[6px]" : "rounded-full";
+  const radiusClass = shape === "tag" ? "rounded-[4px]" : "rounded-[6px]";
 
   return (
     <span

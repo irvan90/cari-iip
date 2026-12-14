@@ -57,7 +57,7 @@ export function SearchResultCard({
             <span className="text-[#666870]" aria-hidden="true">·</span>
             {item.ownerUnitName && (
               <>
-                <span className="rounded-[4px] border border-[#D1D5DB] bg-[#F7F8FA] px-1.5 py-0 font-mono text-[10.5px] text-[#575962]">
+                <span className="font-medium text-[#292A2E]">
                   {item.ownerUnitName}
                 </span>
                 <span className="text-[#666870]" aria-hidden="true">·</span>
@@ -78,8 +78,8 @@ export function SearchResultCard({
             </Chip>
           </div>
 
-          <h3 className="label-lg mt-2 break-words [overflow-wrap:anywhere] text-[#292A2E]">
-            {item.docTitle}
+          <h3 className="label-lg mt-2 break-words text-[#292A2E]" title={item.docTitle}>
+            {item.docTitle.replace(/_/g, "_\u200B")}
           </h3>
           <p className="body-sm mt-0.5 break-words [overflow-wrap:anywhere] text-[#1559BC]">
             Bagian: {item.sectionTitle}

@@ -7,6 +7,7 @@ import {
   Eye,
   FileCode,
   FileText,
+  FolderOpen,
   FolderPlus,
   Loader2,
   Lock,
@@ -60,6 +61,10 @@ function formatLabel(format: DocumentRecord["format"]): string {
   if (format === "postman") return "Postman JSON";
   if (format === "pdf") return "PDF";
   return "Markdown";
+}
+
+function formatBreakableTitle(title: string): string {
+  return title.replace(/_/g, "_\u200B");
 }
 
 function extractCleanExcerpt(content: string, title: string): string {
@@ -292,81 +297,62 @@ export function KnowledgeBaseView({
       </div>
 
       {/* Filter Toolbar */}
-      <div className="space-y-3">
-        {/* Project / Space Pills */}
-        <div
-          role="group"
-          aria-label="Filter space atau project"
-          className="flex flex-wrap items-center gap-1.5"
-        >
-          <button
-            type="button"
-            aria-pressed={filterProjectId === "all"}
-            onClick={() => setFilterProjectId("all")}
-            className={`label-sm min-h-[36px] rounded-[6px] border px-3 py-1.5 transition-colors cursor-pointer ${
-              filterProjectId === "all"
-                ? "border-[#1868DB] bg-[#EDF4FF] text-[#1559BC]"
-                : "border-[#E5E7EB] bg-[#FFFFFF] text-[#575962] hover:border-[#9CA3AF] hover:text-[#292A2E]"
-            }`}
-          >
-            Semua Space ({documents.length})
-          </button>
-          {visibleProjects.map((project) => {
-            const count = projectCounts.get(project.id) ?? 0;
-            return (
-              <button
-                key={project.id}
-                type="button"
-                aria-pressed={filterProjectId === project.id}
-                onClick={() => setFilterProjectId(project.id)}
-                className={`label-sm min-h-[36px] rounded-[6px] border px-3 py-1.5 transition-colors cursor-pointer ${
-                  filterProjectId === project.id
-                    ? "border-[#1868DB] bg-[#EDF4FF] text-[#1559BC]"
-                    : "border-[#E5E7EB] bg-[#FFFFFF] text-[#575962] hover:border-[#9CA3AF] hover:text-[#292A2E]"
-                }`}
-              >
-                {project.name} ({count})
-              </button>
-            );
-          })}
+      <div className="space-y-2 lg:flex lg:flex-wrap lg:items-center lg:gap-2 lg:space-y-0">
+        <div className="relative w-full lg:min-w-[210px] lg:max-w-[260px] lg:flex-1">
+          <label htmlFor="kb-search-input" className="sr-only">
+            Cari judul dokumen, penulis, unit, atau scope
+          </label>
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#575962]"
+            aria-hidden="true"
+          />
+          <input
+            id="kb-search-input"
+            type="text"
+            value={searchFilter}
+            onChange={(e) => setSearchFilter(e.target.value)}
+            placeholder="Cari judul, penulis, atau unit..."
+            className="body-sm h-10 w-full rounded-[6px] border border-[#D1D5DB] bg-[#FFFFFF] pl-8 pr-8 text-[#292A2E] placeholder:text-[#666870] hover:border-[#9CA3AF] focus-visible:border-[#1868DB] focus-visible:ring-2 focus-visible:ring-[#1868DB]/25 focus-visible:outline-none"
+          />
+          {searchFilter && (
+            <button
+              type="button"
+              onClick={() => setSearchFilter("")}
+              aria-label="Hapus filter pencarian"
+              className="absolute right-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-[6px] text-[#575962] hover:bg-[#F7F8FA] cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
         </div>
 
-        {/* Unit, Visibility Scope, Search & Status */}
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative min-w-[200px] flex-1 sm:max-w-xs">
-            <label htmlFor="kb-search-input" className="sr-only">
-              Cari judul dokumen, penulis, unit, atau scope
-            </label>
-            <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#575962]"
-              aria-hidden="true"
-            />
-            <input
-              id="kb-search-input"
-              type="text"
-              value={searchFilter}
-              onChange={(e) => setSearchFilter(e.target.value)}
-              placeholder="Cari judul, penulis, atau unit..."
-              className="body-sm h-10 w-full rounded-[8px] border border-[#D1D5DB] bg-[#FFFFFF] pl-8 pr-8 text-[#292A2E] placeholder:text-[#666870] hover:border-[#9CA3AF] focus-visible:border-[#1868DB] focus-visible:ring-2 focus-visible:ring-[#1868DB]/25 focus-visible:outline-none"
-            />
-            {searchFilter && (
-              <button
-                type="button"
-                onClick={() => setSearchFilter("")}
-                aria-label="Hapus filter pencarian"
-                className="absolute right-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#575962] hover:bg-[#F7F8FA] cursor-pointer"
-              >
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            )}
-          </div>
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center lg:flex-1">
+          <FilterDropdown
+            ariaLabel="Filter space atau project"
+            value={filterProjectId}
+            onChange={setFilterProjectId}
+            icon={<FolderOpen className="h-3.5 w-3.5 text-[#575962]" aria-hidden="true" />}
+            className="w-full sm:w-auto sm:min-w-[175px]"
+            options={[
+              {
+                value: "all",
+                label: "Semua Space",
+                count: documents.length,
+              },
+              ...visibleProjects.map((project) => ({
+                value: project.id,
+                label: project.name,
+                count: projectCounts.get(project.id) ?? 0,
+              })),
+            ]}
+          />
 
           <FilterDropdown
             ariaLabel="Filter unit pemilik dokumen"
             value={filterUnitId}
             onChange={setFilterUnitId}
             icon={<Building2 className="h-3.5 w-3.5 text-[#575962]" aria-hidden="true" />}
-            className="w-full sm:w-auto sm:min-w-[195px]"
+            className="w-full sm:w-auto sm:min-w-[185px]"
             options={[
               {
                 value: "all",
@@ -389,7 +375,7 @@ export function KnowledgeBaseView({
               setFilterVisibility(next as "all" | VisibilityLevel)
             }
             icon={<Share2 className="h-3.5 w-3.5 text-[#575962]" aria-hidden="true" />}
-            className="w-full sm:w-auto sm:min-w-[195px]"
+            className="w-full sm:w-auto sm:min-w-[185px]"
             options={[
               {
                 value: "all",
@@ -413,7 +399,7 @@ export function KnowledgeBaseView({
               }
               icon={<SlidersHorizontal className="h-3.5 w-3.5 text-[#575962]" aria-hidden="true" />}
               align="right"
-              className="w-full sm:w-auto sm:min-w-[160px]"
+              className="w-full sm:w-auto sm:min-w-[155px]"
               options={[
                 { value: "all", label: "Semua Status" },
                 { value: "published", label: "Published" },
@@ -427,7 +413,7 @@ export function KnowledgeBaseView({
               variant="tertiary"
               size="compact"
               onClick={handleResetFilters}
-              className="h-10 border border-[#D1D5DB] px-3 text-[#575962] hover:text-[#292A2E]"
+              className="col-span-2 h-10 border border-[#D1D5DB] px-3 text-[#575962] hover:text-[#292A2E] sm:col-span-1"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Reset</span>
@@ -528,9 +514,10 @@ export function KnowledgeBaseView({
                           <button
                             type="button"
                             onClick={() => onOpenDocument(doc.id)}
-                            className="label-md block max-w-full text-left break-words [overflow-wrap:anywhere] text-[#292A2E] hover:text-[#1559BC] hover:underline cursor-pointer"
+                            title={doc.title}
+                            className="label-md block max-w-full text-left break-words text-[#292A2E] hover:text-[#1559BC] hover:underline cursor-pointer"
                           >
-                            {doc.title}
+                            {formatBreakableTitle(doc.title)}
                           </button>
                           <p
                             className="caption mt-0.5 truncate text-[#575962]"
@@ -551,14 +538,14 @@ export function KnowledgeBaseView({
                       </td>
 
                       <td className="px-3 py-3.5">
-                        <div className="flex min-w-0 flex-col items-start gap-1.5">
+                        <div className="flex min-w-0 flex-col items-start gap-1">
                           {ownerUnit && (
-                            <span className="inline-flex max-w-full items-center gap-1.5 text-[12px] font-medium text-[#292A2E]">
-                              <span className="shrink-0 rounded-[4px] border border-[#D1D5DB] bg-[#F7F8FA] px-1.5 py-0 font-mono text-[10px] text-[#575962]">
-                                {ORG_LEVEL_SHORT[ownerUnit.level]}
-                              </span>
+                            <span className="inline-flex max-w-full items-baseline gap-1.5 text-[13px] font-medium text-[#292A2E]">
                               <span className="truncate" title={ownerUnit.name}>
                                 {ownerUnit.name}
+                              </span>
+                              <span className="shrink-0 font-mono text-[11px] font-normal text-[#666870]">
+                                {ORG_LEVEL_SHORT[ownerUnit.level]}
                               </span>
                             </span>
                           )}
@@ -569,32 +556,28 @@ export function KnowledgeBaseView({
                             {project?.name ?? doc.projectId}
                             {folderPath ? ` / ${folderPath}` : ""}
                           </span>
-                          <Chip
-                            variant="outline"
-                            shape="tag"
-                            className="py-0.5 text-[11px]"
-                          >
+                          <span className="inline-flex items-center gap-1 text-[12px] text-[#575962]">
                             {doc.format === "postman" ? (
                               <FileCode
-                                className="h-3 w-3 text-[#1868DB]"
+                                className="h-3.5 w-3.5 text-[#1868DB]"
                                 aria-hidden="true"
                               />
                             ) : (
                               <FileText
-                                className="h-3 w-3 text-[#575962]"
+                                className="h-3.5 w-3.5 text-[#575962]"
                                 aria-hidden="true"
                               />
                             )}
                             <span>{formatLabel(doc.format)}</span>
-                          </Chip>
+                          </span>
                         </div>
                       </td>
 
                       <td className="px-3 py-3.5">
                         <div className="min-w-0 space-y-1.5">
-                          <div className="inline-flex max-w-full items-center gap-1.5 rounded-[6px] border border-[#D1D5DB] bg-[#F7F8FA] px-2 py-0.5 text-[11.5px] font-medium text-[#292A2E]">
+                          <div className="inline-flex max-w-full items-center gap-1.5 text-[12.5px] font-medium text-[#292A2E]">
                             <Share2
-                              className="h-3 w-3 shrink-0 text-[#575962]"
+                              className="h-3.5 w-3.5 shrink-0 text-[#575962]"
                               aria-hidden="true"
                             />
                             <span className="truncate" title={visibilityText}>
@@ -703,7 +686,7 @@ export function KnowledgeBaseView({
                             </>
                           ) : (
                             isAdminMode && (
-                              <span className="caption rounded-[6px] border border-[#E5E7EB] bg-[#F7F8FA] px-2 py-1 text-[#575962]">
+                              <span className="caption px-1 text-[#575962]">
                                 Shared · Read-only
                               </span>
                             )
@@ -744,13 +727,16 @@ export function KnowledgeBaseView({
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                    <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-[13px]">
                       {ownerUnit && (
-                        <span className="rounded-[4px] border border-[#D1D5DB] bg-[#F7F8FA] px-1.5 py-0.5 font-mono text-[10.5px] text-[#575962]">
-                          {ownerUnit.name}
-                        </span>
+                        <>
+                          <span className="font-semibold text-[#292A2E]">
+                            {ownerUnit.name}
+                          </span>
+                          <span className="text-[#666870]" aria-hidden="true">·</span>
+                        </>
                       )}
-                      <span className="label-sm break-words [overflow-wrap:anywhere] text-[#292A2E]">
+                      <span className="break-words [overflow-wrap:anywhere] font-medium text-[#575962]">
                         {project?.name ?? doc.projectId}
                         {folderPath ? ` / ${folderPath}` : ""}
                       </span>
@@ -770,30 +756,21 @@ export function KnowledgeBaseView({
                     )}
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <Chip
-                      variant="outline"
-                      shape="tag"
-                      className="py-0.5 text-[11.5px]"
-                    >
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-[#575962]">
+                    <span className="inline-flex items-center gap-1.5 font-medium text-[#292A2E]">
                       <Share2
-                        className="h-3 w-3 text-[#575962]"
+                        className="h-3.5 w-3.5 text-[#575962]"
                         aria-hidden="true"
                       />
                       <span>{visibilityText}</span>
-                    </Chip>
-                    <Chip
-                      variant="outline"
-                      shape="tag"
-                      className="py-0.5 text-[11.5px]"
-                    >
-                      <span>{formatLabel(doc.format)}</span>
-                    </Chip>
+                    </span>
+                    <span className="text-[#666870]" aria-hidden="true">·</span>
+                    <span>{formatLabel(doc.format)}</span>
                   </div>
 
                   <div className="min-w-0">
-                    <h2 className="label-lg break-words [overflow-wrap:anywhere] text-[#292A2E]">
-                      {doc.title}
+                    <h2 className="label-lg break-words text-[#292A2E]" title={doc.title}>
+                      {formatBreakableTitle(doc.title)}
                     </h2>
                     <p className="caption mt-0.5 text-[#575962]">
                       {doc.author} ·{" "}

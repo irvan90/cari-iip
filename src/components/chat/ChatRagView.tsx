@@ -154,7 +154,7 @@ export function ChatRagView({
               Chat RAG Kontekstual
             </h1>
             <p className="body-sm mt-1.5 max-w-2xl text-[#575962]">
-              Tanya jawab multi-turn dengan streaming jawaban dari endpoint OpenAI-compatible, berbasis konteks asli Qdrant Hybrid Search sesuai Dynamic Scope aktif.
+              Tanya jawab multi-turn dengan jawaban streaming yang bersumber langsung dari dokumen terotorisasi pada Dynamic Scope aktif.
             </p>
           </div>
 
@@ -255,7 +255,7 @@ LLM_API_KEY="opsional-jika-endpoint-pakai-bearer-token"`}
                     stickToBottomRef.current = true;
                     onSendMessage(item.prompt);
                   }}
-                  className="group flex min-w-0 flex-col items-start justify-between rounded-[8px] border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-3 text-left transition-colors hover:border-[#1868DB] hover:bg-[#EDF4FF]/35 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+                  className="group tactile-card flex min-w-0 flex-col items-start justify-between rounded-[8px] border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-3 text-left hover:border-[#1868DB] hover:bg-[#EDF4FF]/35 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
                 >
                   <span className="label-md break-words text-[#292A2E] group-hover:text-[#1559BC]">
                     &ldquo;{item.prompt}&rdquo;

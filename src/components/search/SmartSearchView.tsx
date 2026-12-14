@@ -91,7 +91,7 @@ export function SmartSearchView({
               Pencarian Pengetahuan Kontekstual
             </h1>
             <p className="body-sm mt-1.5 max-w-2xl text-[#575962]">
-              Cari dokumentasi teknis lintas project dengan bahasa alami (Indonesia atau Inggris) maupun string presisi seperti IP server dan header API. Semua hasil bersumber langsung dari teks asli, 0% halusinasi.
+              Cari dokumentasi teknis dan kebijakan lintas unit kerja dengan bahasa alami maupun string presisi seperti IP server dan header API. Setiap hasil menampilkan potongan teks asli lengkap dengan sumber dokumen dan unit pemilik.
             </p>
           </div>
 
@@ -125,16 +125,16 @@ export function SmartSearchView({
               type="text"
               value={query}
               onChange={(e) => onChangeQuery(e.target.value)}
-              placeholder="Tulis pertanyaan atau kode teknis, mis. 10.30.41.10, SR-2026-DADU-0112, atau layar tv blank"
+              placeholder="Cari dokumen, IP server, API, atau aturan kerja..."
               aria-label="Pertanyaan atau kata kunci pencarian"
-              className="body-md h-12 w-full rounded-[8px] border border-[#D1D5DB] bg-[#FFFFFF] pl-10 pr-10 text-[#292A2E] placeholder:text-[#666870] hover:border-[#9CA3AF] focus-visible:border-[#1868DB] focus-visible:ring-2 focus-visible:ring-[#1868DB]/25 focus-visible:outline-none"
+              className="body-md h-12 w-full rounded-[6px] border border-[#D1D5DB] bg-[#FFFFFF] pl-10 pr-10 text-[#292A2E] placeholder:text-[#666870] hover:border-[#9CA3AF] focus-visible:border-[#1868DB] focus-visible:ring-2 focus-visible:ring-[#1868DB]/25 focus-visible:outline-none"
             />
             {query.length > 0 && (
               <button
                 type="button"
                 onClick={() => onChangeQuery("")}
                 aria-label="Hapus kata kunci"
-                className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-[#575962] hover:bg-[#F7F8FA] hover:text-[#292A2E] cursor-pointer"
+                className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-[6px] text-[#575962] hover:bg-[#F7F8FA] hover:text-[#292A2E] cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -305,7 +305,7 @@ export function SmartSearchView({
                     onChangeQuery(item.query);
                     onSubmitSearch(item.query);
                   }}
-                  className="group flex flex-col items-start justify-between rounded-[8px] border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-3 text-left transition-colors hover:border-[#1868DB] hover:bg-[#EDF4FF]/35 cursor-pointer"
+                  className="group tactile-card flex flex-col items-start justify-between rounded-[8px] border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-3 text-left hover:border-[#1868DB] hover:bg-[#EDF4FF]/35 cursor-pointer"
                 >
                   <span className="label-md text-[#292A2E] group-hover:text-[#1559BC]">
                     &ldquo;{item.query}&rdquo;

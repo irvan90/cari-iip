@@ -92,7 +92,7 @@ export function FilterDropdown({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={ariaLabel}
-        className={`body-sm inline-flex h-10 w-full items-center justify-between gap-2 rounded-[8px] border px-3 text-left transition-colors cursor-pointer ${
+        className={`body-sm inline-flex h-10 w-full items-center justify-between gap-2 rounded-[6px] border px-3 text-left transition-colors cursor-pointer ${
           isFiltered
             ? "border-[#1868DB] bg-[#EDF4FF]/65 text-[#1559BC] hover:bg-[#EDF4FF]"
             : "border-[#D1D5DB] bg-[#FFFFFF] text-[#292A2E] hover:border-[#9CA3AF] hover:bg-[#F7F8FA]"
@@ -101,7 +101,7 @@ export function FilterDropdown({
         <span className="flex min-w-0 items-center gap-2">
           {icon && <span className="shrink-0">{icon}</span>}
           {selectedOption?.badge && (
-            <span className="shrink-0 rounded-[4px] border border-[#D1D5DB] bg-[#FFFFFF] px-1.5 py-0 font-mono text-[10px] text-[#575962]">
+            <span className="shrink-0 font-mono text-[11px] text-[#666870]">
               {selectedOption.badge}
             </span>
           )}
@@ -151,7 +151,7 @@ export function FilterDropdown({
                 >
                   <span className="flex min-w-0 items-center gap-2">
                     {opt.badge && (
-                      <span className="shrink-0 rounded-[4px] border border-[#D1D5DB] bg-[#FFFFFF] px-1.5 py-0 font-mono text-[10px] text-[#575962]">
+                      <span className="shrink-0 font-mono text-[11px] text-[#666870]">
                         {opt.badge}
                       </span>
                     )}

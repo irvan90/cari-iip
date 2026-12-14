@@ -103,8 +103,8 @@ export function Navbar({
       aria-label="Pilih Persona Simulasi Akses"
       className={
         isMobile
-          ? "fixed inset-x-3 top-[60px] z-50 mx-auto max-w-[360px] rounded-[10px] border border-[#D1D5DB] bg-[#FFFFFF] p-2 shadow-[0_12px_32px_rgba(41,42,46,0.16)]"
-          : "absolute right-0 top-full z-50 mt-2 w-[350px] rounded-[10px] border border-[#D1D5DB] bg-[#FFFFFF] p-2 shadow-[0_12px_32px_rgba(41,42,46,0.16)]"
+          ? "fixed inset-x-3 top-[60px] z-50 mx-auto max-w-[360px] rounded-[8px] border border-[#D1D5DB] bg-[#FFFFFF] p-2 shadow-[0_12px_32px_rgba(41,42,46,0.16)]"
+          : "absolute right-0 top-full z-50 mt-2 w-[350px] rounded-[8px] border border-[#D1D5DB] bg-[#FFFFFF] p-2 shadow-[0_12px_32px_rgba(41,42,46,0.16)]"
       }
     >
       <div className="border-b border-[#E5E7EB] px-2.5 py-2">
@@ -149,7 +149,7 @@ export function Navbar({
                       <span className="label-sm font-semibold">
                         {persona.name}
                       </span>
-                      <span className="rounded-[4px] border border-[#D1D5DB] bg-[#FFFFFF] px-1.5 py-0 font-mono text-[10.5px] text-[#575962]">
+                      <span className="font-mono text-[11px] text-[#666870]">
                         {persona.unitCode}
                       </span>
                     </div>
@@ -201,7 +201,7 @@ export function Navbar({
                       <span className="label-sm font-semibold">
                         {persona.name}
                       </span>
-                      <span className="rounded-[4px] border border-[#D1D5DB] bg-[#FFFFFF] px-1.5 py-0 font-mono text-[10.5px] text-[#575962]">
+                      <span className="font-mono text-[11px] text-[#666870]">
                         {persona.unitCode}
                       </span>
                     </div>
@@ -317,7 +317,7 @@ export function Navbar({
                 aria-expanded={personaOpen}
                 aria-haspopup="dialog"
                 aria-label={`Ganti persona demo (aktif: ${activePersona.name})`}
-                className="inline-flex h-10 max-w-[168px] items-center gap-1.5 rounded-full border border-[#D1D5DB] bg-[#F7F8FA] px-2.5 text-[#292A2E] hover:border-[#9CA3AF] cursor-pointer"
+                className="inline-flex h-10 max-w-[168px] items-center gap-1.5 rounded-[6px] border border-[#D1D5DB] bg-[#F7F8FA] px-2.5 text-[#292A2E] hover:border-[#9CA3AF] tactile-btn cursor-pointer"
               >
                 <PersonaRoleIcon
                   role={activePersona.role}
@@ -338,7 +338,7 @@ export function Navbar({
               onClick={onOpenGuide}
               aria-label="Buka Panduan Skenario Uji Coba"
               title="Panduan Uji Coba"
-              className="inline-flex h-11 w-11 sm:w-auto sm:px-3.5 sm:gap-1.5 items-center justify-center rounded-full border border-[#1868DB] text-[#1868DB] hover:bg-[#EDF4FF] active:bg-[#DCE9FC] cursor-pointer"
+              className="inline-flex h-11 w-11 sm:w-auto sm:px-3.5 sm:gap-1.5 items-center justify-center rounded-[6px] border border-[#1868DB] text-[#1868DB] hover:bg-[#EDF4FF] active:bg-[#DCE9FC] tactile-btn cursor-pointer"
             >
               <Compass className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="label-sm hidden sm:inline whitespace-nowrap">
@@ -353,7 +353,7 @@ export function Navbar({
                 disabled={isResetting}
                 aria-label="Reset data sandbox ke awal"
                 title="Reset Data"
-                className="inline-flex h-11 w-10 sm:w-auto sm:px-3 sm:gap-1.5 items-center justify-center rounded-full text-[#292A2E] hover:bg-[#F7F8FA] active:bg-[#ECEEF2] disabled:text-[#666870] cursor-pointer"
+                className="inline-flex h-11 w-10 sm:w-auto sm:px-3 sm:gap-1.5 items-center justify-center rounded-[6px] text-[#292A2E] hover:bg-[#F7F8FA] active:bg-[#ECEEF2] disabled:text-[#666870] tactile-btn cursor-pointer"
               >
                 <RotateCcw
                   className={`h-4 w-4 shrink-0 ${isResetting ? "animate-spin" : ""}`}
@@ -444,7 +444,7 @@ export function Navbar({
               aria-expanded={personaOpen}
               aria-haspopup="dialog"
               aria-label={`Simulasi persona aktif: ${activePersona.name}`}
-              className="inline-flex h-9 items-center gap-2 rounded-full border border-[#D1D5DB] bg-[#F7F8FA] pl-3 pr-2.5 text-[#292A2E] hover:border-[#9CA3AF] hover:bg-[#ECEEF2]/60 transition-colors cursor-pointer"
+              className="inline-flex h-9 items-center gap-2 rounded-[6px] border border-[#D1D5DB] bg-[#F7F8FA] pl-3 pr-2.5 text-[#292A2E] hover:border-[#9CA3AF] hover:bg-[#ECEEF2]/60 tactile-btn cursor-pointer"
             >
               <PersonaRoleIcon
                 role={activePersona.role}
@@ -453,8 +453,8 @@ export function Navbar({
               <span className="label-sm font-medium whitespace-nowrap">
                 {activePersona.name}
               </span>
-              <span className="rounded-[4px] border border-[#D1D5DB] bg-[#FFFFFF] px-1.5 py-0 font-mono text-[10.5px] text-[#575962]">
-                {roleLabelShort(activePersona.role)}
+              <span className="text-[12px] text-[#575962]">
+                · {roleLabelShort(activePersona.role)}
               </span>
               <ChevronDown
                 className="h-3.5 w-3.5 shrink-0 text-[#575962]"

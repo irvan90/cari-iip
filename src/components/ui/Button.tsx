@@ -41,7 +41,7 @@ export function Button({
     <button
       type={type}
       disabled={disabled}
-      className={`label-md inline-flex items-center justify-center gap-2 rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed whitespace-nowrap ${VARIANT_CLASSES[variant]} ${tertiaryBorderClass} ${sizeClass} ${className}`}
+      className={`label-md inline-flex items-center justify-center gap-2 rounded-[6px] tactile-btn cursor-pointer disabled:cursor-not-allowed whitespace-nowrap ${VARIANT_CLASSES[variant]} ${tertiaryBorderClass} ${sizeClass} ${className}`}
       {...props}
     >
       {children}

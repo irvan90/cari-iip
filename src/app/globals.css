@@ -36,6 +36,7 @@
   --space-md: 24px;
   --space-lg: 40px;
   --space-xl: 80px;
+  --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @layer base {
@@ -92,7 +93,7 @@
   background-color: #1868DB;
   color: #FFFFFF;
   padding: 8px 16px;
-  border-radius: 9999px;
+  border-radius: 6px;
   font-size: 14px;
   font-weight: 500;
   z-index: 100;
@@ -104,6 +105,43 @@
   top: 12px;
 }
 
+.tactile-btn {
+  transition:
+    background-color 150ms var(--ease-ui),
+    border-color 150ms var(--ease-ui),
+    color 150ms var(--ease-ui),
+    transform 120ms var(--ease-ui);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tactile-btn:not(:disabled):hover {
+    transform: translateY(-1px);
+  }
+}
+
+.tactile-btn:not(:disabled):active {
+  transform: translateY(0) scale(0.985);
+}
+
+.tactile-card {
+  transition:
+    border-color 180ms var(--ease-ui),
+    background-color 180ms var(--ease-ui),
+    box-shadow 180ms var(--ease-ui),
+    transform 180ms var(--ease-ui);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tactile-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(41, 42, 46, 0.06);
+  }
+}
+
+.tactile-card:active {
+  transform: translateY(0) scale(0.995);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -112,6 +150,13 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .tactile-btn:hover,
+  .tactile-btn:active,
+  .tactile-card:hover,
+  .tactile-card:active {
+    transform: none !important;
   }
 }
 
